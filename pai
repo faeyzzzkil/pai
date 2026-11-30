@@ -1,0 +1,1242 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Interaktif PSAS PAI & Budi Pekerti Kelas X</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased selection:bg-emerald-200 selection:text-emerald-950">
+  <!-- Modal Konfirmasi Reset (tanpa confirm() bawaan browser) -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900">Ulangi Kuis dari Awal?</h3>
+      <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+        Semua jawaban, progres pengerjaan, dan perolehan skor Anda saat ini akan dihapus dan dikembalikan ke kondisi awal.
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+          Batal
+        </button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer">
+          Ya, Reset Kuis
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Utama -->
+  <header class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-emerald-50 text-xs font-semibold tracking-wide mb-2">
+            <span>PSAS SEMESTER GANJIL • TP 2026/2027</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Pendidikan Agama Islam &amp; Budi Pekerti — Kelas X
+          </h1>
+          <p class="mt-1 text-sm sm:text-base text-emerald-100 max-w-3xl">
+            Latihan 30 soal studi kasus &amp; bacaan panjang berdasarkan kisi-kisi Bab 1 s.d. Bab 5 (Pilihan Ganda Biasa, Pilihan Ganda Kompleks, dan Benar/Salah).
+          </p>
+        </div>
+
+        <!-- Ringkasan Skor & Tombol Reset -->
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4 bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl p-3.5 sm:p-4">
+          <div class="text-center px-2">
+            <div class="text-xs uppercase tracking-wider text-emerald-100 font-medium">Skor</div>
+            <div id="scoreDisplay" class="text-2xl font-extrabold text-white">0 <span class="text-sm font-semibold text-emerald-200">/ 30</span></div>
+          </div>
+          <div class="h-9 w-px bg-white/20 hidden sm:block"></div>
+          <div class="text-center px-2">
+            <div class="text-xs uppercase tracking-wider text-emerald-100 font-medium">Terjawab</div>
+            <div id="answeredDisplay" class="text-2xl font-extrabold text-white">0 <span class="text-sm font-semibold text-emerald-200">/ 30</span></div>
+          </div>
+          <button id="openResetBtn" type="button" class="ml-auto sm:ml-2 px-4 py-2.5 rounded-xl bg-white text-emerald-900 hover:bg-emerald-50 font-semibold text-sm shadow-xs transition flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Reset / Ulangi</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-5">
+        <div class="flex items-center justify-between text-xs text-emerald-100 mb-1.5">
+          <span id="progressLabel">Progres Pengerjaan: 0%</span>
+          <span id="accuracyLabel">Akurasi Jawaban: 0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-emerald-950/40 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-amber-300 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Filter Bagian & Bab -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 mb-6">
+      <div class="flex flex-col gap-4">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Filter Bentuk Soal</div>
+          <div id="typeFilterGroup" class="flex flex-wrap gap-2">
+            <button type="button" data-type="ALL" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-700 text-white shadow-xs transition cursor-pointer">
+              Semua Soal (1–30)
+            </button>
+            <button type="button" data-type="PG" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              PG Biasa (1–20)
+            </button>
+            <button type="button" data-type="PGK" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              PG Kompleks (21–25)
+            </button>
+            <button type="button" data-type="BS" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Benar / Salah (26–30)
+            </button>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-100 pt-3.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Filter Bab Materi</div>
+          <div id="babFilterGroup" class="flex flex-wrap gap-2">
+            <button type="button" data-bab="ALL" class="bab-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-700 text-white shadow-xs transition cursor-pointer">
+              Semua Bab (Bab 1–5)
+            </button>
+            <button type="button" data-bab="1" class="bab-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Bab 1: Fastabiqul Khairat &amp; Etos Kerja
+            </button>
+            <button type="button" data-bab="2" class="bab-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Bab 2: Cabang-Cabang Iman
+            </button>
+            <button type="button" data-bab="3" class="bab-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Bab 3: Akhlak Mazmumah
+            </button>
+            <button type="button" data-bab="4" class="bab-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Bab 4: Sumber Hukum Islam
+            </button>
+            <button type="button" data-bab="5" class="bab-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Bab 5: Sejarah Islam di Nusantara
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid Layout: Navigasi Nomor Soal (Kiri/Atas) + Area Soal Aktif (Kanan/Utama) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Panel Navigasi Nomor Soal -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 lg:sticky lg:top-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Navigasi Nomor Soal</h2>
+          <span id="visibleCountLabel" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+            30 Soal Tampil
+          </span>
+        </div>
+
+        <div id="questionNavGrid" class="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-5 gap-2 max-h-72 lg:max-h-[420px] overflow-y-auto custom-scrollbar p-0.5">
+          <!-- Tombol nomor soal di-render oleh JS -->
+        </div>
+
+        <!-- Legenda Status -->
+        <div class="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs text-slate-600">
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-emerald-600 inline-block shrink-0"></span>
+            <span>Jawaban Benar</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-rose-500 inline-block shrink-0"></span>
+            <span>Jawaban Kurang Tepat</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-slate-100 border border-slate-300 inline-block shrink-0"></span>
+            <span>Belum Dijawab</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md ring-2 ring-amber-400 bg-amber-50 inline-block shrink-0"></span>
+            <span>Sedang Dibuka</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Area Soal Aktif -->
+      <section class="lg:col-span-8 space-y-5">
+        <div id="questionContainer" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-7">
+          <!-- Konten soal di-render oleh JS -->
+        </div>
+
+        <!-- Tombol Sebelumnya / Selanjutnya -->
+        <div class="flex items-center justify-between gap-3">
+          <button id="prevQuestionBtn" type="button" class="px-4 sm:px-5 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm shadow-2xs transition flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>Soal Sebelumnya</span>
+          </button>
+
+          <button id="nextQuestionBtn" type="button" class="px-4 sm:px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm shadow-xs transition flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <span>Soal Berikutnya</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Kartu Rekap Akhir ketika semua 30 soal terjawab -->
+        <div id="finalSummaryCard" class="hidden bg-gradient-to-br from-emerald-50 via-white to-teal-50 border border-emerald-200 rounded-2xl p-6 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <span class="inline-block text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">
+                Rekap Hasil Latihan PSAS
+              </span>
+              <h3 id="finalTitle" class="text-xl font-extrabold text-slate-900 mt-2">
+                Seluruh 30 Soal Telah Selesai Dikerjakan!
+              </h3>
+              <p id="finalDesc" class="text-sm text-slate-600 mt-1"></p>
+            </div>
+            <button id="reviewFirstBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition shrink-0 cursor-pointer">
+              Tinjau Ulang dari No. 1
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * Bank 30 Soal PSAS PAI & Budi Pekerti Kelas X (Semester Ganjil, TP 2026/2027)
+     * - No. 1–20: Pilihan Ganda Biasa (type: 'PG', opsi A–E, 1 jawaban benar)
+     * - No. 21–25: Pilihan Ganda Kompleks (type: 'PGK', opsi A–E, >1 jawaban benar, tombol Cek Jawaban)
+     * - No. 26–30: Benar / Salah (type: 'BS', opsi ['Benar', 'Salah'])
+     */
+    const QUESTIONS = [
+      // BAB 1 (No. 1–6)
+      {
+        id: 1,
+        bab: 1,
+        babLabel: "Bab 1 • Perilaku Kompetitif & Etos Kerja Islami",
+        type: "PG",
+        typeLabel: "Pilihan Ganda Biasa",
+        indicator: "Indikator 1: Makna istilah fastabiqul khairat",
+        passage: "Di lingkungan SMA/SMK, persaingan antarpeserta didik sering kali muncul dalam berbagai bidang, mulai dari perolehan nilai akademik, keaktifan organisasi, hingga lomba keterampilan. Sebagian siswa memandang persaingan sebagai ajang saling menjatuhkan demi menjadi yang paling unggul, sementara sebagian lainnya memandang persaingan sebagai dorongan positif untuk saling memacu diri dalam melakukan hal-hal bermanfaat bagi sesama dan lingkungan. Dalam ajaran Islam, semangat berlomba-lomba dalam kebaikan ini dikenal dengan istilah tertentu yang menjadi karakter seorang muslim produktif.",
+        question: "Berdasarkan bacaan tentang persaingan di lingkungan sekolah tersebut, manakah makna yang paling tepat dari istilah fastabiqul khairat?",
+        options: [
+          { key: "A", text: "Berlomba-lomba dan bersegera dalam melakukan berbagai kebaikan secara sehat dan bermanfaat" },
+          { key: "B", text: "Berusaha mengungguli orang lain dengan cara menghambat kemajuan rekan sejawat" },
+          { key: "C", text: "Mengikuti perlombaan hanya apabila tersedia hadiah materi yang besar" },
+          { key: "D", text: "Menghindari seluruh bentuk kompetisi akademik maupun nonakademik di sekolah" },
+          { key: "E", text: "Membanggakan prestasi pribadi di hadapan teman agar dianggap paling hebat" }
+        ],
+        correct: ["A"],
+        explanation: "Fastabiqul khairat secara bahasa dan istilah bermakna berlomba-lomba atau bersegera dalam kebaikan. Dalam konteks sekolah, siswa didorong untuk saling memacu diri meningkatkan kualitas belajar, akhlak, dan kepedulian sosial secara sportif."
+      },
+      {
+        id: 2,
+        bab: 1,
+        babLabel: "Bab 1 • Perilaku Kompetitif & Etos Kerja Islami",
+        type: "PG",
+        typeLabel: "Pilihan Ganda Biasa",
+        indicator: "Indikator 2: Penerapan fastabiqul khairat pada lomba kebersihan antarkelas",
+        passage: "Menjelang peringatan hari besar nasional di sekolah, wali kelas mengumumkan adanya lomba kebersihan, keindahan, dan kerapian antarkelas. Kelas X-A ingin meraih juara, namun di sisi lain ada kelas tetangga yang kekurangan alat kebersihan dan jadwal piketnya sering keteteran. Tim penilai akan datang secara mendadak tanpa pemberitahuan jam pastinya. Di tengah suasana persiapan tersebut, setiap anggota kelas X-A memiliki peran masing-masing untuk menunjukkan sikap berkompetisi secara terhormat.",
+        question: "Tindakan manakah yang paling mencerminkan penerapan fastabiqul khairat secara jujur dan sportif dalam ilustrasi perlombaan kebersihan antarkelas tersebut?",
+        options: [
+          { key: "A", text: "Memindahkan sampah kelas lain ke sudut taman sekolah agar kelas sendiri terlihat paling bersih" },
+          { key: "B", text: "Membersihkan kelas secara gotong royong dan jujur, serta meminjamkan alat kebersihan berlebih kepada kelas lain" },
+          { key: "C", text: "Menyembunyikan peralatan kebersihan milik kelas lain agar mereka terlambat berbenah" },
+          { key: "D", text: "Membersihkan ruangan hanya saat juri terlihat berada di lorong gedung sekolah" },
+          { key: "E", text: "Meminta siswa kelas lain mengerjakan piket kelas X-A dengan imbalan makanan" }
+        ],
+        correct: ["B"],
+        explanation: "Kompetisi dalam kebaikan (fastabiqul khairat) menuntut kejujuran, sportivitas, serta kepedulian sosial. Membersihkan kelas dengan sungguh-sungguh tanpa curang sekaligus membantu kelas lain yang kesulitan mencerminkan persaingan yang sehat dan bermartabat."
+      },
+      {
+        id: 3,
+        bab: 1,
+        babLabel: "Bab 1 • Perilaku Kompetitif & Etos Kerja Islami",
+        type: "PG",
+        typeLabel: "Pilihan Ganda Biasa",
+        indicator: "Indikator 3: Penerapan Q.S. Al-Maidah/5:48 pada keberagaman kemampuan siswa",
+        passage: "Dalam satu kelas terdapat peserta didik dengan kemampuan dan potensi yang beragam. Ada yang cepat memahami pelajaran matematika, ada yang unggul dalam keterampilan praktik bengkel atau komputer, ada yang cakap berbicara di depan umum, dan ada pula yang masih memerlukan bimbingan tambahan dalam membaca atau berhitung. Al-Qur'an surah Al-Maidah ayat 48 mengajarkan bahwa Allah Swt. menetapkan syariat dan aturan jalan hidup bagi umat manusia agar mereka berlomba-lomba dalam kebaikan sesuai potensi masing-masing.",
+        question: "Menyikapi keragaman kemampuan peserta didik di sekolah tersebut, manakah contoh penerapan berlomba-lomba dalam kebaikan yang paling sesuai dengan pesan Q.S. Al-Maidah/5:48?",
+        options: [
+          { key: "A", text: "Siswa yang pandai enggan membantu teman yang lambat belajar agar nilai rata-rata kelasnya tidak tersaingi" },
+          { key: "B", text: "Siswa yang kurang mahir memilih berhenti berusaha karena merasa kemampuannya berbeda" },
+          { key: "C", text: "Setiap siswa mengoptimalkan potensinya masing-masing sambil saling mendukung dan berbagi ilmu dalam kebaikan" },
+          { key: "D", text: "Hanya siswa yang berprestasi akademik tinggi yang diizinkan mengikuti kegiatan positif di sekolah" },
+          { key: "E", text: "Menjadikan perbedaan kemampuan sebagai alasan untuk saling merendahkan di kelas" }
+        ],
+        correct: ["C"],
+        explanation: "Q.S. Al-Maidah/5:48 menegaskan bahwa setiap manusia memiliki jalan dan keunikan masing-masing, sehingga semestinya saling memacu dalam kebaikan. Mengembangkan potensi diri sekaligus saling menolong merupakan wujud nyata fastabiqul khairat di sekolah."
+      },
+      {
+        id: 4,
+        bab: 1,
+        babLabel: "Bab 1 • Perilaku Kompetitif & Etos Kerja Islami",
+        type: "PG",
+        typeLabel: "Pilihan Ganda Biasa",
+        indicator: "Indikator 4: Keputusan etos kerja Islami saat melaksanakan PKL",
+        passage: "Raka sedang menjalani Praktik Kerja Lapangan (PKL) di sebuah perusahaan jasa selama tiga bulan. Pada minggu keempat, pembimbing lapangan sedang tidak berada di tempat, sementara antrean pekerjaan administrasi dan pelayanan pelanggan cukup padat. Salah satu rekan magang mengajak Raka pulang lebih awal dan menunda laporan harian karena merasa tidak ada yang mengawasi. Raka menyadari bahwa waktu PKL adalah amanah belajar dan bekerja yang bernilai ibadah jika dijalani dengan sungguh-sungguh.",
+        question: "Keputusan manakah yang paling tepat diambil Raka untuk menunjukkan disiplin, tanggung jawab, dan niat bekerja sebagai ibadah?",
+        options: [
+          { key: "A", text: "Ikut pulang lebih awal karena merasa tidak ada pembimbing yang mengawasi secara langsung" },
+          { key: "B", text: "Menyelesaikan tugas sesuai standar SOP dan jam kerja yang ditetapkan dengan niat ibadah serta melaporkannya dengan jujur" },
+          { key: "C", text: "Menunda seluruh pekerjaan hingga hari terakhir masa PKL agar bisa dikerjakan sekaligus" },
+          { key: "D", text: "Meminta rekan magang lain menandatangani absensi kehadiran padahal ia tidak bekerja" },
+          { key: "E", text: "Bekerja asal cepat selesai tanpa memperhatikan ketelitian dan tanggung jawab" }
+        ],
+        correct: ["B"],
+        explanation: "Etos kerja Islami memandang kerja sebagai ibadah dan amanah. Tetap disiplin, jujur, dan bertanggung jawab meskipun tidak diawasi pembimbing mencerminkan integritas dan kesadaran bahwa Allah Swt. senantiasa melihat setiap amal."
+      },
+      {
+        id: 5,
+        bab: 1,
+        babLabel: "Bab 1 • Perilaku Kompetitif & Etos Kerja Islami",
+        type: "PG",
+        typeLabel: "Pilihan Ganda Biasa",
+        indicator: "Indikator 5: Penilaian kesesuaian perilaku tokoh dengan prinsip etos kerja Islami",
+        passage: "Etos kerja Islami bertumpu pada prinsip kerja keras, mencari rezeki yang halal, kejujuran, kedisiplinan, dan tanggung jawab. Dalam sebuah kisah di masyarakat, Pak Salim membuka usaha reparasi elektronik kecil-kecilan. Ia selalu datang tepat waktu, menjelaskan kerusakan alat secara jujur kepada pelanggan, menolak mengganti komponen dengan barang tiruan yang merugikan pembeli, serta menyisihkan sebagian keuntungan untuk membantu warga sekitar. Meski keuntungannya bertahap, usahanya terus dipercaya banyak orang.",
+        question: "Berdasarkan prinsip etos kerja Islami yang disebutkan, manakah penilaian yang paling tepat terhadap perilaku Pak Salim?",
+        options: [
+          { key: "A", text: "Sesuai dengan etos kerja Islami karena mengutamakan kejujuran, kehalalan usaha, disiplin, dan kepedulian" },
+          { key: "B", text: "Tidak sesuai dengan etos kerja Islami karena tidak mengejar keuntungan sebesar-besarnya dengan cara apa pun" },
+          { key: "C", text: "Kurang tepat karena kejujuran kepada pelanggan dapat mengurangi kesempatan mempercepat kekayaan" },
+          { key: "D", text: "Hanya sesuai dalam hal disiplin waktu, tetapi tidak berkaitan dengan prinsip kehalalan rezeki" },
+          { key: "E", text: "Bertentangan dengan etos kerja Islami karena usaha kecil tidak mencerminkan kesungguhan bekerja" }
+        ],
+        correct: ["A"],
+        explanation: "Dalam Islam, keberkahan kerja tidak diukur semata dari cepatnya akumulasi materi, melainkan dari kehalalan proses, kejujuran, disiplin, dan manfaatnya. Sikap Pak Salim selaras penuh dengan prinsip etos kerja Islami."
+      },
+      {
+        id: 6,
+        bab: 1,
+        babLabel: "Bab 1 • Perilaku Kompetitif & Etos Kerja Islami",
+        type: "PG",
+        typeLabel: "Pilihan Ganda Biasa",
+        indicator: "Indikator 6: Pilihan tindakan amanah, jujur, tekun, dan tanggung jawab dalam proyek kelompok",
+        passage: "Kelompok belajar yang terdiri atas lima siswa ditugaskan guru membuat proyek presentasi dan makalah mengenai dampak teknologi digital terhadap remaja. Tenggat waktu pengumpulan sudah ditetapkan sejak dua minggu lalu. Setiap anggota diberi bagian tugas yang jelas. Menjelang hari pengumpulan, ada anggota yang menghadapi kendala teknis sehingga membutuhkan koordinasi, sementara sebagian bagian makalah memerlukan pengecekan ulang agar tidak terjadi kesalahan kutipan maupun plagiarisme.",
+        question: "Tindakan manakah yang paling tepat dipilih untuk mencerminkan amanah, kejujuran, ketekunan, dan tanggung jawab dalam penyelesaian proyek kelompok tersebut?",
+        options: [
+          { key: "A", text: "Menyalin mentah-mentah tulisan dari internet tanpa mencantumkan sumber agar cepat selesai" },
+          { key: "B", text: "Menyelesaikan bagian tugas tepat waktu, saling membantu mengatasi kendala, dan mencantumkan rujukan secara jujur" },
+          { key: "C", text: "Melemparkan seluruh penyusunan makalah kepada satu anggota saja sambil menyalahkan keadaan" },
+          { key: "D", text: "Mengubah data hasil diskusi agar terlihat lebih sempurna tanpa melakukan verifikasi" },
+          { key: "E", text: "Menyerahkan tugas setengah jadi tanpa pemberitahuan kepada anggota kelompok maupun guru" }
+        ],
+        correct: ["B"],
+        explanation: "Kerja tim yang berlandaskan etos kerja Islami menekankan amanah atas bagian tugas, kejujuran akademik (tidak plagiat), ketekunan menyelesaikan proses, dan tanggung jawab bersama hingga tuntas."
+      },
+
+      // BAB 2 (No. 7–12)
+      {
+        id: 7,
+        bab: 2,
+        babLabel: "Bab 2 • Cabang-Cabang Iman (Syu'abul Iman)",
+        type: "PG",
+        typeLabel: "Pilihan Ganda Biasa",
+        indicator: "Indikator 7: Tiga ranah utama pengelompokan cabang iman",
+        passage: "Iman dalam Islam tidak berhenti pada pengakuan lisan semata, melainkan menyatu dalam diri seorang mukmin dan memancar ke dalam perilaku nyata. Para ulama menjelaskan bahwa cabang-cabang iman (syu'abul iman) terwujud dalam kehidupan sehari-hari melalui tiga ranah utama yang saling berkaitan erat: keyakinan yang tertanam di dalam hati, perkataan yang diucapkan lisan, serta amalan nyata yang dilakukan oleh anggota tubuh.",
+        question: "Berdasarkan uraian tentang keimanan dalam kehidupan sehari-hari tersebut, manakah yang menunjukkan tiga ranah utama cabang iman secara tepat?",
+        options: [
+          { key: "A", text: "Keyakinan dalam hati, ucapan lisan, dan perbuatan anggota badan" },
+          { key: "B", text: "Hafalan dalil, kemampuan berdebat, dan status sosial di masyarakat" },
+          { key: "C", text: "Kepemilikan harta, jabatan publik, dan pujian dari orang lain" },
+          { key: "D", text: "Ritual tahunan, tradisi lokal, dan aturan adat setempat" },
+          { key: "E", text: "Keinginan pribadi, emosi sesaat, dan rasa takut terhadap hukuman manusia" }
+        ],
+        correct: ["A"],
+        explanation: "Dalam ajaran Islam, cabang-cabang iman dikelompokkan ke dalam tiga ranah pokok: amalan hati (ma'rifatun/i'tiqadun bil qalbi), amalan lisan (qaulun bil lisan), dan amalan anggota badan (amalun bil arkan)."
+      },
+      {
+        id: 8,
+        bab: 2,
+        babLabel: "Bab 2 • Cabang-Cabang Iman (Syu'abul Iman)",
+        type: "PG",
+        typeLabel: "Pilihan Ganda Biasa",
+        indicator: "Indikator 8: Cabang iman yang paling tinggi berdasarkan hadis syu'abul iman",
+        passage: "Rasulullah saw. menjelaskan dalam sebuah hadis sahih bahwa iman itu memiliki lebih dari tujuh puluh (atau enam puluh lebih) cabang. Cabang-cabang tersebut memiliki tingkatan yang berbeda-beda, mulai dari yang paling tinggi hingga yang paling rendah. Pada tingkat teratas terdapat kalimat tauhid yang menjadi inti akidah Islam, sedangkan pada tingkat paling rendah terdapat tindakan terpuji yang sering dianggap sepele oleh sebagian orang, yaitu menyingkirkan gangguan dari jalan.",
+        question: "Berdasarkan pengantar kandungan hadis tentang cabang-cabang iman tersebut, manakah cabang iman yang paling tinggi?",
+        options: [
+          { key: "A", text: "Menyingkirkan duri atau gangguan dari jalan umum" },
+          { key: "B", text: "Ucapan kalimat tauhid (La ilaha illallah)" },
+          { key: "C", text: "Memberikan sedekah pada hari raya saja" },
+          { key: "D", text: "Menghafal banyak istilah keagamaan tanpa mengamalkannya" },
+          { key: "E", text: "Menjaga kerapian pakaian saat menghadiri acara resmi" }
+        ],
+        correct: ["B"],
+        explanation: "Dalam hadis riwayat Muslim tentang syu'abul iman, cabang iman yang paling utama/tinggi adalah ucapan 'La ilaha illallah' (mengesakan Allah Swt.), sedangkan yang paling rendah adalah menyingkirkan gangguan dari jalan."
+      },
+      {
+        id: 9,
+        bab: 2,
+        babLabel: "Bab 2 • Cabang-Cabang Iman (Syu'abul Iman)",
+        type: "PG",
+        typeLabel: "Pilihan Ganda Biasa",
+        indicator: "Indikator 9: Dimensi keyakinan dalam hati (ma'rifatun bil qalbi) saat ujian",
+        passage: "Saat ulangan harian berlangsung di kelas, pengawas sempat keluar sebentar untuk mengurus keperluan administrasi. Beberapa siswa mulai membuka catatan kecil di bawah meja dan saling bertukar jawaban. Nisa sebenarnya memiliki catatan ringkasan di sakunya, tetapi ia memilih tetap mengerjakan soal dengan kemampuannya sendiri. Ia yakin bahwa Allah Swt. Maha Mengetahui segala sesuatu yang tampak maupun tersembunyi, sehingga berbuat curang akan merusak kejujuran dan keimanan dalam dirinya.",
+        question: "Ilustrasi kejujuran Nisa saat ujian tersebut paling tepat menggambarkan dimensi iman yang berkaitan dengan keyakinan dalam hati, yaitu ...",
+        options: [
+          { key: "A", text: "Amalun bil arkan" },
+          { key: "B", text: "Qaulun bil lisan" },
+          { key: "C", text: "Ma'rifatun bil qalbi" },
+          { key: "D", text: "Riya' bil amal" },
+          { key: "E", text: "Hasad fil qalbi" }
+        ],
+        correct: ["C"],
+        explanation: "Ma'rifatun bil qalbi merujuk pada pengenalan, pembenaran, dan keyakinan yang mantap di dalam hati tentang keesaan, sifat, dan pengawasan Allah Swt. Keyakinan batin inilah yang mendorong Nisa bersikap jujur meski tanpa pengawasan manusia."
+      },
+      {
+        id: 10,
+        bab: 2,
+        babLabel: "Bab 2 • Cabang-Cabang Iman (Syu'abul Iman)",
+        type: "PG",
+        typeLabel: "Pilihan Ganda Biasa",
+        indicator: "Indikator 10: Pengamalan iman melalui lisan (qaulun bil lisan) pada kasus tuduhan di grup kelas",
+        passage: "Di grup obrolan kelas, beredar kabar dan tuduhan yang belum jelas kebenarannya mengenai salah satu teman yang tidak masuk sekolah hari itu. Beberapa anggota grup mulai ikut berkomentar negatif dan memancing perdebatan. Melihat situasi tersebut, Fajar menuliskan pesan dengan bahasa yang santun dan menenangkan agar teman-teman tidak terburu-buru menyebarkan tuduhan tanpa bukti, serta mengajak memastikan kabar tersebut langsung kepada pihak yang bersangkutan.",
+        question: "Mengapa tindakan Fajar mengingatkan teman di grup kelas tersebut termasuk pengamalan iman melalui lisan (qaulun bil lisan)?",
+        options: [
+          { key: "A", text: "Karena lisan digunakan untuk menyampaikan kata-kata yang baik, menasihati dengan santun, dan mencegah fitnah" },
+          { key: "B", text: "Karena menegur orang lain di media sosial selalu lebih utama daripada memverifikasi fakta" },
+          { key: "C", text: "Karena berdebat keras di grup kelas merupakan bukti keberanian seorang mukmin" },
+          { key: "D", text: "Karena diam tanpa peduli sama sekali selalu lebih baik daripada memberi nasihat" },
+          { key: "E", text: "Karena setiap komentar di grup chat otomatis bernilai ibadah meski menyakiti hati" }
+        ],
+        correct: ["A"],
+        explanation: "Qaulun bil lisan diwujudkan melalui perkataan yang jujur, baik, menenangkan, dan mengajak pada kebaikan (amar ma'ruf nahi munkar dengan cara yang hikmah). Pesan santun Fajar mencegah meluasnya tuduhan tak berdasar."
+      },
+      {
+        id: 11,
+        bab: 2,
+        babLabel: "Bab 2 • Cabang-Cabang Iman (Syu'abul Iman)",
+        type: "PG",
+        typeLabel: "Pilihan Ganda Biasa",
+        indicator: "Indikator 11: Penilaian klasifikasi membantu teman belajar sebagai amalun bil arkan",
+        passage: "Menjelang penilaian akhir semester, Dini meluangkan waktu setelah jam pelajaran untuk membantu temannya, Tari, memahami materi pelajaran yang belum dikuasai. Dini menjelaskan langkah-langkah penyelesaian soal dengan sabar, menyiapkan latihan bersama, dan memastikan Tari ikut berlatih secara aktif hingga memahami konsepnya. Kegiatan tersebut dilakukan dengan tulus sebagai wujud kepedulian sesama muslim di sekolah.",
+        question: "Bagaimana penilaian Anda terhadap klasifikasi tindakan Dini membantu teman belajar tersebut sebagai perwujudan amalun bil arkan?",
+        options: [
+          { key: "A", text: "Tepat, karena amalun bil arkan merupakan perwujudan iman melalui tindakan nyata anggota badan yang bermanfaat" },
+          { key: "B", text: "Tidak tepat, karena membantu teman belajar hanya termasuk amalan hati dan tidak melibatkan perbuatan fisik" },
+          { key: "C", text: "Tidak tepat, karena amalun bil arkan hanya berlaku untuk ibadah ritual khusus seperti salat saja" },
+          { key: "D", text: "Kurang tepat, karena menolong sesama tidak berkaitan dengan cabang-cabang keimanan" },
+          { key: "E", text: "Tepat hanya jika dilakukan dengan mengharapkan imbalan uang dari teman yang dibantu" }
+        ],
+        correct: ["A"],
+        explanation: "Amalun bil arkan berarti amalan yang dilakukan oleh anggota tubuh/fisik sebagai manifestasi iman. Membantu teman belajar secara nyata merupakan amal saleh yang bernilai ibadah dan mencerminkan keimanan."
+      },
+      {
+        id: 12,
+        bab: 2,
+        babLabel: "Bab 2 • Cabang-Cabang Iman (Syu'abul Iman)",
+        type: "PG",
+        typeLabel: "Pilihan Ganda Biasa",
+        indicator: "Indikator 12: Identifikasi contoh amalun bil arkan di antara keyakinan, ucapan, dan tindakan",
+        passage: "Dalam kehidupan sehari-hari, keimanan seseorang tampak pada berbagai aspek. Ada keyakinan mendalam dalam hati tentang kekuasaan Allah Swt., ada ucapan salam, doa, dan nasihat kebaikan yang keluar dari lisan, serta ada pula berbagai perbuatan fisik seperti menunaikan salat, membantu mengangkat barang berat milik guru, menyantuni yang membutuhkan, dan merawat lingkungan sekitar.",
+        question: "Di antara pilihan berikut, manakah yang seluruhnya merupakan contoh pengamalan iman melalui anggota badan (amalun bil arkan)?",
+        options: [
+          { key: "A", text: "Yakin dalam hati bahwa Allah Maha Kuasa dan merasa tenang saat berzikir dalam batin" },
+          { key: "B", text: "Mengucapkan salam saat bertemu guru dan mendoakan kebaikan bagi orang tua" },
+          { key: "C", text: "Menunaikan salat lima waktu, membantu membawakan buku guru, dan memungut sampah di halaman" },
+          { key: "D", text: "Memiliki niat baik di dalam pikiran tanpa pernah melangkah atau bertindak" },
+          { key: "E", text: "Membayangkan pahala surga di dalam hati tanpa melaksanakan kewajiban apa pun" }
+        ],
+        correct: ["C"],
+        explanation: "Salat, membantu membawa barang, dan memungut sampah adalah aktivitas nyata yang dilakukan oleh anggota badan (amalun bil arkan), berbeda dengan keyakinan batin (hati) maupun ucapan/doa (lisan)."
+      },
+
+      // BAB 3 (No. 13–18)
+      {
+        id: 13,
+        bab: 3,
+        babLabel: "Bab 3 • Menghindari Akhlak Mazmumah",
+        type: "PG",
+        typeLabel: "Pilihan Ganda Biasa",
+        indicator: "Indikator 13: Pasangan istilah akhlak mazmumah dan pengertiannya",
+        passage: "Akhlak mazmumah adalah perilaku tercela yang dapat merusak kualitas pribadi sekaligus mengganggu keharmonisan sosial. Dalam pembelajaran akhlak, peserta didik dikenalkan pada beberapa istilah seperti riya' (memperlihatkan amal kebaikan agar dilihat dan dipuji orang lain), sum'ah (memperdengarkan amal atau kebaikan agar mendapat sanjungan), takabur (sombong dan merasa diri lebih tinggi daripada orang lain), hasad (iri hati dan tidak senang melihat orang lain memperoleh nikmat atau keberhasilan), serta hidup berfoya-foya (menghambur-hamburkan harta secara berlebihan tanpa manfaat yang jelas).",
+        question: "Berdasarkan uraian tersebut, manakah pasangan istilah akhlak mazmumah dan pengertiannya yang paling tepat?",
+        options: [
+          { key: "A", text: "Sum'ah adalah memperdengarkan kebaikan agar dipuji, sedangkan hasad adalah iri dan tidak senang atas nikmat orang lain" },
+          { key: "B", text: "Takabur adalah bersikap rendah hati kepada sesama, sedangkan berfoya-foya adalah menghemat uang secara cermat" },
+          { key: "C", text: "Riya' adalah menyembunyikan sedekah agar tidak diketahui siapa pun, sedangkan sum'ah adalah merasa paling rendah" },
+          { key: "D", text: "Hasad adalah ikut berbahagia atas kesuksesan teman, sedangkan takabur adalah bersyukur atas nikmat Allah" },
+          { key: "E", text: "Berfoya-foya adalah bersedekah sesuai kemampuan, sedangkan riya' adalah marah karena dizalimi" }
+        ],
+        correct: ["A"],
+        explanation: "Sum'ah berkaitan dengan memperdengarkan amal agar mendapat pujian/sanjuangan, sedangkan hasad adalah rasa iri hati dan keinginan agar nikmat/keberhasilan orang lain hilang."
+      },
+      {
+        id: 14,
+        bab: 3,
+        babLabel: "Bab 3 • Menghindari Akhlak Mazmumah",
+        type: "PG",
+        typeLabel: "Pilihan Ganda Biasa",
+        indicator: "Indikator 14: Mengurutkan istilah akhlak mazmumah sesuai lima gambaran perilaku remaja",
+        passage: "Perhatikan lima gambaran perilaku remaja berikut: (1) mengunggah foto saat memberi bantuan sambil menulis kalimat agar dipuji banyak orang; (2) menceritakan secara berulang-ulang kehebatan ibadahnya agar didengar teman-teman; (3) meremehkan teman yang berpenampilan sederhana karena merasa dirinya paling mampu; (4) merasa gelisah dan berharap teman sekelasnya gagal karena mendapat beasiswa; dan (5) membeli barang bermerek mahal yang tidak dibutuhkan hanya untuk gaya hidup.",
+        question: "Urutan istilah akhlak mazmumah yang tepat untuk menggambarkan perilaku (1) sampai (5) secara berurutan adalah ...",
+        options: [
+          { key: "A", text: "Riya', sum'ah, takabur, hasad, dan hidup berfoya-foya" },
+          { key: "B", text: "Sum'ah, riya', hasad, takabur, dan hidup berfoya-foya" },
+          { key: "C", text: "Takabur, hasad, riya', sum'ah, dan hidup berfoya-foya" },
+          { key: "D", text: "Hasad, takabur, sum'ah, riya', dan hidup berfoya-foya" },
+          { key: "E", text: "Riya', takabur, sum'ah, berfoya-foya, dan hasad" }
+        ],
+        correct: ["A"],
+        explanation: "(1) Memamerkan amal agar dilihat = riya'; (2) memperdengarkan kehebatan/amal agar didengar = sum'ah; (3) meremehkan orang lain = takabur; (4) iri atas keberhasilan orang lain = hasad; (5) menghambur-hamburkan harta demi gengsi = berfoya-foya."
+      },
+      {
+        id: 15,
+        bab: 3,
+        babLabel: "Bab 3 • Menghindari Akhlak Mazmumah",
+        type: "PG",
+        typeLabel: "Pilihan Ganda Biasa",
+        indicator: "Indikator 15: Upaya tepat menghindari berfoya-foya, riya', sum'ah, takabur, dan hasad",
+        passage: "Perilaku berfoya-foya, riya', sum'ah, takabur, dan hasad dapat mengikis keikhlasan amal, memicu permusuhan, dan membuat seseorang sulit merasa cukup atas nikmat yang dimiliki. Untuk membentengi diri dari sifat-sifat tersebut, seorang muslim perlu melatih pengendalian diri secara sadar dan berkelanjutan, baik dalam mengelola harta, bersikap kepada sesama, maupun menata niat dalam setiap perbuatan.",
+        question: "Upaya manakah yang paling tepat dilakukan untuk menghindari perilaku berfoya-foya, riya', sum'ah, takabur, dan hasad secara menyeluruh?",
+        options: [
+          { key: "A", text: "Melatih keikhlasan niat karena Allah, membiasakan hidup sederhana dan bersyukur, serta rendah hati menghargai orang lain" },
+          { key: "B", text: "Menghindari seluruh pergaulan di sekolah dan menutup diri dari lingkungan sosial" },
+          { key: "C", text: "Membandingkan kondisi ekonomi sendiri dengan orang lain setiap hari agar selalu merasa kurang" },
+          { key: "D", text: "Mengumumkan setiap kebaikan kecil di media sosial agar menjadi contoh bagi semua orang" },
+          { key: "E", text: "Menghabiskan seluruh uang saku di awal bulan agar tidak sempat ditabung" }
+        ],
+        correct: ["A"],
+        explanation: "Penawar utama akhlak mazmumah tersebut adalah menata niat ikhlas karena Allah Swt., syukur dan qana'ah (merasa cukup dengan rezeki halal), hidup sederhana (tidak israf/berfoya-foya), serta tawadhu' (rendah hati)."
+      },
+      {
+        id: 16,
+        bab: 3,
+        babLabel: "Bab 3 • Menghindari Akhlak Mazmumah",
+        type: "PG",
+        typeLabel: "Pilihan Ganda Biasa",
+        indicator: "Indikator 16: Analisis tindakan perbaikan pada kasus perilaku Arman di media sosial dan pertemanan",
+        passage: "Arman sering menyindir teman yang meraih nilai tinggi karena merasa tersaingi, selain itu ia juga kerap memamerkan gawai barunya sambil mengejek teman yang memakai ponsel lama. Di media sosial, Arman sering membuat status bernada tinggi hati dan merasa paling benar sendiri sehingga beberapa teman mulai menjaga jarak darinya.",
+        question: "Berdasarkan analisis kasus perilaku Arman tersebut, tindakan perbaikan manakah yang paling sesuai dengan masalah perilakunya?",
+        options: [
+          { key: "A", text: "Menghilangkan rasa iri atas prestasi teman, berhenti menyombongkan kepemilikan barang, serta membiasakan sikap rendah hati dan empati" },
+          { key: "B", text: "Mengganti gawai dengan model yang lebih mahal lagi agar teman-teman semakin segan" },
+          { key: "C", text: "Memblokir seluruh teman kelas agar tidak ada yang mengkritik status media sosialnya" },
+          { key: "D", text: "Menganggap sikap menjaga jarak dari teman sebagai bukti bahwa dirinya memang istimewa" },
+          { key: "E", text: "Menyembunyikan prestasi teman agar tidak terlihat lebih menonjol di kelas" }
+        ],
+        correct: ["A"],
+        explanation: "Masalah Arman mencakup benih hasad (merasa tersaingi atas keberhasilan teman) dan takabur (menyombongkan barang dan merasa paling benar). Perbaikannya adalah menumbuhkan rasa syukur, empati, dan tawadhu'."
+      },
+      {
+        id: 17,
+        bab: 3,
+        babLabel: "Bab 3 • Menghindari Akhlak Mazmumah",
+        type: "PG",
+        typeLabel: "Pilihan Ganda Biasa",
+        indicator: "Indikator 17: Penilaian kebenaran pernyataan tentang hasad terhadap keberhasilan orang lain",
+        passage: "Seorang siswa bernama Rina berhasil lolos seleksi lomba karya ilmiah tingkat provinsi setelah berlatih keras selama berminggu-minggu. Di kelas, ada pernyataan yang menyebutkan bahwa seseorang dikatakan bersifat hasad apabila ia merasa tidak senang melihat keberhasilan atau nikmat yang diperoleh orang lain, bahkan berharap nikmat tersebut hilang dari diri orang yang menerimanya.",
+        question: "Berdasarkan pengertian hasad, manakah penilaian yang paling tepat terhadap pernyataan tentang sikap terhadap keberhasilan orang lain tersebut?",
+        options: [
+          { key: "A", text: "Pernyataan tersebut benar, karena hasad memang identik dengan rasa iri dan ketidaksukaan atas nikmat/keberhasilan orang lain" },
+          { key: "B", text: "Pernyataan tersebut salah, karena hasad berarti ikut bergembira dan mendoakan keberkahan bagi orang lain" },
+          { key: "C", text: "Pernyataan tersebut salah, karena hasad hanya terjadi jika seseorang mencuri barang milik orang lain" },
+          { key: "D", text: "Pernyataan tersebut benar hanya jika keberhasilan orang lain diperoleh melalui kecurangan" },
+          { key: "E", text: "Pernyataan tersebut tidak berkaitan dengan sikap batin terhadap nikmat orang lain" }
+        ],
+        correct: ["A"],
+        explanation: "Hasad adalah penyakit hati berupa rasa iri dan tidak senang melihat nikmat atau keberhasilan yang dimiliki orang lain, sering kali disertai harapan agar nikmat tersebut lenyap."
+      },
+      {
+        id: 18,
+        bab: 3,
+        babLabel: "Bab 3 • Menghindari Akhlak Mazmumah",
+        type: "PG",
+        typeLabel: "Pilihan Ganda Biasa",
+        indicator: "Indikator 18: Pilihan perilaku hidup sederhana, ikhlas, rendah hati, dan menghargai orang lain",
+        passage: "Dalam kegiatan penggalangan dana sosial di sekolah dan pengelolaan uang saku harian, para siswa dihadapkan pada berbagai pilihan sikap. Ada yang menyisihkan uang jajan untuk ditabung dan berdonasi diam-diam, ada yang menyumbang sedikit tetapi menuntut pujian di hadapan semua orang, serta ada yang menghargai pendapat petugas kebersihan maupun teman yang berbeda latar belakang.",
+        question: "Manakah pilihan tindakan yang paling tepat mencerminkan hidup sederhana, ikhlas, rendah hati, dan menghargai orang lain?",
+        options: [
+          { key: "A", text: "Mengelola uang saku secara hemat, bersedekah dengan tulus tanpa pamer, dan memperlakukan semua warga sekolah dengan hormat" },
+          { key: "B", text: "Menghabiskan seluruh uang saku untuk membeli jajanan kekinian dan menyumbang hanya jika nama dicatat paling atas" },
+          { key: "C", text: "Merasa lebih berjasa daripada anggota lain karena menyumbang paling banyak sambil mengungkit-ungkitnya" },
+          { key: "D", text: "Hanya bersikap ramah kepada teman yang memberikan keuntungan langsung bagi diri sendiri" },
+          { key: "E", text: "Menolak menyumbang sama sekali karena merasa belum memiliki penghasilan sendiri" }
+        ],
+        correct: ["A"],
+        explanation: "Hidup sederhana tercermin dari pengelolaan uang saku yang bijak; keikhlasan tampak dari memberi tanpa pamrih dan pamer; rendah hati serta menghargai sesama tampak dari sikap hormat kepada siapa pun."
+      },
+
+      // BAB 4 (No. 19–24)
+      {
+        id: 19,
+        bab: 4,
+        babLabel: "Bab 4 • Sumber Hukum Islam",
+        type: "PG",
+        typeLabel: "Pilihan Ganda Biasa",
+        indicator: "Indikator 19: Identifikasi Al-Qur'an sebagai pedoman utama umat Islam",
+        passage: "Dalam ajaran Islam, hukum dan pedoman hidup bersumber dari wahyu Allah Swt. yang diturunkan kepada Nabi Muhammad saw. melalui perantara Malaikat Jibril secara berangsur-angsur, terjaga keaslian lafaz dan maknanya hingga akhir zaman, serta bernilai ibadah bagi siapa yang membacanya. Sumber hukum ini memuat prinsip-prinsip akidah, ibadah, akhlak, muamalah, dan aturan kehidupan yang menjadi rujukan tertinggi bagi seluruh umat Islam.",
+        question: "Berdasarkan uraian tentang sumber hukum berupa wahyu Allah Swt. tersebut, manakah yang dimaksud sebagai pedoman utama umat Islam?",
+        options: [
+          { key: "A", text: "Al-Qur'an" },
+          { key: "B", text: "Qiyas analogi semata" },
+          { key: "C", text: "Tradisi masyarakat setempat" },
+          { key: "D", text: "Pendapat pribadi individu" },
+          { key: "E", text: "Peraturan organisasi daerah" }
+        ],
+        correct: ["A"],
+        explanation: "Al-Qur'an adalah kalamullah (wahyu Allah Swt.) yang diturunkan kepada Nabi Muhammad saw. dan merupakan sumber hukum Islam pertama serta pedoman utama kehidupan umat Islam."
+      },
+      {
+        id: 20,
+        bab: 4,
+        babLabel: "Bab 4 • Sumber Hukum Islam",
+        type: "PG",
+        typeLabel: "Pilihan Ganda Biasa",
+        indicator: "Indikator 20: Kombinasi pernyataan fungsi Sunah dalam menjelaskan dan memperkuat Al-Qur'an",
+        passage: "Perhatikan empat pernyataan berikut terkait kedudukan Sunah/Hadis: (1) merinci dan menjelaskan ayat-ayat Al-Qur'an yang masih bersifat umum, seperti tata cara salat dan zakat; (2) menguatkan dan mempertegas hukum yang telah ditetapkan dalam Al-Qur'an; (3) membatalkan kedudukan Al-Qur'an sebagai sumber hukum utama; dan (4) menetapkan hukum tertentu yang sejalan dengan prinsip syariat.",
+        question: "Kombinasi pernyataan manakah yang paling tepat menunjukkan fungsi Sunah dalam menjelaskan dan memperkuat Al-Qur'an?",
+        options: [
+          { key: "A", text: "(1) dan (2)" },
+          { key: "B", text: "(1) dan (3)" },
+          { key: "C", text: "(2) dan (3)" },
+          { key: "D", text: "(3) dan (4)" },
+          { key: "E", text: "(2) saja tanpa keterkaitan dengan penjelasan hukum" }
+        ],
+        correct: ["A"],
+        explanation: "Sunah/Hadis berfungsi sebagai bayan at-tafsir/tafdhil (menjelaskan dan merinci ayat yang umum) serta bayan at-taqrir/ta'kid (menguatkan hukum yang sudah ada dalam Al-Qur'an), dan tidak pernah membatalkan Al-Qur'an."
+      },
+
+      // PILIHAN GANDA KOMPLEKS (No. 21–25, >1 jawaban benar)
+      {
+        id: 21,
+        bab: 4,
+        babLabel: "Bab 4 • Sumber Hukum Islam",
+        type: "PGK",
+        typeLabel: "Pilihan Ganda Kompleks (>1 Jawaban)",
+        indicator: "Indikator 21: Pengertian ijtihad dalam menggali hukum persoalan baru",
+        passage: "Seiring perkembangan zaman dan kemajuan ilmu pengetahuan serta teknologi, muncul berbagai persoalan kehidupan kontemporer yang teks hukumnya tidak secara eksplisit dan rinci disebutkan satu per satu dalam Al-Qur'an maupun hadis. Untuk menjawab persoalan-persoalan baru tersebut, para ulama yang memenuhi syarat mengerahkan segenap kesungguhan akal dan ilmu pengetahuan dengan berpegang pada prinsip dan dalil syariat Islam. Proses penggalian hukum ini memiliki istilah khusus dalam usul fikih.",
+        question: "Pilihlah SEMUA pernyataan yang tepat mengenai pengertian dan hakikat ijtihad berdasarkan bacaan tersebut! (Dapat memilih lebih dari 1 opsi)",
+        options: [
+          { key: "A", text: "Ijtihad adalah pengerahan kesungguhan para ahli hukum Islam untuk menetapkan hukum atas persoalan baru berlandaskan dalil syariat" },
+          { key: "B", text: "Ijtihad dilakukan dengan tetap berpegang pada prinsip dan nilai dasar Al-Qur'an serta Sunah" },
+          { key: "C", text: "Ijtihad berarti menetapkan hukum berdasarkan hawa nafsu tanpa merujuk pada dalil atau prinsip syariat" },
+          { key: "D", text: "Ijtihad berfungsi merespons dinamika persoalan baru yang belum terurai secara rinci dalam nash" }
+        ],
+        correct: ["A", "B", "D"],
+        explanation: "Ijtihad adalah mencurahkan segenap kemampuan ijtihad/penalaran syar'i oleh mujtahid untuk menggali hukum syariat atas kasus baru berdasarkan dalil dan kaidah Islam, bukan berdasarkan hawa nafsu."
+      },
+      {
+        id: 22,
+        bab: 4,
+        babLabel: "Bab 4 • Sumber Hukum Islam",
+        type: "PGK",
+        typeLabel: "Pilihan Ganda Kompleks (>1 Jawaban)",
+        indicator: "Indikator 22: Penerapan sumber hukum Islam pada transaksi digital dengan informasi tidak jelas",
+        passage: "Fikri hendak membeli perlengkapan belajar melalui sebuah aplikasi belanja daring. Namun, pada halaman produk tersebut, spesifikasi barang tidak dijelaskan secara akurat, foto yang ditampilkan berbeda dengan deskripsi ukuran, dan rincian biaya tambahan baru muncul setelah pembayaran dilakukan tanpa kejelasan akad. Dalam Islam, transaksi jual beli menuntut kerelaan, kejujuran, serta kejelasan barang dan akad agar tidak menimbulkan kerugian maupun sengketa.",
+        question: "Pilihlah SEMUA langkah penetapan dan penerapan hukum yang tepat pada kasus transaksi aplikasi tersebut berdasarkan Al-Qur'an, Sunah, dan ijtihad! (Dapat memilih lebih dari 1 opsi)",
+        options: [
+          { key: "A", text: "Menghindari transaksi yang mengandung ketidakjelasan (gharar) dan potensi merugikan sesuai prinsip muamalah dalam Al-Qur'an dan Sunah" },
+          { key: "B", text: "Menggunakan kaidah fikih hasil ijtihad ulama tentang keabsahan akad dan transparansi informasi dalam transaksi modern" },
+          { key: "C", text: "Memastikan kejelasan spesifikasi barang, harga, dan syarat transaksi sebelum melakukan kesepakatan" },
+          { key: "D", text: "Tetap memaksakan transaksi meski jelas-jelas menipu karena aturan muamalah tidak berlaku di aplikasi digital" }
+        ],
+        correct: ["A", "B", "C"],
+        explanation: "Prinsip muamalah Islam melarang unsur penipuan/ketidakjelasan yang merugikan (gharar) dan menuntut kejujuran serta kerelaan. Penerapannya pada transaksi digital merujuk pada prinsip Al-Qur'an/Sunah serta kaidah ijtihad muamalah kontemporer."
+      },
+      {
+        id: 23,
+        bab: 4,
+        babLabel: "Bab 4 • Sumber Hukum Islam",
+        type: "PGK",
+        typeLabel: "Pilihan Ganda Kompleks (>1 Jawaban)",
+        indicator: "Indikator 23: Persyaratan kemampuan orang yang melakukan ijtihad (mujtahid)",
+        passage: "Tidak sembarang orang dapat melakukan ijtihad dan mengeluarkan fatwa hukum Islam secara bebas. Seorang mujtahid dituntut memiliki bekal keilmuan yang memadai, antara lain pemahaman mendalam terhadap ayat-ayat hukum dalam Al-Qur'an dan hadis-hadis hukum, penguasaan bahasa Arab dan kaidah usul fikih, kemampuan memahami konteks persoalan, serta integritas moral dan ketakwaan. Anggapan bahwa siapa pun boleh berijtihad tanpa ilmu pendukung dapat menyesatkan umat.",
+        question: "Pilihlah SEMUA pernyataan yang benar mengenai syarat kemampuan orang yang melakukan ijtihad berdasarkan uraian tersebut! (Dapat memilih lebih dari 1 opsi)",
+        options: [
+          { key: "A", text: "Seorang mujtahid perlu menguasai ilmu-ilmu pendukung seperti pemahaman Al-Qur'an, hadis, bahasa Arab, dan usul fikih" },
+          { key: "B", text: "Melakukan ijtihad tanpa ilmu pendukung yang memadai berisiko menimbulkan kekeliruan penetapan hukum" },
+          { key: "C", text: "Ijtihad boleh dilakukan oleh siapa saja meskipun tidak memahami dalil syariat maupun kaidah penetapan hukum" },
+          { key: "D", text: "Kepekaan terhadap konteks realitas dan integritas akhlak menjadi bagian penting dalam berijtihad" }
+        ],
+        correct: ["A", "B", "D"],
+        explanation: "Ijtihad memerlukan kompetensi keilmuan syariat yang mendalam (Al-Qur'an, hadis, usul fikih, bahasa Arab) serta ketepatan membaca konteks agar hukum yang dihasilkan tepat dan bertanggung jawab."
+      },
+      {
+        id: 24,
+        bab: 4,
+        babLabel: "Bab 4 • Sumber Hukum Islam",
+        type: "PGK",
+        typeLabel: "Pilihan Ganda Kompleks (>1 Jawaban)",
+        indicator: "Indikator 24: Kedudukan dan fungsi Al-Qur'an, Sunah, dan ijtihad",
+        passage: "Al-Qur'an, Sunah/Hadis, dan ijtihad merupakan tiga sumber hukum Islam yang saling terhubung secara sistematis. Al-Qur'an berkedudukan sebagai sumber utama dan pertama, Sunah/Hadis berfungsi menjelaskan, merinci, dan menguatkan ajaran Al-Qur'an sekaligus memberikan teladan praktik Nabi Muhammad saw., sedangkan ijtihad berperan menggali hukum atas persoalan baru dengan tetap tunduk pada Al-Qur'an dan Sunah.",
+        question: "Pilihlah SEMUA pernyataan yang tepat mengenai kedudukan dan fungsi tiga sumber hukum Islam tersebut! (Dapat memilih lebih dari 1 opsi)",
+        options: [
+          { key: "A", text: "Al-Qur'an menempati kedudukan tertinggi/pertama sebagai sumber hukum Islam" },
+          { key: "B", text: "Sunah/Hadis berfungsi menjelaskan dan menguatkan ketentuan yang ada dalam Al-Qur'an" },
+          { key: "C", text: "Ijtihad menggali hukum untuk kasus baru tanpa boleh bertentangan dengan prinsip Al-Qur'an dan Sunah" },
+          { key: "D", text: "Ijtihad memiliki kedudukan yang dapat menghapus ayat-ayat Al-Qur'an" }
+        ],
+        correct: ["A", "B", "C"],
+        explanation: "Urutan rujukan hukum Islam dimulai dari Al-Qur'an, kemudian Sunah/Hadis (sebagai penjelas, perinci, dan penguat), lalu ijtihad untuk persoalan baru yang sejalan dengan prinsip Al-Qur'an dan Sunah."
+      },
+      {
+        id: 25,
+        bab: 5,
+        babLabel: "Bab 5 • Sejarah Perkembangan Islam di Nusantara",
+        type: "PGK",
+        typeLabel: "Pilihan Ganda Kompleks (>1 Jawaban)",
+        indicator: "Indikator 25: Jalur perdagangan dan pelayaran dalam penyebaran Islam di Nusantara",
+        passage: "Letak geografis Nusantara yang strategis berada di jalur pelayaran dan perdagangan internasional antara wilayah barat (Timur Tengah, India, Persia) dan timur (Tiongkok dan kepulauan Nusantara) menjadikan bandar-bandar pesisir sebagai pusat pertemuan budaya. Para pedagang muslim dari berbagai negeri singgah sambil berniaga dengan jujur, amanah, dan ramah. Interaksi dagang dan pelayaran inilah yang menjadi salah satu pintu masuk dan penyebaran Islam di Nusantara secara damai.",
+        question: "Pilihlah SEMUA pernyataan yang tepat mengenai jalur perdagangan dan pelayaran dalam penyebaran Islam di Nusantara! (Dapat memilih lebih dari 1 opsi)",
+        options: [
+          { key: "A", text: "Letak Nusantara di jalur pelayaran dan perdagangan internasional mempermudah interaksi pendatang muslim dengan warga lokal" },
+          { key: "B", text: "Perdagangan menjadi salah satu saluran penyebaran Islam yang berlangsung secara damai melalui interaksi sosial-ekonomi" },
+          { key: "C", text: "Kejujuran dan akhlak pedagang muslim dalam bertransaksi turut menarik simpati masyarakat setempat" },
+          { key: "D", text: "Islam masuk ke Nusantara semata-mata melalui jalur penaklukan militer besar-besaran tanpa perdagangan" }
+        ],
+        correct: ["A", "B", "C"],
+        explanation: "Jalur pelayaran dan perdagangan merupakan saluran utama masuk dan berkembangnya Islam di Nusantara secara damai, didukung posisi strategis kepulauan serta teladan sikap pedagang muslim."
+      },
+
+      // BENAR / SALAH (No. 26–30)
+      {
+        id: 26,
+        bab: 5,
+        babLabel: "Bab 5 • Sejarah Perkembangan Islam di Nusantara",
+        type: "BS",
+        typeLabel: "Benar / Salah",
+        indicator: "Indikator 26: Wilayah asal pedagang dan ulama dalam Teori Gujarat",
+        passage: "Dalam kajian sejarah masuknya Islam ke Nusantara terdapat beberapa teori, salah satunya Teori Gujarat. Teori ini mengemukakan bahwa penyebaran Islam ke wilayah Nusantara banyak diperankan oleh para pedagang dan ulama yang berasal dari wilayah Gujarat, India, yang menjalin hubungan dagang dan budaya dengan masyarakat pesisir Nusantara.",
+        question: "Pernyataan: Teori Gujarat mengaitkan kedatangan dan penyebaran Islam ke Nusantara dengan peran pedagang serta ulama yang berasal dari wilayah Gujarat (India). Apakah pernyataan ini Benar atau Salah?",
+        options: [
+          { key: "Benar", text: "Benar — Sesuai dengan pokok pandangan Teori Gujarat" },
+          { key: "Salah", text: "Salah — Tidak sesuai dengan pokok pandangan Teori Gujarat" }
+        ],
+        correct: ["Benar"],
+        explanation: "Benar. Teori Gujarat menyatakan bahwa Islam masuk ke Nusantara melalui para pedagang dan ulama dari Gujarat, India, seiring ramainya jalur perdagangan."
+      },
+      {
+        id: 27,
+        bab: 5,
+        babLabel: "Bab 5 • Sejarah Perkembangan Islam di Nusantara",
+        type: "BS",
+        typeLabel: "Benar / Salah",
+        indicator: "Indikator 27: Tujuan penggunaan seni dan budaya lokal dalam dakwah Wali Songo",
+        passage: "Wali Songo berdakwah di Pulau Jawa dengan pendekatan yang bijaksana dan menghargai budaya masyarakat setempat. Mereka memanfaatkan kesenian tradisional, pertunjukan wayang, tembang, dan tradisi lokal yang sudah dikenal masyarakat, lalu menyisipkan nilai-nilai tauhid dan akhlak Islam secara bertahap tanpa menimbulkan gejolak sosial maupun penolakan keras.",
+        question: "Pernyataan: Penggunaan seni dan budaya lokal oleh Wali Songo bertujuan agar ajaran Islam lebih mudah diterima secara damai dan selaras dengan budaya masyarakat tanpa memicu penolakan keras. Apakah pernyataan ini Benar atau Salah?",
+        options: [
+          { key: "Benar", text: "Benar — Pendekatan budaya memudahkan penerimaan dakwah secara damai" },
+          { key: "Salah", text: "Salah — Wali Songo melarang seluruh seni budaya lokal sejak awal" }
+        ],
+        correct: ["Benar"],
+        explanation: "Benar. Wali Songo menggunakan pendekatan kultural (seni dan budaya lokal) agar dakwah Islam mudah dipahami, diterima secara damai, dan mengakar tanpa merusak harmoni sosial."
+      },
+      {
+        id: 28,
+        bab: 5,
+        babLabel: "Bab 5 • Sejarah Perkembangan Islam di Nusantara",
+        type: "BS",
+        typeLabel: "Benar / Salah",
+        indicator: "Indikator 28: Faktor pendukung keberhasilan penyebaran Islam di Nusantara",
+        passage: "Keberhasilan penyebaran Islam di Nusantara dipengaruhi oleh berbagai faktor pendukung, antara lain cara penyampaian yang damai dan persuasif, keteladanan akhlak para pedagang dan mubalig, ajaran Islam yang egaliter (tidak membeda-bedakan kasta/status sosial secara kaku), serta kemudahan dalam melaksanakan ibadah sehari-hari.",
+        question: "Pernyataan: Sikap ramah, keteladanan akhlak dalam berinteraksi, dan prinsip kesetaraan dalam ajaran Islam merupakan faktor yang mendukung keberhasilan penyebaran Islam di Nusantara. Apakah pernyataan ini Benar atau Salah?",
+        options: [
+          { key: "Benar", text: "Benar — Faktor-faktor tersebut mendukung penerimaan Islam di Nusantara" },
+          { key: "Salah", text: "Salah — Faktor-faktor tersebut menghambat penyebaran Islam di Nusantara" }
+        ],
+        correct: ["Benar"],
+        explanation: "Benar. Akhlak yang baik, pendekatan damai, serta ajaran yang menjunjung kesetaraan dan kemudahan menjadi faktor penting keberhasilan Islam berkembang luas di Nusantara."
+      },
+      {
+        id: 29,
+        bab: 5,
+        babLabel: "Bab 5 • Sejarah Perkembangan Islam di Nusantara",
+        type: "BS",
+        typeLabel: "Benar / Salah",
+        indicator: "Indikator 29: Saluran penyebaran Islam melalui pendidikan, perkawinan, perdagangan, dan kesenian",
+        passage: "Sejarawan mencatat bahwa Islam berkembang pesat di Nusantara melalui beragam saluran yang saling melengkapi, seperti perdagangan, perkawinan (antara pedagang/ulama muslim dengan warga setempat sehingga membentuk keluarga muslim), pendidikan (melalui lembaga pengajian, surau, dan pesantren), serta kesenian dan budaya.",
+        question: "Pernyataan: Pendidikan, perkawinan, perdagangan, dan kesenian merupakan saluran-saluran penting yang berperan dalam proses penyebaran Islam di Nusantara. Apakah pernyataan ini Benar atau Salah?",
+        options: [
+          { key: "Benar", text: "Benar — Keempatnya termasuk saluran penyebaran Islam di Nusantara" },
+          { key: "Salah", text: "Salah — Pendidikan dan perkawinan bukan saluran penyebaran Islam" }
+        ],
+        correct: ["Benar"],
+        explanation: "Benar. Perdagangan, perkawinan, pendidikan (pesantren/surau/pengajian), dan kesenian merupakan saluran-saluran utama penyebaran Islam di Nusantara."
+      },
+      {
+        id: 30,
+        bab: 5,
+        babLabel: "Bab 5 • Sejarah Perkembangan Islam di Nusantara",
+        type: "BS",
+        typeLabel: "Benar / Salah",
+        indicator: "Indikator 30: Peran pedagang, ulama, dan Wali Songo dalam jalur serta strategi dakwah",
+        passage: "Penyebaran Islam di Nusantara tidak lepas dari sinergi antara pedagang yang membawa nilai kejujuran dalam niaga, ulama/mubalig yang membina pemahaman keagamaan dan pendidikan, serta Wali Songo yang merancang strategi dakwah santun, bertahap, dan kontekstual di masyarakat.",
+        question: "Pernyataan: Pedagang, ulama, dan Wali Songo memiliki peran saling melengkapi melalui jalur interaksi sosial-ekonomi, pendidikan, dan strategi dakwah yang santun serta kontekstual. Apakah pernyataan ini Benar atau Salah?",
+        options: [
+          { key: "Benar", text: "Benar — Peran pedagang, ulama, dan Wali Songo saling melengkapi" },
+          { key: "Salah", text: "Salah — Wali Songo hanya berdakwah melalui paksaan tanpa pendekatan kontekstual" }
+        ],
+        correct: ["Benar"],
+        explanation: "Benar. Sinergi perdagangan, pembinaan keilmuan oleh ulama, dan strategi dakwah Wali Songo yang bijak serta kontekstual memperkuat perkembangan Islam di Nusantara."
+      }
+    ];
+
+    // State Aplikasi
+    const state = {
+      currentIndex: 0,
+      selectedType: "ALL",
+      selectedBab: "ALL",
+      // answers[questionId] = { selected: string[], isCorrect: boolean }
+      answers: {},
+      pendingMulti: {} // pendingMulti[questionId] = string[] untuk PGK sebelum klik Cek Jawaban
+    };
+
+    // Elemen DOM
+    const questionNavGrid = document.getElementById("questionNavGrid");
+    const questionContainer = document.getElementById("questionContainer");
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const answeredDisplay = document.getElementById("answeredDisplay");
+    const progressLabel = document.getElementById("progressLabel");
+    const accuracyLabel = document.getElementById("accuracyLabel");
+    const progressBar = document.getElementById("progressBar");
+    const visibleCountLabel = document.getElementById("visibleCountLabel");
+    const prevQuestionBtn = document.getElementById("prevQuestionBtn");
+    const nextQuestionBtn = document.getElementById("nextQuestionBtn");
+    const finalSummaryCard = document.getElementById("finalSummaryCard");
+    const finalDesc = document.getElementById("finalDesc");
+    const reviewFirstBtn = document.getElementById("reviewFirstBtn");
+    const resetModal = document.getElementById("resetModal");
+    const openResetBtn = document.getElementById("openResetBtn");
+    const cancelResetBtn = document.getElementById("cancelResetBtn");
+    const confirmResetBtn = document.getElementById("confirmResetBtn");
+
+    function getFilteredQuestions() {
+      return QUESTIONS.filter((q) => {
+        const matchType = state.selectedType === "ALL" || q.type === state.selectedType;
+        const matchBab = state.selectedBab === "ALL" || String(q.bab) === String(state.selectedBab);
+        return matchType && matchBab;
+      });
+    }
+
+    function arraysEqualSet(a, b) {
+      if (!Array.isArray(a) || !Array.isArray(b)) return false;
+      if (a.length !== b.length) return false;
+      const setA = new Set(a);
+      return b.every((item) => setA.has(item));
+    }
+
+    function updateStats() {
+      const totalQuestions = QUESTIONS.length;
+      const answeredIds = Object.keys(state.answers);
+      const answeredCount = answeredIds.length;
+      const correctCount = answeredIds.filter((id) => state.answers[id].isCorrect).length;
+
+      scoreDisplay.innerHTML = `${correctCount} <span class="text-sm font-semibold text-emerald-200">/ ${totalQuestions}</span>`;
+      answeredDisplay.innerHTML = `${answeredCount} <span class="text-sm font-semibold text-emerald-200">/ ${totalQuestions}</span>`;
+
+      const progressPct = Math.round((answeredCount / totalQuestions) * 100);
+      const accuracyPct = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+
+      progressLabel.textContent = `Progres Pengerjaan: ${progressPct}%`;
+      accuracyLabel.textContent = `Akurasi Jawaban: ${accuracyPct}%`;
+      progressBar.style.width = `${progressPct}%`;
+
+      if (answeredCount === totalQuestions) {
+        finalSummaryCard.classList.remove("hidden");
+        finalDesc.textContent = `Anda memperoleh skor ${correctCount} dari ${totalQuestions} soal (${accuracyPct}% akurasi). Anda dapat meninjau kembali pembahasan tiap soal atau mereset untuk latihan ulang.`;
+      } else {
+        finalSummaryCard.classList.add("hidden");
+      }
+    }
+
+    function renderNavigation(filtered) {
+      questionNavGrid.innerHTML = "";
+      visibleCountLabel.textContent = `${filtered.length} Soal Tampil`;
+
+      if (filtered.length === 0) {
+        questionNavGrid.innerHTML = `<div class="col-span-full text-xs text-slate-500 py-3 text-center">Tidak ada soal pada kombinasi filter ini.</div>`;
+        return;
+      }
+
+      const activeQuestion = filtered[Math.min(state.currentIndex, filtered.length - 1)];
+
+      filtered.forEach((q, idx) => {
+        const ans = state.answers[q.id];
+        const isCurrent = activeQuestion && activeQuestion.id === q.id;
+
+        let btnClasses = "h-10 rounded-xl text-xs font-bold border transition flex items-center justify-center cursor-pointer ";
+        if (ans) {
+          btnClasses += ans.isCorrect
+            ? "bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700 "
+            : "bg-rose-500 text-white border-rose-600 hover:bg-rose-600 ";
+        } else {
+          btnClasses += "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200 ";
+        }
+
+        if (isCurrent) {
+          btnClasses += "ring-2 ring-amber-400 ring-offset-1";
+        }
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = btnClasses;
+        btn.textContent = q.id;
+        btn.title = `Soal No. ${q.id} (${q.typeLabel})`;
+        btn.addEventListener("click", () => {
+          state.currentIndex = idx;
+          renderAll();
+          questionContainer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+        questionNavGrid.appendChild(btn);
+      });
+    }
+
+    function renderQuestion(filtered) {
+      if (filtered.length === 0) {
+        questionContainer.innerHTML = `
+          <div class="text-center py-10">
+            <p class="text-slate-600 font-medium">Tidak ada soal yang cocok dengan filter Bentuk Soal dan Bab yang dipilih.</p>
+            <button id="resetFilterInlineBtn" type="button" class="mt-4 px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition cursor-pointer">
+              Tampilkan Semua Soal
+            </button>
+          </div>
+        `;
+        const inlineBtn = document.getElementById("resetFilterInlineBtn");
+        if (inlineBtn) {
+          inlineBtn.addEventListener("click", () => {
+            state.selectedType = "ALL";
+            state.selectedBab = "ALL";
+            state.currentIndex = 0;
+            syncFilterButtons();
+            renderAll();
+          });
+        }
+        prevQuestionBtn.disabled = true;
+        nextQuestionBtn.disabled = true;
+        return;
+      }
+
+      if (state.currentIndex >= filtered.length) {
+        state.currentIndex = 0;
+      }
+      if (state.currentIndex < 0) {
+        state.currentIndex = 0;
+      }
+
+      const q = filtered[state.currentIndex];
+      const existingAnswer = state.answers[q.id];
+      const isSubmitted = Boolean(existingAnswer);
+
+      let badgeColor = "bg-emerald-100 text-emerald-800";
+      if (q.type === "PGK") badgeColor = "bg-indigo-100 text-indigo-800";
+      if (q.type === "BS") badgeColor = "bg-amber-100 text-amber-800";
+
+      // Inisialisasi pilihan sementara untuk PGK
+      if (q.type === "PGK" && !state.pendingMulti[q.id]) {
+        state.pendingMulti[q.id] = existingAnswer ? [...existingAnswer.selected] : [];
+      }
+
+      let optionsHtml = "";
+
+      if (q.type === "PG" || q.type === "BS") {
+        optionsHtml = `<div class="space-y-2.5 mt-5">`;
+        q.options.forEach((opt) => {
+          const isSelected = existingAnswer && existingAnswer.selected.includes(opt.key);
+          const isCorrectKey = q.correct.includes(opt.key);
+
+          let cardStyle = "border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 text-slate-800";
+          let keyBadgeStyle = "bg-slate-100 text-slate-700 border-slate-300";
+
+          if (isSubmitted) {
+            if (isCorrectKey) {
+              cardStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500";
+              keyBadgeStyle = "bg-emerald-600 text-white border-emerald-600";
+            } else if (isSelected && !isCorrectKey) {
+              cardStyle = "border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500";
+              keyBadgeStyle = "bg-rose-600 text-white border-rose-600";
+            } else {
+              cardStyle = "border-slate-200 bg-slate-50/70 text-slate-500 opacity-80";
+            }
+          }
+
+          optionsHtml += `
+            <button type="button" data-opt="${opt.key}" class="single-opt-btn w-full text-left p-3.5 sm:p-4 rounded-xl border ${cardStyle} transition flex items-start gap-3.5 cursor-pointer">
+              <span class="w-7 h-7 rounded-lg border ${keyBadgeStyle} text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                ${opt.key}
+              </span>
+              <span class="text-sm sm:text-[15px] leading-relaxed font-medium">${opt.text}</span>
+            </button>
+          `;
+        });
+        optionsHtml += `</div>`;
+      } else if (q.type === "PGK") {
+        const currentSelected = isSubmitted ? existingAnswer.selected : state.pendingMulti[q.id];
+        optionsHtml = `<div class="space-y-2.5 mt-5">`;
+        q.options.forEach((opt) => {
+          const checked = currentSelected.includes(opt.key);
+          const isCorrectKey = q.correct.includes(opt.key);
+
+          let cardStyle = checked
+            ? "border-indigo-500 bg-indigo-50/70 text-indigo-950 ring-1 ring-indigo-500"
+            : "border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-slate-800";
+          let boxStyle = checked
+            ? "bg-indigo-600 border-indigo-600 text-white"
+            : "bg-white border-slate-300 text-transparent";
+
+          if (isSubmitted) {
+            if (isCorrectKey) {
+              cardStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500";
+              boxStyle = "bg-emerald-600 border-emerald-600 text-white";
+            } else if (checked && !isCorrectKey) {
+              cardStyle = "border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500";
+              boxStyle = "bg-rose-600 border-rose-600 text-white";
+            } else {
+              cardStyle = "border-slate-200 bg-slate-50/70 text-slate-500 opacity-80";
+            }
+          }
+
+          optionsHtml += `
+            <button type="button" data-opt="${opt.key}" class="multi-opt-btn w-full text-left p-3.5 sm:p-4 rounded-xl border ${cardStyle} transition flex items-start gap-3.5 cursor-pointer">
+              <span class="w-6 h-6 rounded-md border ${boxStyle} flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">
+                ✓
+              </span>
+              <span class="w-6 h-6 rounded-md bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                ${opt.key}
+              </span>
+              <span class="text-sm sm:text-[15px] leading-relaxed font-medium">${opt.text}</span>
+            </button>
+          `;
+        });
+        optionsHtml += `</div>`;
+
+        optionsHtml += `
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs text-slate-500">
+              Terpilih: <strong>${currentSelected.length > 0 ? currentSelected.join(", ") : "Belum ada"}</strong>
+            </span>
+            <button id="checkMultiBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-xs transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" ${currentSelected.length === 0 ? "disabled" : ""}>
+              ${isSubmitted ? "Perbarui & Cek Jawaban" : "Cek Jawaban"}
+            </button>
+          </div>
+        `;
+      }
+
+      // Kotak Pembahasan Setelah Menjawab
+      let explanationHtml = "";
+      if (isSubmitted) {
+        const correctLabels = q.correct.join(", ");
+        const statusBanner = existingAnswer.isCorrect
+          ? `<div class="flex items-center gap-2 text-emerald-800 font-bold text-sm">
+               <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs">✓</span>
+               <span>Jawaban Tepat! (+1 Poin)</span>
+             </div>`
+          : `<div class="flex items-center gap-2 text-rose-800 font-bold text-sm">
+               <span class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs">!</span>
+               <span>Jawaban Belum Tepat • Kunci: ${correctLabels}</span>
+             </div>`;
+
+        explanationHtml = `
+          <div class="mt-6 rounded-2xl border ${existingAnswer.isCorrect ? "border-emerald-200 bg-emerald-50/60" : "border-amber-200 bg-amber-50/70"} p-4 sm:p-5">
+            ${statusBanner}
+            <p class="mt-2.5 text-sm text-slate-700 leading-relaxed">
+              <strong class="text-slate-900">Pembahasan:</strong> ${q.explanation}
+            </p>
+          </div>
+        `;
+      }
+
+      questionContainer.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold">
+              Soal No. ${q.id}
+            </span>
+            <span class="px-3 py-1 rounded-full ${badgeColor} text-xs font-bold">
+              ${q.typeLabel}
+            </span>
+          </div>
+          <span class="text-xs font-semibold text-teal-800 bg-teal-50 px-3 py-1 rounded-full">
+            ${q.babLabel}
+          </span>
+        </div>
+
+        <div class="mt-2 text-xs text-slate-500 font-medium">${q.indicator}</div>
+
+        <!-- Teks Bacaan / Studi Kasus Panjang -->
+        <div class="mt-4 rounded-2xl bg-slate-50 border border-slate-200/80 p-4 sm:p-5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            Bacaan / Studi Kasus
+          </div>
+          <p class="text-sm sm:text-[15px] text-slate-700 leading-relaxed">
+            ${q.passage}
+          </p>
+        </div>
+
+        <!-- Pertanyaan -->
+        <h3 class="mt-5 text-base sm:text-lg font-bold text-slate-900 leading-snug">
+          ${q.question}
+        </h3>
+
+        <!-- Opsi Jawaban -->
+        ${optionsHtml}
+
+        <!-- Pembahasan -->
+        ${explanationHtml}
+      `;
+
+      // Pasang Event Listener Opsi
+      if (q.type === "PG" || q.type === "BS") {
+        document.querySelectorAll(".single-opt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosen = btn.getAttribute("data-opt");
+            const isCorrect = arraysEqualSet([chosen], q.correct);
+            state.answers[q.id] = {
+              selected: [chosen],
+              isCorrect
+            };
+            renderAll();
+          });
+        });
+      } else if (q.type === "PGK") {
+        document.querySelectorAll(".multi-opt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosen = btn.getAttribute("data-opt");
+            const current = state.pendingMulti[q.id] || [];
+            if (current.includes(chosen)) {
+              state.pendingMulti[q.id] = current.filter((item) => item !== chosen);
+            } else {
+              state.pendingMulti[q.id] = [...current, chosen];
+            }
+            renderQuestion(filtered);
+          });
+        });
+
+        const checkBtn = document.getElementById("checkMultiBtn");
+        if (checkBtn) {
+          checkBtn.addEventListener("click", () => {
+            const chosenArr = state.pendingMulti[q.id] || [];
+            if (chosenArr.length === 0) return;
+            const isCorrect = arraysEqualSet(chosenArr, q.correct);
+            state.answers[q.id] = {
+              selected: [...chosenArr],
+              isCorrect
+            };
+            renderAll();
+          });
+        }
+      }
+
+      prevQuestionBtn.disabled = state.currentIndex <= 0;
+      nextQuestionBtn.disabled = state.currentIndex >= filtered.length - 1;
+    }
+
+    function syncFilterButtons() {
+      document.querySelectorAll(".type-filter-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-type") === state.selectedType;
+        btn.className = active
+          ? "type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-700 text-white shadow-xs transition cursor-pointer"
+          : "type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+      });
+
+      document.querySelectorAll(".bab-filter-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-bab") === state.selectedBab;
+        btn.className = active
+          ? "bab-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-700 text-white shadow-xs transition cursor-pointer"
+          : "bab-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+      });
+    }
+
+    function renderAll() {
+      const filtered = getFilteredQuestions();
+      updateStats();
+      renderNavigation(filtered);
+      renderQuestion(filtered);
+    }
+
+    // Event Filter
+    document.querySelectorAll(".type-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedType = btn.getAttribute("data-type");
+        state.currentIndex = 0;
+        syncFilterButtons();
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll(".bab-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedBab = btn.getAttribute("data-bab");
+        state.currentIndex = 0;
+        syncFilterButtons();
+        renderAll();
+      });
+    });
+
+    // Navigasi Prev / Next
+    prevQuestionBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        renderAll();
+      }
+    });
+
+    nextQuestionBtn.addEventListener("click", () => {
+      const filtered = getFilteredQuestions();
+      if (state.currentIndex < filtered.length - 1) {
+        state.currentIndex += 1;
+        renderAll();
+      }
+    });
+
+    reviewFirstBtn.addEventListener("click", () => {
+      state.selectedType = "ALL";
+      state.selectedBab = "ALL";
+      state.currentIndex = 0;
+      syncFilterButtons();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // Modal Reset
+    openResetBtn.addEventListener("click", () => {
+      resetModal.classList.remove("hidden");
+      resetModal.classList.add("flex");
+    });
+
+    cancelResetBtn.addEventListener("click", () => {
+      resetModal.classList.add("hidden");
+      resetModal.classList.remove("flex");
+    });
+
+    confirmResetBtn.addEventListener("click", () => {
+      state.answers = {};
+      state.pendingMulti = {};
+      state.currentIndex = 0;
+      state.selectedType = "ALL";
+      state.selectedBab = "ALL";
+      syncFilterButtons();
+      resetModal.classList.add("hidden");
+      resetModal.classList.remove("flex");
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // Render Awal
+    renderAll();
+  </script>
+</body>
+</html>
+```
