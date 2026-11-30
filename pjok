@@ -1,0 +1,1190 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Interaktif PSAS PJOK Kelas X SMK</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased selection:bg-sky-200 selection:text-sky-950">
+  <!-- Modal Konfirmasi Reset -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900">Ulangi Kuis dari Awal?</h3>
+      <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+        Semua jawaban, progres pengerjaan, dan perolehan skor Anda saat ini akan dihapus dan dikembalikan ke kondisi awal.
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+          Batal
+        </button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer">
+          Ya, Reset Kuis
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Utama -->
+  <header class="bg-gradient-to-r from-sky-900 via-blue-800 to-teal-700 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-sky-50 text-xs font-semibold tracking-wide mb-2">
+            <span>PSAS SEMESTER GANJIL • TP 2026/2027</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            PJOK — Kelas X SMK
+          </h1>
+          <p class="mt-1 text-sm sm:text-base text-sky-100 max-w-3xl">
+            Latihan 30 soal studi kasus &amp; bacaan panjang sesuai kisi-kisi: 20 Pilihan Ganda Biasa, 5 Benar/Salah, dan 5 Checklist (Pilihan Ganda Kompleks).
+          </p>
+        </div>
+
+        <!-- Ringkasan Skor & Tombol Reset -->
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4 bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl p-3.5 sm:p-4">
+          <div class="text-center px-2">
+            <div class="text-xs uppercase tracking-wider text-sky-100 font-medium">Skor</div>
+            <div id="scoreDisplay" class="text-2xl font-extrabold text-white">0 <span class="text-sm font-semibold text-sky-200">/ 30</span></div>
+          </div>
+          <div class="h-9 w-px bg-white/20 hidden sm:block"></div>
+          <div class="text-center px-2">
+            <div class="text-xs uppercase tracking-wider text-sky-100 font-medium">Terjawab</div>
+            <div id="answeredDisplay" class="text-2xl font-extrabold text-white">0 <span class="text-sm font-semibold text-sky-200">/ 30</span></div>
+          </div>
+          <button id="openResetBtn" type="button" class="ml-auto sm:ml-2 px-4 py-2.5 rounded-xl bg-white text-sky-950 hover:bg-sky-50 font-semibold text-sm shadow-xs transition flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Reset / Ulangi</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-5">
+        <div class="flex items-center justify-between text-xs text-sky-100 mb-1.5">
+          <span id="progressLabel">Progres Pengerjaan: 0%</span>
+          <span id="accuracyLabel">Akurasi Jawaban: 0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-sky-950/40 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-amber-300 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Filter Bentuk Soal & Materi -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 mb-6">
+      <div class="flex flex-col gap-4">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Filter Bagian / Bentuk Soal</div>
+          <div id="typeFilterGroup" class="flex flex-wrap gap-2">
+            <button type="button" data-type="ALL" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-700 text-white shadow-xs transition cursor-pointer">
+              Semua Soal (1–30)
+            </button>
+            <button type="button" data-type="PG" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              A. Pilihan Ganda (1–20)
+            </button>
+            <button type="button" data-type="BS" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              B. Benar / Salah (21–25)
+            </button>
+            <button type="button" data-type="PGK" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              C. Checklist / PG Kompleks (26–30)
+            </button>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-100 pt-3.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Filter Ruang Lingkup Materi</div>
+          <div id="topicFilterGroup" class="flex flex-wrap gap-2">
+            <button type="button" data-topic="ALL" class="topic-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-700 text-white shadow-xs transition cursor-pointer">
+              Semua Materi
+            </button>
+            <button type="button" data-topic="Kebugaran Jasmani Dasar" class="topic-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Kebugaran Jasmani Dasar
+            </button>
+            <button type="button" data-topic="Bola Voli" class="topic-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Bola Voli
+            </button>
+            <button type="button" data-topic="NAPZA" class="topic-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              NAPZA
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid Layout: Navigasi Nomor Soal + Area Soal Aktif -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Panel Navigasi Nomor Soal -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 lg:sticky lg:top-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Navigasi Nomor Soal</h2>
+          <span id="visibleCountLabel" class="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full">
+            30 Soal Tampil
+          </span>
+        </div>
+
+        <div id="questionNavGrid" class="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-5 gap-2 max-h-72 lg:max-h-[420px] overflow-y-auto custom-scrollbar p-0.5">
+        </div>
+
+        <!-- Legenda Status -->
+        <div class="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs text-slate-600">
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-emerald-600 inline-block shrink-0"></span>
+            <span>Jawaban Benar</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-rose-500 inline-block shrink-0"></span>
+            <span>Jawaban Kurang Tepat</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-slate-100 border border-slate-300 inline-block shrink-0"></span>
+            <span>Belum Dijawab</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md ring-2 ring-amber-400 bg-amber-50 inline-block shrink-0"></span>
+            <span>Sedang Dibuka</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Area Soal Aktif -->
+      <section class="lg:col-span-8 space-y-5">
+        <div id="questionContainer" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-7">
+        </div>
+
+        <!-- Tombol Sebelumnya / Selanjutnya -->
+        <div class="flex items-center justify-between gap-3">
+          <button id="prevQuestionBtn" type="button" class="px-4 sm:px-5 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm shadow-2xs transition flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>Soal Sebelumnya</span>
+          </button>
+
+          <button id="nextQuestionBtn" type="button" class="px-4 sm:px-5 py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm shadow-xs transition flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <span>Soal Berikutnya</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Kartu Rekap Akhir -->
+        <div id="finalSummaryCard" class="hidden bg-gradient-to-br from-blue-50 via-white to-teal-50 border border-blue-200 rounded-2xl p-6 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <span class="inline-block text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-100 px-3 py-1 rounded-full">
+                Rekap Hasil Latihan PSAS PJOK
+              </span>
+              <h3 class="text-xl font-extrabold text-slate-900 mt-2">
+                Seluruh 30 Soal Telah Selesai Dikerjakan!
+              </h3>
+              <p id="finalDesc" class="text-sm text-slate-600 mt-1"></p>
+            </div>
+            <button id="reviewFirstBtn" type="button" class="px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold transition shrink-0 cursor-pointer">
+              Tinjau Ulang dari No. 1
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * Bank 30 Soal PSAS PJOK Kelas X SMK (Semester Ganjil, TP 2026/2027)
+     * - No. 1–20: Bagian A — Pilihan Ganda Biasa (C1–C4)
+     * - No. 21–25: Bagian B — Benar dan Salah (Indikator B.1 – B.5)
+     * - No. 26–30: Bagian C — Checklist / Pilihan Ganda Kompleks (Indikator C.1 – C.5)
+     */
+    const QUESTIONS = [
+      // BAGIAN A: PILIHAN GANDA (1–20)
+      {
+        id: 1,
+        topic: "Kebugaran Jasmani Dasar",
+        type: "PG",
+        typeLabel: "Bagian A • Pilihan Ganda (C4)",
+        indicator: "Indikator A.1: Menganalisis program latihan sesuai tuntutan aktivitas kerja",
+        passage: "Dani adalah siswa kelas X SMK jurusan Teknik Pemesinan yang bersiap mengikuti kegiatan praktik bengkel selama enam jam setiap hari. Aktivitas kerjanya menuntut posisi berdiri dalam durasi panjang, mengangkat komponen logam sedang, serta menjaga kestabilan postur punggung dan pinggang agar tidak mudah lelah. Selama ini Dani hanya berlatih lari cepat jarak 50 meter dua kali seminggu tanpa pemanasan maupun peregangan sendi bahu dan pinggang.",
+        question: "Berdasarkan tuntutan aktivitas kerja praktik tersebut, analisis program latihan manakah yang paling tepat untuk menggantikan rutinitas latihan Dani?",
+        options: [
+          { key: "A", text: "Mengombinasikan latihan aerobik durasi sedang, penguatan otot inti serta tungkai, peregangan kelentukan, dan pemanasan-pendinginan" },
+          { key: "B", text: "Menambah frekuensi lari sprint 50 meter setiap hari dengan beban maksimal tanpa jeda pemulihan" },
+          { key: "C", text: "Melatih kekuatan otot lengan saja menggunakan beban terberat tanpa melatih tungkai maupun daya tahan jantung-paru" },
+          { key: "D", text: "Menghilangkan seluruh latihan fisik karena berdiri lama di bengkel sudah cukup menggantikan olahraga terprogram" },
+          { key: "E", text: "Melakukan peregangan statis ekstrem secara mendadak sebelum otot dipanaskan agar sendi cepat lentur" }
+        ],
+        correct: ["A"],
+        explanation: "Tuntutan kerja berdiri lama dan menopang beban memerlukan daya tahan jantung-paru (aerobik), kekuatan otot inti dan tungkai untuk menopang postur, kelentukan sendi untuk mencegah kekakuan, serta pemanasan-pendinginan demi keselamatan latihan."
+      },
+      {
+        id: 2,
+        topic: "Kebugaran Jasmani Dasar",
+        type: "PG",
+        typeLabel: "Bagian A • Pilihan Ganda (C3)",
+        indicator: "Indikator A.2: Menghitung rentang denyut nadi latihan pada intensitas 60–70%",
+        passage: "Nadia, siswi kelas X SMK berusia 16 tahun, ingin meningkatkan kebugaran jantung-paru melalui latihan joging santai selama 30 menit. Guru PJOK menyarankan agar Nadia memantau denyut nadinya selama latihan supaya berada pada zona latihan aerobik sedang, yaitu 60% hingga 70% dari Denyut Nadi Maksimal (DNM) yang dihitung menggunakan rumus DNM = 220 dikurangi usia.",
+        question: "Berapakah rentang denyut nadi latihan per menit yang harus dicapai Nadia agar berada tepat pada intensitas 60%–70%?",
+        options: [
+          { key: "A", text: "102 hingga 119 denyut per menit" },
+          { key: "B", text: "122 hingga 143 denyut per menit" },
+          { key: "C", text: "145 hingga 165 denyut per menit" },
+          { key: "D", text: "164 hingga 184 denyut per menit" },
+          { key: "E", text: "180 hingga 204 denyut per menit" }
+        ],
+        correct: ["B"],
+        explanation: "Untuk usia 16 tahun, DNM = 220 - 16 = 204 denyut/menit. Batas bawah 60% x 204 = 122,4 (dibulatkan 122), dan batas atas 70% x 204 = 142,8 (dibulatkan 143). Jadi rentang zona latihannya adalah 122–143 denyut/menit."
+      },
+      {
+        id: 3,
+        topic: "Kebugaran Jasmani Dasar",
+        type: "PG",
+        typeLabel: "Bagian A • Pilihan Ganda (C3)",
+        indicator: "Indikator A.3: Penyesuaian beban/durasi latihan sesuai prinsip overload dan progresi",
+        passage: "Pada dua minggu pertama program kebugaran, Bagas mampu melakukan latihan jalan cepat dan joging ringan selama 20 menit dengan frekuensi 3 kali seminggu tanpa merasa kelelahan berarti. Memasuki minggu ketiga, Bagas merasa tubuhnya sudah beradaptasi sehingga ingin menyesuaikan program latihannya berdasarkan prinsip overload (beban lebih) dan progresi agar kebugaran kardiorespirasinya terus meningkat secara aman.",
+        question: "Penyesuaian beban atau durasi latihan manakah yang paling sesuai dengan prinsip overload dan progresi untuk minggu ketiga Bagas?",
+        options: [
+          { key: "A", text: "Menaikkan durasi latihan secara bertahap menjadi 25 menit per sesi dengan intensitas terkendali" },
+          { key: "B", text: "Langsung berlari cepat selama 90 menit setiap hari agar hasil kebugaran tercapai dalam tiga hari" },
+          { key: "C", text: "Mengurangi durasi menjadi 5 menit sekali seminggu agar tenaga tetap tersimpan sepenuhnya" },
+          { key: "D", text: "Menahan durasi tetap 20 menit dengan tempo sangat lambat selama enam bulan tanpa perubahan" },
+          { key: "E", text: "Menambah beban angkat berat secara mendadak hingga nyeri otot tajam saat berlari" }
+        ],
+        correct: ["A"],
+        explanation: "Prinsip overload dan progresi menuntut peningkatan rangsangan latihan sedikit di atas kemampuan adaptasi saat ini secara bertahap dan terukur (misalnya menambah durasi dari 20 menit menjadi 25 menit), bukan lonjakan ekstrem yang memicu cedera."
+      },
+      {
+        id: 4,
+        topic: "Kebugaran Jasmani Dasar",
+        type: "PG",
+        typeLabel: "Bagian A • Pilihan Ganda (C4)",
+        indicator: "Indikator A.4: Menyimpulkan komponen kebugaran jasmani tidak hanya ditentukan berat badan",
+        passage: "Di kelas X, terdapat dua siswa dengan tinggi badan dan indeks massa tubuh yang berada dalam kategori ideal. Namun, saat mengikuti tes kebugaran sekolah, siswa pertama mudah terengah-engah setelah lari dua putaran lapangan dan kesulitan menyentuh ujung jari kaki saat duduk, sedangkan siswa kedua mampu menyelesaikan lari daya tahan dengan stabil, memiliki kekuatan otot inti baik, serta kelentukan sendi yang memadai.",
+        question: "Kesimpulan analisis manakah yang paling tepat berdasarkan perbandingan kondisi kedua siswa tersebut?",
+        options: [
+          { key: "A", text: "Berat badan ideal secara otomatis menjamin seluruh komponen kebugaran jasmani berada pada tingkat prima" },
+          { key: "B", text: "Kebugaran jasmani terdiri atas beragam komponen seperti daya tahan, kekuatan, dan kelentukan sehingga tidak cukup dinilai dari berat badan saja" },
+          { key: "C", text: "Seseorang yang bertubuh kurus tidak memerlukan latihan kekuatan otot maupun daya tahan jantung-paru" },
+          { key: "D", text: "Kelentukan sendi dan kekuatan otot tidak termasuk bagian dari penilaian kebugaran jasmani dasar" },
+          { key: "E", text: "Satu-satunya indikator kebugaran jasmani yang sah adalah angka timbangan berat badan setiap pagi" }
+        ],
+        correct: ["B"],
+        explanation: "Berat badan atau komposisi tubuh hanyalah salah satu aspek. Kebugaran jasmani mencakup beberapa komponen saling terpisah seperti daya tahan kardiorespirasi, kekuatan otot, daya tahan otot, dan kelentukan yang masing-masing harus dilatih."
+      },
+      {
+        id: 5,
+        topic: "Kebugaran Jasmani Dasar",
+        type: "PG",
+        typeLabel: "Bagian A • Pilihan Ganda (C4)",
+        indicator: "Indikator A.5: Menganalisis dan memperbaiki teknik sit-up agar otot sasaran bekerja benar",
+        passage: "Saat melakukan latihan sit-up di matras, Sinta mengaitkan kedua jari tangannya di belakang kepala lalu menarik leher kuat-kuat ke depan sambil menghentakkan pinggang agar tubuh cepat terangkat. Setelah sepuluh repetisi, Sinta justru merasakan nyeri pada tengkuk dan punggung bawah, sementara otot perutnya tidak terasa berkontraksi secara optimal.",
+        question: "Analisis kesalahan dan perbaikan teknik sit-up manakah yang paling tepat agar otot sasaran bekerja benar sekaligus mengurangi risiko cedera?",
+        options: [
+          { key: "A", text: "Menarik leher lebih cepat lagi agar momentum dorongan membuat tubuh terangkat tanpa bantuan otot perut" },
+          { key: "B", text: "Menyilangkan tangan di dada atau meletakkan jari ringan di pelipis tanpa menarik leher, serta mengangkat badan dengan kontraksi otot perut" },
+          { key: "C", text: "Meluruskan kedua tungkai kaku dan menahan napas penuh selama seluruh rangkaian gerakan berlangsung" },
+          { key: "D", text: "Menjatuhkan punggung dengan cepat ke matras setelah posisi duduk agar menghemat energi otot inti" },
+          { key: "E", text: "Mengangkat pinggul tinggi dari matras sementara bahu tetap menempel di lantai" }
+        ],
+        correct: ["B"],
+        explanation: "Menarik bagian belakang kepala dengan jari membebani tulang leher dan mengurangi kerja otot perut. Teknik yang aman adalah menempatkan tangan di dada atau pelipis tanpa tarikan, lutut ditekuk, serta menggerakkan tubuh lewat kontraksi otot perut secara terkontrol."
+      },
+      {
+        id: 6,
+        topic: "Bola Voli",
+        type: "PG",
+        typeLabel: "Bagian A • Pilihan Ganda (C2)",
+        indicator: "Indikator A.6: Mengidentifikasi teknik passing bawah berdasarkan posisi lengan dan perkenaan bola",
+        passage: "Dalam pembelajaran permainan bola voli, seorang pemain merendahkan pusat gravitasi tubuh dengan menekuk kedua lutut, memajukan satu kaki sedikit ke depan, meluruskan serta merapatkan kedua lengan di depan badan dengan kedua ibu jari sejajar, lalu menyambut bola yang datang rendah dengan bagian lengan bawah di atas pergelangan tangan.",
+        question: "Berdasarkan deskripsi posisi lengan dan bidang perkenaan bola tersebut, teknik dasar bola voli yang sedang diperagakan adalah ...",
+        options: [
+          { key: "A", text: "Passing atas (set-up)" },
+          { key: "B", text: "Passing bawah (forearm pass)" },
+          { key: "C", text: "Smash atau spike" },
+          { key: "D", text: "Block tunggal di depan net" },
+          { key: "E", text: "Servis lompat (jump serve)" }
+        ],
+        correct: ["B"],
+        explanation: "Posisi kedua lengan lurus dan rapat di depan badan dengan bidang perkenaan pada lengan bawah (antara pergelangan tangan hingga bawah siku) merupakan ciri khas teknik passing bawah."
+      },
+      {
+        id: 7,
+        topic: "Bola Voli",
+        type: "PG",
+        typeLabel: "Bagian A • Pilihan Ganda (C2)",
+        indicator: "Indikator A.7: Membedakan teknik passing atas dan passing bawah berdasarkan cara melakukan dan fungsi",
+        passage: "Selama reli berlangsung dalam pertandingan bola voli, pengumpan (setter) dan pemain bertahan menggunakan jenis umpan yang berbeda sesuai ketinggian bola serta kebutuhan taktik serangan. Ketika bola datang tinggi di atas kepala dan membutuhkan umpan matang bagi penyerang, pemain menggunakan sentuhan jari-jari tangan membentuk mangkuk. Sebaliknya, ketika bola servis lawan meluncur keras dan rendah, pemain merapatkan kedua lengan bawah untuk mengontrol laju bola pertama.",
+        question: "Perbedaan mendasar antara passing atas dan passing bawah berdasarkan cara melakukan dan fungsinya adalah ...",
+        options: [
+          { key: "A", text: "Passing atas menggunakan dorongan ruas jari di atas dahi untuk memberi umpan terarah, sedangkan passing bawah menggunakan perkenaan lengan bawah untuk menerima bola rendah/servis" },
+          { key: "B", text: "Passing atas dilakukan dengan mengepalkan kedua tangan di bawah lutut, sedangkan passing bawah dilakukan dengan melompat di atas net" },
+          { key: "C", text: "Passing atas hanya boleh digunakan untuk menahan smash keras lawan, sedangkan passing bawah hanya digunakan saat memulai pertandingan" },
+          { key: "D", text: "Passing atas menggunakan telapak tangan terbuka memukul keras bola, sedangkan passing bawah menggunakan ujung jari di atas kepala" },
+          { key: "E", text: "Passing atas dan passing bawah memiliki posisi tangan identik, hanya berbeda pada arah menghadap pemain" }
+        ],
+        correct: ["A"],
+        explanation: "Passing atas dilakukan dengan posisi tangan di atas dahi menggunakan ruas jari membentuk mangkuk yang umumnya berfungsi menyajikan umpan matang bagi smasher, sedangkan passing bawah memakai bidang datar lengan bawah untuk menerima servis atau bola rendah."
+      },
+      {
+        id: 8,
+        topic: "Bola Voli",
+        type: "PG",
+        typeLabel: "Bagian A • Pilihan Ganda (C4)",
+        indicator: "Indikator A.8: Menganalisis kesalahan dan perbaikan teknik passing bawah agar arah bola terkendali",
+        passage: "Saat berlatih menerima servis lawan, bola hasil passing bawah Gilang berulang kali memantul liar ke belakang melewati kepalanya sendiri. Setelah diamati guru PJOK, ternyata Gilang menekuk kedua sikunya sesaat sebelum bola menyentuh lengan, mengangkat bahu terlalu tinggi ke belakang, serta menerima bola terlalu dekat ke arah dada tanpa menekuk lutut.",
+        question: "Perbaikan teknik manakah yang paling tepat dilakukan Gilang agar pantulan bola passing bawah terkendali ke arah pengumpan?",
+        options: [
+          { key: "A", text: "Mengunci kedua siku tetap lurus dan rapat, mencondongkan badan sedikit ke depan, serta mengayunkan lengan secara tenang setinggi bahu" },
+          { key: "B", text: "Menekuk siku lebih dalam saat bola datang agar pantulan bola membelok ke arah garis belakang" },
+          { key: "C", text: "Memukul bola dengan kepalan tangan secara keras dari bawah ke atas tanpa menekuk lutut" },
+          { key: "D", text: "Berdiri tegak lurus dengan kaki rapat supaya ayunan lengan bisa melewati atas kepala" },
+          { key: "E", text: "Menerima bola menggunakan bagian siku luar sambil memutar badan menjauhi net" }
+        ],
+        correct: ["A"],
+        explanation: "Siku yang menekuk dan ayunan lengan melewati tinggi bahu membuat bidang pantul miring ke belakang. Dengan mengunci siku tetap lurus, mencondongkan badan ke depan, dan mengontrol ayunan maksimal setinggi bahu, arah bola dapat dikendalikan ke depan."
+      },
+      {
+        id: 9,
+        topic: "Bola Voli",
+        type: "PG",
+        typeLabel: "Bagian A • Pilihan Ganda (C3)",
+        indicator: "Indikator A.9: Menerapkan peraturan servis ketika bola menyentuh net tetapi masuk area lawan",
+        passage: "Dalam pertandingan antarkelas, pemain servis regu A memukul bola dari belakang garis akhir. Bola meluncur datar, sempat menyentuh bibir atas net, namun tetap menyeberang dan jatuh masuk di dalam bidang permainan regu B karena pemain regu B ragu-ragu mengambil bola dengan mengira permainan telah berhenti.",
+        question: "Berdasarkan peraturan resmi permainan bola voli yang berlaku, keputusan wasit yang paling tepat terhadap peristiwa servis tersebut adalah ...",
+        options: [
+          { key: "A", text: "Servis dinyatakan sah dan poin diberikan kepada regu A karena bola menyeberang dan jatuh masuk di area lawan" },
+          { key: "B", text: "Servis dinyatakan gagal dan poin diberikan kepada regu B karena bola menyentuh net" },
+          { key: "C", text: "Servis wajib diulang satu kali tanpa pemberian poin kepada kedua regu (let serve)" },
+          { key: "D", text: "Pemain servis regu A dikenai kartu kuning karena bola menyentuh bagian atas net" },
+          { key: "E", text: "Permainan dihentikan sementara dan dilakukan undian koin ulang untuk menentukan penerima poin" }
+        ],
+        correct: ["A"],
+        explanation: "Sesuai peraturan bola voli FIVB/PBVSI, bola servis yang menyentuh net tetapi tetap melintas dan jatuh masuk ke area permainan lawan dinyatakan sah dan permainan terus berlanjut."
+      },
+      {
+        id: 10,
+        topic: "Bola Voli",
+        type: "PG",
+        typeLabel: "Bagian A • Pilihan Ganda (C4)",
+        indicator: "Indikator A.10: Menganalisis koordinasi awalan, lompatan, posisi tubuh, dan kontak bola dalam smash",
+        passage: "Arif mencoba melakukan serangan smash dari posisi empat, tetapi pukulannya sering membentur net atau melambung jauh keluar lapangan. Hasil evaluasi menunjukkan Arif melompat terlalu awal sebelum bola umpan mencapai titik puncak, posisi tubuhnya terlalu ke depan melewati bawah bola, serta perkenaan telapak tangannya mengenai bagian bawah bola.",
+        question: "Koordinasi perbaikan teknik smash manakah yang paling tepat agar serangan Arif menukik tajam ke bidang permainan lawan?",
+        options: [
+          { key: "A", text: "Menyesuaikan langkah awalan dengan laju umpan, menolak vertikal tepat di belakang bola, memukul bagian atas-belakang bola dengan lecutan pergelangan tangan, dan mendarat dengan kedua kaki mengeper" },
+          { key: "B", text: "Melompat lebih cepat lagi sebelum pengumpan menyentuh bola agar berada di udara lebih lama" },
+          { key: "C", text: "Memukul bagian paling bawah bola dengan telapak tangan terbuka menghadap ke atas" },
+          { key: "D", text: "Melakukan tolakan satu kaki sambil memiringkan badan ke samping menyentuh net" },
+          { key: "E", text: "Mendarat dengan satu kaki lurus terkunci agar segera siap berlari ke garis belakang" }
+        ],
+        correct: ["A"],
+        explanation: "Smash efektif menuntut ketepatan waktu (timing) awalan terhadap umpan, tolakan vertikal di belakang bola, kontak telapak tangan pada bagian atas-belakang bola disertai lecutan pergelangan tangan agar bola menukik, serta pendaratan dua kaki mengeper untuk mencegah cedera lutut."
+      },
+      {
+        id: 11,
+        topic: "Bola Voli",
+        type: "PG",
+        typeLabel: "Bagian A • Pilihan Ganda (C2)",
+        indicator: "Indikator A.11: Mengidentifikasi teknik block sebagai upaya membendung serangan lawan di dekat net",
+        passage: "Ketika penyerang lawan bersiap melompat melakukan pukulan keras di dekat net, satu atau dua pemain barisan depan segera mendekat ke posisi depan arah datangnya bola, melompat vertikal secara serempak, dan menjulurkan kedua lengan lurus ke atas melewati ketinggian net dengan jari-jari terbuka lebar untuk menutup ruang lintasan bola.",
+        question: "Teknik bertahan pada barisan depan dekat net yang dijelaskan pada ilustrasi tersebut adalah ...",
+        options: [
+          { key: "A", text: "Digging" },
+          { key: "B", text: "Block (bendungan)" },
+          { key: "C", text: "Passing atas" },
+          { key: "D", text: "Servis bawah" },
+          { key: "E", text: "Rotasi posisi" }
+        ],
+        correct: ["B"],
+        explanation: "Block (bendungan) adalah teknik bertahan di dekat net dengan cara melompat dan menjulurkan kedua lengan ke atas untuk menghalangi atau memantulkan kembali bola serangan lawan."
+      },
+      {
+        id: 12,
+        topic: "Bola Voli",
+        type: "PG",
+        typeLabel: "Bagian A • Pilihan Ganda (C2)",
+        indicator: "Indikator A.12: Mengidentifikasi kemampuan bertahan/digging untuk menerima serangan keras lawan",
+        passage: "Dalam sebuah reli sengit, smash keras penyerang lawan berhasil melewati celah bendungan di depan net dan meluncur tajam ke area pertahanan belakang. Pemain belakang dengan sigap merendahkan tubuh sangat dekat ke permukaan lapangan, menjulurkan lengan dengan reaksi cepat, dan memantulkan bola tersebut kembali ke atas sehingga permainan tetap berlanjut.",
+        question: "Kemampuan bertahan untuk menyelamatkan bola serangan keras lawan dari area bawah seperti pada ilustrasi tersebut dikenal sebagai ...",
+        options: [
+          { key: "A", text: "Floating serve" },
+          { key: "B", text: "Digging" },
+          { key: "C", text: "Open spike" },
+          { key: "D", text: "Quick set" },
+          { key: "E", text: "Overpass" }
+        ],
+        correct: ["B"],
+        explanation: "Digging adalah keterampilan pertahanan bawah dengan posisi tubuh sangat rendah dan refleks cepat untuk menahan serangan keras (spike/smash) lawan agar bola tidak jatuh menyentuh lantai."
+      },
+      {
+        id: 13,
+        topic: "Bola Voli",
+        type: "PG",
+        typeLabel: "Bagian A • Pilihan Ganda (C4)",
+        indicator: "Indikator A.13: Menentukan strategi pembagian area dan komunikasi untuk kerja sama penerimaan bola",
+        passage: "Sebuah tim bola voli sekolah sering kehilangan poin karena bola servis lawan jatuh tepat di tengah lapangan di antara dua pemain belakang. Kedua pemain tersebut saling menoleh dan ragu-ragu mengambil bola, atau sesekali justru bertabrakan karena sama-sama mengejar bola tanpa bersuara.",
+        question: "Strategi pembagian area dan komunikasi manakah yang paling efektif diterapkan untuk mengatasi kelemahan penerimaan bola tim tersebut?",
+        options: [
+          { key: "A", text: "Menetapkan zona tanggung jawab penerimaan bola tiap pemain secara jelas serta membiasakan panggilan bola singkat dan tegas sebelum menyentuh bola" },
+          { key: "B", text: "Meminta seluruh pemain berkumpul di satu titik tengah lapangan setiap kali lawan bersiap melakukan servis" },
+          { key: "C", text: "Melarang pemain berbicara selama reli berlangsung agar konsentrasi masing-masing tidak terganggu" },
+          { key: "D", text: "Menyerahkan seluruh penerimaan bola servis hanya kepada satu pemain barisan depan saja" },
+          { key: "E", text: "Membiarkan pemain mengambil bola secara acak tanpa pembagian wilayah pertahanan" }
+        ],
+        correct: ["A"],
+        explanation: "Pembagian zona penerimaan (seperti formasi W atau penerima 3 orang) yang dipadukan dengan komunikasi verbal ('saya!', 'ambil!') menghilangkan keraguan di area perbatasan antarpemain."
+      },
+      {
+        id: 14,
+        topic: "Bola Voli",
+        type: "PG",
+        typeLabel: "Bagian A • Pilihan Ganda (C2)",
+        indicator: "Indikator A.14: Menjelaskan tujuan rotasi dalam mengatur perpindahan posisi dan urutan servis",
+        passage: "Dalam pertandingan bola voli resmi, enam pemain di lapangan menempati posisi 1 hingga 6. Setiap kali regu penerima servis berhasil memenangkan reli dan merebut hak untuk melakukan servis, seluruh pemain regu tersebut wajib bergeser satu posisi searah jarum jam sebelum pemain di posisi 1 memukul bola servis.",
+        question: "Tujuan utama diberlakukannya aturan rotasi dalam permainan bola voli tersebut adalah ...",
+        options: [
+          { key: "A", text: "Mengatur perpindahan posisi pemain secara adil antara barisan depan-belakang serta menentukan urutan hak servis sesuai aturan" },
+          { key: "B", text: "Membuat pemain lawan kebingungan menghitung jumlah poin yang sudah diperoleh" },
+          { key: "C", text: "Memungkinkan semua pemain melakukan smash dari depan garis serang secara bersamaan" },
+          { key: "D", text: "Menggantikan fungsi pergantian pemain cadangan di luar garis lapangan" },
+          { key: "E", text: "Memperlambat tempo pertandingan agar waktu istirahat antarpukulan lebih lama" }
+        ],
+        correct: ["A"],
+        explanation: "Rotasi searah jarum jam berfungsi mendistribusikan peran pemain secara merata antara zona depan dan belakang serta menetapkan urutan giliran pemain yang berhak melakukan servis."
+      },
+      {
+        id: 15,
+        topic: "NAPZA",
+        type: "PG",
+        typeLabel: "Bagian A • Pilihan Ganda (C4)",
+        indicator: "Indikator A.15: Menganalisis risiko zat tidak jelas kandungan dan menentukan sikap menolak serta mencari info tepercaya",
+        passage: "Saat berkumpul di luar jam sekolah, seorang kenalan baru menawarkan permen dan cairan minuman kemasan tanpa label resmi kepada Rio. Orang tersebut mengklaim bahwa produk itu adalah suplemen penambah fokus belajar yang aman dan sedang populer di kalangan remaja. Namun, kemasan tersebut tidak mencantumkan komposisi bahan, izin edar BPOM, maupun produsen yang jelas.",
+        question: "Analisis risiko dan sikap yang paling tepat diambil Rio dalam situasi tersebut adalah ...",
+        options: [
+          { key: "A", text: "Menolak tegas tawaran tersebut karena zat tanpa label dan komposisi jelas berisiko mengandung bahan adiktif/berbahaya, lalu memverifikasi informasi melalui sumber kesehatan resmi" },
+          { key: "B", text: "Mencoba sedikit terlebih dahulu untuk membuktikan kebenaran klaim penambah fokus sebelum memutuskan" },
+          { key: "C", text: "Menerima produk tersebut dan membagikannya kepada teman sebangku agar tidak dianggap sombong" },
+          { key: "D", text: "Mempercayai sepenuhnya testimoni kenalan baru karena kemasan tanpa label biasanya produk impor khusus" },
+          { key: "E", text: "Menyimpan produk tersebut di tas sekolah untuk dikonsumsi saat merasa mengantuk di kelas" }
+        ],
+        correct: ["A"],
+        explanation: "Zat tanpa label, komposisi, dan izin resmi memiliki risiko tinggi mengandung narkotika, psikotropika, atau bahan berbahaya. Langkah perlindungan diri utama adalah menolak secara asertif dan merujuk pada informasi tepercaya (BPOM/tenaga kesehatan)."
+      },
+      {
+        id: 16,
+        topic: "NAPZA",
+        type: "PG",
+        typeLabel: "Bagian A • Pilihan Ganda (C1)",
+        indicator: "Indikator A.16: Mengidentifikasi kepanjangan NAPZA dengan tepat",
+        passage: "Dalam program penyuluhan kesehatan remaja dan pencegahan penyalahgunaan zat berbahaya di sekolah, petugas kesehatan menjelaskan bahwa terdapat kelompok zat kimia maupun alami yang apabila masuk ke dalam tubuh manusia dapat memengaruhi kerja sistem saraf pusat dan menimbulkan ketergantungan.",
+        question: "Kepanjangan yang tepat dari akronim NAPZA adalah ...",
+        options: [
+          { key: "A", text: "Narkotika, Alkohol, Psikotropika, dan Zat Alami" },
+          { key: "B", text: "Narkotika, Psikotropika, dan Zat Adiktif lainnya" },
+          { key: "C", text: "Narkoba, Psikologi, dan Zat Aditif makanan" },
+          { key: "D", text: "Narkotika, Penenang, dan Zat Antibiotik" },
+          { key: "E", text: "Nutrisi, Psikotropika, dan Zat Aktif tubuh" }
+        ],
+        correct: ["B"],
+        explanation: "NAPZA adalah singkatan dari Narkotika, Psikotropika, dan Zat Adiktif lainnya."
+      },
+      {
+        id: 17,
+        topic: "NAPZA",
+        type: "PG",
+        typeLabel: "Bagian A • Pilihan Ganda (C4)",
+        indicator: "Indikator A.17: Menganalisis klaim keamanan vape dan sikap terhadap risiko nikotin serta ketergantungan",
+        passage: "Sebagian remaja menganggap penggunaan rokok elektrik (vape) dengan cairan beraroma buah sebagai gaya hidup modern yang sepenuhnya aman dan tidak menimbulkan kecanduan karena tidak menghasilkan asap pembakaran tembakau konvensional. Padahal, uji laboratorium menunjukkan sebagian besar cairan vape tetap mengandung nikotin dosis tinggi serta senyawa kimia aerosol yang terhirup ke paru-paru.",
+        question: "Analisis yang paling tepat terhadap klaim keamanan vape dan sikap bijak bagi remaja adalah ...",
+        options: [
+          { key: "A", text: "Klaim tersebut keliru karena cairan vape umumnya mengandung nikotin yang memicu ketergantungan serta merusak kesehatan pernapasan, sehingga remaja harus menjauhinya" },
+          { key: "B", text: "Vape benar-benar bebas risiko kecanduan selama cairan yang digunakan memiliki aroma buah-buahan" },
+          { key: "C", text: "Nikotin di dalam vape justru bermanfaat melatih daya tahan jantung-paru remaja saat berolahraga" },
+          { key: "D", text: "Penggunaan vape setiap hari aman bagi perkembangan otak remaja karena uapnya cepat menghilang" },
+          { key: "E", text: "Remaja dianjurkan beralih ke vape sebagai latihan pernapasan sebelum mengikuti lomba lari jarak jauh" }
+        ],
+        correct: ["A"],
+        explanation: "Kandungan nikotin dalam cairan vape bersifat sangat adiktif, mengganggu perkembangan otak remaja, dan aerosolnya mengandung partikel halus serta bahan kimia berbahaya bagi saluran pernapasan."
+      },
+      {
+        id: 18,
+        topic: "NAPZA",
+        type: "PG",
+        typeLabel: "Bagian A • Pilihan Ganda (C4)",
+        indicator: "Indikator A.18: Menentukan langkah pendampingan teman yang menyalahgunakan obat dengan empati",
+        passage: "Bima menyadari bahwa sahabat dekatnya akhir-akhir ini sering mengonsumsi obat penenang tanpa resep dokter, tampak gelisah, prestasi belajarnya menurun drastis, dan sering menyendiri. Sahabatnya mengaku tertekan masalah keluarga dan takut dimarahi jika ketahuan mengonsumsi obat tersebut.",
+        question: "Langkah pendampingan manakah yang paling tepat dilakukan Bima untuk membantu sahabatnya secara bijak?",
+        options: [
+          { key: "A", text: "Mendengarkan keluhannya dengan empati tanpa menghakimi, memotivasi untuk berhenti, serta menghubungkannya dengan guru BK atau tenaga profesional yang kompeten" },
+          { key: "B", text: "Menyebarkan rahasia sahabatnya di grup media sosial kelas agar semua teman menjauhinya" },
+          { key: "C", text: "Ikut mengonsumsi obat penenang tersebut sebagai bentuk solidaritas agar sahabatnya tidak merasa sendirian" },
+          { key: "D", text: "Memarahi dan mengancam akan memutus pertemanan seketika tanpa menawarkan bantuan apa pun" },
+          { key: "E", text: "Membiarkan saja kebiasaannya karena urusan kesehatan pribadi tidak boleh dicampuri teman" }
+        ],
+        correct: ["A"],
+        explanation: "Pendampingan teman sebaya memerlukan empati, sikap tidak menghakimi, dukungan emosional, serta rujukan kepada pihak berwenang dan ahli (guru BK, orang tua, dokter/konselor) agar ditangani secara medis dan psikologis."
+      },
+      {
+        id: 19,
+        topic: "NAPZA",
+        type: "PG",
+        typeLabel: "Bagian A • Pilihan Ganda (C4)",
+        indicator: "Indikator A.19: Menganalisis dampak alkohol terhadap koordinasi, penilaian, waktu reaksi, dan keselamatan berkendara",
+        passage: "Sebuah laporan kecelakaan lalu lintas mencatat bahwa pengendara yang mengonsumsi minuman beralkohol sering mengalami penyempitan fokus penglihatan, kesulitan menjaga keseimbangan laju kendaraan, salah memperkirakan jarak kendaraan di depannya, serta terlambat menekan rem ketika ada pejalan kaki melintas mendadak.",
+        question: "Berdasarkan kasus tersebut, analisis pengaruh alkohol terhadap fungsi tubuh dan keselamatan berkendara yang paling tepat adalah ...",
+        options: [
+          { key: "A", text: "Alkohol menekan sistem saraf pusat sehingga merusak koordinasi motorik, menurunkan ketepatan penilaian risiko, memperlambat waktu reaksi, dan membahayakan keselamatan di jalan" },
+          { key: "B", text: "Alkohol mempercepat refleks pengereman mendadak meskipun keseimbangan tubuh sedikit berkurang" },
+          { key: "C", text: "Konsumsi alkohol dalam jumlah sedang meningkatkan ketajaman penilaian jarak saat berkendara malam hari" },
+          { key: "D", text: "Dampak alkohol hanya memengaruhi pencernaan tanpa berkaitan dengan koordinasi saraf maupun waktu reaksi" },
+          { key: "E", text: "Pengendara tetap aman mengemudi selama merasa dirinya masih sadar dan mampu menyalakan mesin" }
+        ],
+        correct: ["A"],
+        explanation: "Alkohol adalah zat depresan sistem saraf pusat yang mengganggu koordinasi mata-tangan-kaki, menurunkan kemampuan mengambil keputusan/penilaian jarak, dan memperlambat waktu reaksi sehingga sangat berbahaya saat berkendara."
+      },
+      {
+        id: 20,
+        topic: "NAPZA",
+        type: "PG",
+        typeLabel: "Bagian A • Pilihan Ganda (C4)",
+        indicator: "Indikator A.20: Menentukan pendekatan edukasi pencegahan NAPZA yang komprehensif",
+        passage: "OSIS bersama unit kesehatan sekolah merancang program kampanye pencegahan penyalahgunaan NAPZA bagi siswa baru. Panitia ingin program tersebut tidak sekadar berisi slogan menakut-nakuti, melainkan benar-benar membekali siswa agar mampu melindungi diri dalam pergaulan sehari-hari dan tahu ke mana harus mencari pertolongan jika menghadapi situasi berisiko.",
+        question: "Pendekatan edukasi pencegahan NAPZA manakah yang paling efektif dan komprehensif untuk diterapkan panitia?",
+        options: [
+          { key: "A", text: "Menyajikan informasi ilmiah yang akurat, melatih keterampilan menolak ajakan negatif, memperkuat dukungan sebaya/keluarga, dan menyediakan informasi akses layanan bantuan" },
+          { key: "B", text: "Hanya memasang poster larangan tanpa membuka ruang diskusi, pelatihan sikap asertif, maupun informasi konseling" },
+          { key: "C", text: "Mengucilkan siswa yang pernah terpapar masalah perilaku agar tidak memberikan pengaruh kepada siswa lain" },
+          { key: "D", text: "Menyampaikan informasi yang dilebih-lebihkan tanpa fakta medis sehingga siswa tidak perlu bertanya lagi" },
+          { key: "E", text: "Menyerahkan seluruh pencegahan kepada masing-masing siswa tanpa dukungan sekolah maupun keluarga" }
+        ],
+        correct: ["A"],
+        explanation: "Edukasi pencegahan NAPZA yang efektif memadukan literasi/informasi akurat berbasis fakta, keterampilan menolak (refusal skills), penguatan ekosistem dukungan sosial, serta akses layanan konseling/bantuan yang mudah dijangkau."
+      },
+
+      // BAGIAN B: BENAR DAN SALAH (21–25, sesuai Kisi-Kisi B.1 – B.5)
+      {
+        id: 21,
+        topic: "Kebugaran Jasmani Dasar",
+        type: "BS",
+        typeLabel: "Bagian B • Benar dan Salah (B.1)",
+        indicator: "Indikator B.1: Menganalisis kesesuaian daya tahan jantung-paru dibanding kecepatan sprint untuk aktivitas berkelanjutan",
+        passage: "Dalam kegiatan praktik kerja maupun aktivitas fisik harian yang berlangsung selama berjam-jam, tubuh membutuhkan pasokan oksigen yang stabil dan efisien ke seluruh jaringan otot agar tidak cepat mengalami kelelahan. Sebaliknya, lari cepat jarak pendek (sprint) mengandalkan sistem energi eksplosif berdurasi singkat yang cepat memicu penumpukan asam laktat jika dipaksakan terus-menerus.",
+        question: "Pernyataan: Untuk mendukung aktivitas fisik berkelanjutan dalam durasi panjang, latihan daya tahan jantung-paru (kardiorespirasi) jauh lebih sesuai dan efektif dibandingkan hanya melatih kecepatan sprint. Apakah pernyataan tersebut Benar atau Salah?",
+        options: [
+          { key: "Benar", text: "Benar — Daya tahan jantung-paru menopang aktivitas durasi panjang secara efisien" },
+          { key: "Salah", text: "Salah — Kecepatan sprint lebih utama untuk aktivitas berdurasi berjam-jam" }
+        ],
+        correct: ["Benar"],
+        explanation: "Benar. Daya tahan jantung-paru (aerobik) meningkatkan kapasitas distribusi oksigen dan efisiensi kerja jantung untuk aktivitas berkelanjutan, sedangkan sprint melatih kecepatan eksplosif jangka pendek."
+      },
+      {
+        id: 22,
+        topic: "Kebugaran Jasmani Dasar",
+        type: "BS",
+        typeLabel: "Bagian B • Benar dan Salah (B.2)",
+        indicator: "Indikator B.2: Menilai penerapan latihan aman (beban sesuai kemampuan, progresif, pemanasan, pendinginan, pemulihan)",
+        passage: "Seorang siswa menyusun jadwal latihan mandiri di rumah. Ia memulai sesi dengan pemanasan dinamis selama 10 menit, memilih beban latihan sesuai kapasitas tubuhnya saat ini, meningkatkan intensitas secara bertahap tiap dua minggu, menutup latihan dengan pendinginan dan peregangan ringan, serta memberikan jeda istirahat antarhari latihan berat.",
+        question: "Pernyataan: Penerapan latihan yang memadukan beban sesuai kemampuan, peningkatan progresif, pemanasan, pendinginan, dan waktu pemulihan merupakan prinsip latihan kebugaran yang aman dan efektif. Apakah pernyataan tersebut Benar atau Salah?",
+        options: [
+          { key: "Benar", text: "Benar — Seluruh komponen tersebut menjaga keamanan dan adaptasi tubuh" },
+          { key: "Salah", text: "Salah — Pemanasan, pendinginan, dan pemulihan tidak diperlukan dalam latihan kebugaran" }
+        ],
+        correct: ["Benar"],
+        explanation: "Benar. Keselamatan dan efektivitas latihan bergantung pada kesesuaian beban, progresi bertahap, pemanasan sebelum latihan inti, pendinginan sesudahnya, serta masa pemulihan (recovery)."
+      },
+      {
+        id: 23,
+        topic: "Bola Voli",
+        type: "BS",
+        typeLabel: "Bagian B • Benar dan Salah (B.3)",
+        indicator: "Indikator B.3: Menilai kebenaran teknik passing bawah berdasarkan posisi lengan dan bidang perkenaan bola",
+        passage: "Dalam teknik dasar bola voli, seorang pemain melakukan passing bawah dengan posisi kedua siku ditekuk, kedua telapak tangan terbuka lebar di atas kepala, dan memantulkan bola menggunakan ujung-ujung jari tangan agar bola melambung tinggi ke arah pengumpan.",
+        question: "Pernyataan: Teknik yang diperagakan pemain dengan menekuk siku dan memantulkan bola memakai ujung jari di atas kepala tersebut adalah teknik passing bawah yang benar. Apakah pernyataan tersebut Benar atau Salah?",
+        options: [
+          { key: "Benar", text: "Benar — Posisi tersebut merupakan teknik passing bawah yang tepat" },
+          { key: "Salah", text: "Salah — Deskripsi tersebut merupakan posisi tangan passing atas, bukan passing bawah" }
+        ],
+        correct: ["Salah"],
+        explanation: "Salah. Posisi tangan di atas dahi/kepala menggunakan ruas jari terbuka adalah teknik passing atas. Passing bawah dilakukan dengan kedua lengan lurus dan rapat di depan badan dengan perkenaan pada bagian lengan bawah."
+      },
+      {
+        id: 24,
+        topic: "Bola Voli",
+        type: "BS",
+        typeLabel: "Bagian B • Benar dan Salah (B.4)",
+        indicator: "Indikator B.4: Menerapkan aturan hasil servis yang menyentuh net dan jatuh di luar area permainan lawan",
+        passage: "Pada saat melakukan servis dalam pertandingan bola voli, bola yang dipukul pemain regu A melaju menyentuh bagian atas net, kemudian memantul melintasi net namun jatuh menyentuh lantai di luar garis samping area lapangan permainan regu B.",
+        question: "Pernyataan: Karena bola servis sempat menyentuh net sebelum keluar lapangan, maka wasit wajib menyatakan servis sah dan memberikan poin untuk regu A. Apakah pernyataan tersebut Benar atau Salah?",
+        options: [
+          { key: "Benar", text: "Benar — Setiap bola yang menyentuh net otomatis menjadi poin bagi pemukul servis" },
+          { key: "Salah", text: "Salah — Bola yang jatuh di luar garis batas permainan lawan dinyatakan keluar (out) dan poin berpindah ke lawan" }
+        ],
+        correct: ["Salah"],
+        explanation: "Salah. Bola servis yang menyentuh net hanya sah apabila jatuh masuk di dalam area permainan lawan. Jika bola jatuh di luar garis batas lapangan lawan, bola dinyatakan keluar (out) sehingga servis gagal dan poin diberikan kepada regu lawan."
+      },
+      {
+        id: 25,
+        topic: "NAPZA",
+        type: "BS",
+        typeLabel: "Bagian B • Benar dan Salah (B.5)",
+        indicator: "Indikator B.5: Menilai risiko konsumsi obat tanpa resep atau zat yang tidak diketahui kandungannya",
+        passage: "Beberapa remaja mengonsumsi obat-obatan tertentu yang diperoleh dari teman tanpa resep dokter atau menggunakan produk suplemen/cairan yang tidak tercantum komposisi bahannya dengan alasan ingin menghilangkan rasa lelah dan stres menghadapi ujian.",
+        question: "Pernyataan: Mengonsumsi obat keras tanpa resep dokter atau zat yang tidak diketahui kandungannya berisiko tinggi menimbulkan efek samping berbahaya, keracunan, kerusakan organ, hingga ketergantungan NAPZA. Apakah pernyataan tersebut Benar atau Salah?",
+        options: [
+          { key: "Benar", text: "Benar — Konsumsi obat tanpa pengawasan medis atau zat tak jelas sangat membahayakan kesehatan" },
+          { key: "Salah", text: "Salah — Semua obat yang dijual bebas antarindividu aman dikonsumsi tanpa resep dokter" }
+        ],
+        correct: ["Benar"],
+        explanation: "Benar. Penggunaan obat tanpa indikasi dan dosis medis yang sah maupun konsumsi zat yang tidak jelas komposisinya berpotensi memicu overdosis, kerusakan sistem saraf dan organ vital, serta ketergantungan."
+      },
+
+      // BAGIAN C: CHECKLIST / PILIHAN GANDA KOMPLEKS (26–30, sesuai Kisi-Kisi C.1 – C.5)
+      {
+        id: 26,
+        topic: "Kebugaran Jasmani Dasar",
+        type: "PGK",
+        typeLabel: "Bagian C • Checklist / PG Kompleks (C.1)",
+        indicator: "Indikator C.1: Memilih tindakan untuk mengurangi dampak posisi statis melalui peregangan, jeda aktif, dan penguatan otot",
+        passage: "Siswa SMK jurusan Rekayasa Perangkat Lunak dan Akuntansi sering duduk menghadap layar komputer selama beberapa jam berturut-turut saat mengerjakan proyek praktik. Posisi statis berkepanjangan ini kerap menimbulkan kekakuan otot leher, nyeri punggung bawah, serta penurunan sirkulasi darah di tungkai.",
+        question: "Pilihlah SEMUA tindakan yang tepat untuk mengurangi dampak negatif posisi statis tersebut! (Checklist: pilih lebih dari 1 jawaban benar)",
+        options: [
+          { key: "A", text: "Melakukan jeda aktif (active break) dengan berdiri dan berjalan ringan setiap 45–60 menit" },
+          { key: "B", text: "Melakukan peregangan otot leher, bahu, punggung, dan pergelangan kaki secara berkala" },
+          { key: "C", text: "Melatih penguatan otot inti (perut dan punggung) dengan teknik yang benar di luar jam praktik" },
+          { key: "D", text: "Mempertahankan posisi duduk membungkuk tanpa bergerak sama sekali selama empat jam penuh" }
+        ],
+        correct: ["A", "B", "C"],
+        explanation: "Dampak posisi statis dikurangi dengan jeda aktif berkala untuk melancarkan peredaran darah, peregangan otot yang kaku, serta latihan penguatan otot inti agar postur tetap stabil."
+      },
+      {
+        id: 27,
+        topic: "Kebugaran Jasmani Dasar",
+        type: "PGK",
+        typeLabel: "Bagian C • Checklist / PG Kompleks (C.2)",
+        indicator: "Indikator C.2: Memilih komponen program kebugaran dasar yang aman dan seimbang",
+        passage: "Untuk menjaga performa belajar dan kesiapan fisik menghadapi praktik kerja industri, setiap peserta didik dianjurkan menyusun program latihan kebugaran dasar mingguan yang aman, menyeluruh, dan seimbang bagi seluruh sistem tubuh.",
+        question: "Pilihlah SEMUA komponen utama yang harus ada dalam program kebugaran dasar yang aman dan seimbang! (Checklist: pilih lebih dari 1 jawaban benar)",
+        options: [
+          { key: "A", text: "Latihan daya tahan jantung-paru (seperti jalan cepat, joging, atau bersepeda ritmis)" },
+          { key: "B", text: "Latihan kekuatan dan daya tahan otot (seperti push-up, sit-up teknik benar, dan squat)" },
+          { key: "C", text: "Latihan kelentukan dan mobilitas sendi melalui peregangan teratur" },
+          { key: "D", text: "Penggunaan beban maksimal ekstrem sejak hari pertama tanpa pemanasan maupun pendinginan" }
+        ],
+        correct: ["A", "B", "C"],
+        explanation: "Program kebugaran dasar yang seimbang memadukan daya tahan kardiorespirasi, kekuatan/daya tahan otot, serta kelentukan/mobilitas sendi yang dijalankan secara aman dan bertahap."
+      },
+      {
+        id: 28,
+        topic: "Bola Voli",
+        type: "PGK",
+        typeLabel: "Bagian C • Checklist / PG Kompleks (C.3)",
+        indicator: "Indikator C.3: Memilih tindakan benar dalam teknik passing bawah, passing atas, dan komunikasi antarpemain",
+        passage: "Keberhasilan membangun serangan dalam permainan bola voli sangat bergantung pada kualitas penguasaan bola pertama dan kedua oleh para pemain di lapangan, mulai dari menerima servis, menyajikan umpan, hingga menjaga kekompakan antarpemain.",
+        question: "Pilihlah SEMUA tindakan yang benar dalam penerapan passing bawah, passing atas, dan komunikasi antarpemain! (Checklist: pilih lebih dari 1 jawaban benar)",
+        options: [
+          { key: "A", text: "Pada passing bawah, kedua lengan diluruskan dan dirapatkan dengan perkenaan bola di lengan bawah" },
+          { key: "B", text: "Pada passing atas, bola didorong menggunakan ruas-ruas jari tangan yang membentuk mangkuk di atas dahi" },
+          { key: "C", text: "Setiap pemain memberi tanda panggilan suara yang jelas saat hendak menerima bola agar tidak bertabrakan" },
+          { key: "D", text: "Menekuk siku saat passing bawah sambil memukul bola dengan kepalan tangan tanpa komunikasi" }
+        ],
+        correct: ["A", "B", "C"],
+        explanation: "Lengan lurus rapat dengan kontak di lengan bawah (passing bawah), dorongan jari berbentuk mangkuk di atas dahi (passing atas), serta komunikasi verbal aktif merupakan kunci keberhasilan kontrol bola tim."
+      },
+      {
+        id: 29,
+        topic: "Bola Voli",
+        type: "PGK",
+        typeLabel: "Bagian C • Checklist / PG Kompleks (C.4)",
+        indicator: "Indikator C.4: Memilih tindakan yang mendukung pertahanan dan serangan melalui block, passing terarah, dan komunikasi tim",
+        passage: "Ketika menghadapi tim lawan yang memiliki penyerang tajam, regu bertahan perlu mengoordinasikan lini depan dan lini belakang secara padu agar serangan lawan dapat diredam sekaligus diubah menjadi peluang serangan balik yang mematikan.",
+        question: "Pilihlah SEMUA tindakan yang mendukung efektivitas pertahanan sekaligus transisi serangan dalam permainan bola voli! (Checklist: pilih lebih dari 1 jawaban benar)",
+        options: [
+          { key: "A", text: "Melakukan lompatan block vertikal tepat waktu di depan net untuk menutup ruang smash lawan" },
+          { key: "B", text: "Mengarahkan hasil passing pertahanan pertama secara terukur menuju posisi pengumpan (setter)" },
+          { key: "C", text: "Menjaga komunikasi aktif antarpemain depan dan belakang untuk menutup area bola pantul" },
+          { key: "D", text: "Membiarkan bola jatuh di area tengah tanpa koordinasi setelah block gagal membendung serangan" }
+        ],
+        correct: ["A", "B", "C"],
+        explanation: "Pertahanan dan transisi serangan efektif tercipta melalui kerja sama block di net, passing terarah ke setter untuk membangun serangan balik, serta komunikasi tim menutup celah pertahanan."
+      },
+      {
+        id: 30,
+        topic: "NAPZA",
+        type: "PGK",
+        typeLabel: "Bagian C • Checklist / PG Kompleks (C.5)",
+        indicator: "Indikator C.5: Memilih perilaku perlindungan diri dan dukungan sosial dalam pencegahan penyalahgunaan NAPZA",
+        passage: "Lingkungan pergaulan remaja memiliki pengaruh besar terhadap pengambilan keputusan sehari-hari. Untuk membentengi diri dan komunitas sekolah dari bahaya penyalahgunaan NAPZA, dibutuhkan kesadaran perlindungan diri sekaligus kepedulian sosial antarteman.",
+        question: "Pilihlah SEMUA perilaku perlindungan diri dan dukungan sosial yang tepat dalam pencegahan penyalahgunaan NAPZA! (Checklist: pilih lebih dari 1 jawaban benar)",
+        options: [
+          { key: "A", text: "Berani menolak ajakan mencoba zat adiktif, rokok elektrik, atau obat tanpa resep secara tegas dan sopan" },
+          { key: "B", text: "Mengisi waktu luang dengan kegiatan positif seperti olahraga, organisasi sekolah, dan pengembangan bakat" },
+          { key: "C", text: "Memberikan dukungan empatik kepada teman yang bermasalah dan menghubungkannya dengan guru BK atau tenaga ahli" },
+          { key: "D", text: "Menerima minuman atau pil tanpa kemasan jelas demi menjaga solidaritas kelompok pertemanan" }
+        ],
+        correct: ["A", "B", "C"],
+        explanation: "Perlindungan diri dan dukungan sosial diwujudkan melalui ketegasan menolak tawaran berisiko, aktivitas positif yang konstruktif, serta pendampingan empatik yang merujuk pada pihak profesional."
+      }
+    ];
+
+    // State Aplikasi
+    const state = {
+      currentIndex: 0,
+      selectedType: "ALL",
+      selectedTopic: "ALL",
+      answers: {},
+      pendingMulti: {}
+    };
+
+    // Elemen DOM
+    const questionNavGrid = document.getElementById("questionNavGrid");
+    const questionContainer = document.getElementById("questionContainer");
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const answeredDisplay = document.getElementById("answeredDisplay");
+    const progressLabel = document.getElementById("progressLabel");
+    const accuracyLabel = document.getElementById("accuracyLabel");
+    const progressBar = document.getElementById("progressBar");
+    const visibleCountLabel = document.getElementById("visibleCountLabel");
+    const prevQuestionBtn = document.getElementById("prevQuestionBtn");
+    const nextQuestionBtn = document.getElementById("nextQuestionBtn");
+    const finalSummaryCard = document.getElementById("finalSummaryCard");
+    const finalDesc = document.getElementById("finalDesc");
+    const reviewFirstBtn = document.getElementById("reviewFirstBtn");
+    const resetModal = document.getElementById("resetModal");
+    const openResetBtn = document.getElementById("openResetBtn");
+    const cancelResetBtn = document.getElementById("cancelResetBtn");
+    const confirmResetBtn = document.getElementById("confirmResetBtn");
+
+    function getFilteredQuestions() {
+      return QUESTIONS.filter((q) => {
+        const matchType = state.selectedType === "ALL" || q.type === state.selectedType;
+        const matchTopic = state.selectedTopic === "ALL" || q.topic === state.selectedTopic;
+        return matchType && matchTopic;
+      });
+    }
+
+    function arraysEqualSet(a, b) {
+      if (!Array.isArray(a) || !Array.isArray(b)) return false;
+      if (a.length !== b.length) return false;
+      const setA = new Set(a);
+      return b.every((item) => setA.has(item));
+    }
+
+    function updateStats() {
+      const totalQuestions = QUESTIONS.length;
+      const answeredIds = Object.keys(state.answers);
+      const answeredCount = answeredIds.length;
+      const correctCount = answeredIds.filter((id) => state.answers[id].isCorrect).length;
+
+      scoreDisplay.innerHTML = `${correctCount} <span class="text-sm font-semibold text-sky-200">/ ${totalQuestions}</span>`;
+      answeredDisplay.innerHTML = `${answeredCount} <span class="text-sm font-semibold text-sky-200">/ ${totalQuestions}</span>`;
+
+      const progressPct = Math.round((answeredCount / totalQuestions) * 100);
+      const accuracyPct = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+
+      progressLabel.textContent = `Progres Pengerjaan: ${progressPct}%`;
+      accuracyLabel.textContent = `Akurasi Jawaban: ${accuracyPct}%`;
+      progressBar.style.width = `${progressPct}%`;
+
+      if (answeredCount === totalQuestions) {
+        finalSummaryCard.classList.remove("hidden");
+        finalDesc.textContent = `Anda memperoleh skor ${correctCount} dari ${totalQuestions} soal (${accuracyPct}% akurasi). Anda dapat meninjau kembali pembahasan tiap soal atau mereset untuk latihan ulang.`;
+      } else {
+        finalSummaryCard.classList.add("hidden");
+      }
+    }
+
+    function renderNavigation(filtered) {
+      questionNavGrid.innerHTML = "";
+      visibleCountLabel.textContent = `${filtered.length} Soal Tampil`;
+
+      if (filtered.length === 0) {
+        questionNavGrid.innerHTML = `<div class="col-span-full text-xs text-slate-500 py-3 text-center">Tidak ada soal pada kombinasi filter ini.</div>`;
+        return;
+      }
+
+      const activeQuestion = filtered[Math.min(state.currentIndex, filtered.length - 1)];
+
+      filtered.forEach((q, idx) => {
+        const ans = state.answers[q.id];
+        const isCurrent = activeQuestion && activeQuestion.id === q.id;
+
+        let btnClasses = "h-10 rounded-xl text-xs font-bold border transition flex items-center justify-center cursor-pointer ";
+        if (ans) {
+          btnClasses += ans.isCorrect
+            ? "bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700 "
+            : "bg-rose-500 text-white border-rose-600 hover:bg-rose-600 ";
+        } else {
+          btnClasses += "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200 ";
+        }
+
+        if (isCurrent) {
+          btnClasses += "ring-2 ring-amber-400 ring-offset-1";
+        }
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = btnClasses;
+        btn.textContent = q.id;
+        btn.title = `Soal No. ${q.id} (${q.topic})`;
+        btn.addEventListener("click", () => {
+          state.currentIndex = idx;
+          renderAll();
+          questionContainer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+        questionNavGrid.appendChild(btn);
+      });
+    }
+
+    function renderQuestion(filtered) {
+      if (filtered.length === 0) {
+        questionContainer.innerHTML = `
+          <div class="text-center py-10">
+            <p class="text-slate-600 font-medium">Tidak ada soal yang cocok dengan filter Bentuk Soal dan Materi yang dipilih.</p>
+            <button id="resetFilterInlineBtn" type="button" class="mt-4 px-4 py-2 rounded-xl bg-blue-700 text-white text-sm font-semibold hover:bg-blue-800 transition cursor-pointer">
+              Tampilkan Semua Soal
+            </button>
+          </div>
+        `;
+        const inlineBtn = document.getElementById("resetFilterInlineBtn");
+        if (inlineBtn) {
+          inlineBtn.addEventListener("click", () => {
+            state.selectedType = "ALL";
+            state.selectedTopic = "ALL";
+            state.currentIndex = 0;
+            syncFilterButtons();
+            renderAll();
+          });
+        }
+        prevQuestionBtn.disabled = true;
+        nextQuestionBtn.disabled = true;
+        return;
+      }
+
+      if (state.currentIndex >= filtered.length) {
+        state.currentIndex = 0;
+      }
+      if (state.currentIndex < 0) {
+        state.currentIndex = 0;
+      }
+
+      const q = filtered[state.currentIndex];
+      const existingAnswer = state.answers[q.id];
+      const isSubmitted = Boolean(existingAnswer);
+
+      let badgeColor = "bg-blue-100 text-blue-800";
+      if (q.type === "BS") badgeColor = "bg-amber-100 text-amber-800";
+      if (q.type === "PGK") badgeColor = "bg-indigo-100 text-indigo-800";
+
+      if (q.type === "PGK" && !state.pendingMulti[q.id]) {
+        state.pendingMulti[q.id] = existingAnswer ? [...existingAnswer.selected] : [];
+      }
+
+      let optionsHtml = "";
+
+      if (q.type === "PG" || q.type === "BS") {
+        optionsHtml = `<div class="space-y-2.5 mt-5">`;
+        q.options.forEach((opt) => {
+          const isSelected = existingAnswer && existingAnswer.selected.includes(opt.key);
+          const isCorrectKey = q.correct.includes(opt.key);
+
+          let cardStyle = "border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/40 text-slate-800";
+          let keyBadgeStyle = "bg-slate-100 text-slate-700 border-slate-300";
+
+          if (isSubmitted) {
+            if (isCorrectKey) {
+              cardStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500";
+              keyBadgeStyle = "bg-emerald-600 text-white border-emerald-600";
+            } else if (isSelected && !isCorrectKey) {
+              cardStyle = "border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500";
+              keyBadgeStyle = "bg-rose-600 text-white border-rose-600";
+            } else {
+              cardStyle = "border-slate-200 bg-slate-50/70 text-slate-500 opacity-80";
+            }
+          }
+
+          optionsHtml += `
+            <button type="button" data-opt="${opt.key}" class="single-opt-btn w-full text-left p-3.5 sm:p-4 rounded-xl border ${cardStyle} transition flex items-start gap-3.5 cursor-pointer">
+              <span class="px-2.5 min-w-7 h-7 rounded-lg border ${keyBadgeStyle} text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                ${opt.key}
+              </span>
+              <span class="text-sm sm:text-[15px] leading-relaxed font-medium">${opt.text}</span>
+            </button>
+          `;
+        });
+        optionsHtml += `</div>`;
+      } else if (q.type === "PGK") {
+        const currentSelected = isSubmitted ? existingAnswer.selected : state.pendingMulti[q.id];
+        optionsHtml = `<div class="space-y-2.5 mt-5">`;
+        q.options.forEach((opt) => {
+          const checked = currentSelected.includes(opt.key);
+          const isCorrectKey = q.correct.includes(opt.key);
+
+          let cardStyle = checked
+            ? "border-indigo-500 bg-indigo-50/70 text-indigo-950 ring-1 ring-indigo-500"
+            : "border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-slate-800";
+          let boxStyle = checked
+            ? "bg-indigo-600 border-indigo-600 text-white"
+            : "bg-white border-slate-300 text-transparent";
+
+          if (isSubmitted) {
+            if (isCorrectKey) {
+              cardStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500";
+              boxStyle = "bg-emerald-600 border-emerald-600 text-white";
+            } else if (checked && !isCorrectKey) {
+              cardStyle = "border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500";
+              boxStyle = "bg-rose-600 border-rose-600 text-white";
+            } else {
+              cardStyle = "border-slate-200 bg-slate-50/70 text-slate-500 opacity-80";
+            }
+          }
+
+          optionsHtml += `
+            <button type="button" data-opt="${opt.key}" class="multi-opt-btn w-full text-left p-3.5 sm:p-4 rounded-xl border ${cardStyle} transition flex items-start gap-3.5 cursor-pointer">
+              <span class="w-6 h-6 rounded-md border ${boxStyle} flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">
+                ✓
+              </span>
+              <span class="w-6 h-6 rounded-md bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                ${opt.key}
+              </span>
+              <span class="text-sm sm:text-[15px] leading-relaxed font-medium">${opt.text}</span>
+            </button>
+          `;
+        });
+        optionsHtml += `</div>`;
+
+        optionsHtml += `
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs text-slate-500">
+              Terpilih: <strong>${currentSelected.length > 0 ? currentSelected.join(", ") : "Belum ada"}</strong>
+            </span>
+            <button id="checkMultiBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-xs transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" ${currentSelected.length === 0 ? "disabled" : ""}>
+              ${isSubmitted ? "Perbarui & Cek Jawaban" : "Cek Jawaban"}
+            </button>
+          </div>
+        `;
+      }
+
+      let explanationHtml = "";
+      if (isSubmitted) {
+        const correctLabels = q.correct.join(", ");
+        const statusBanner = existingAnswer.isCorrect
+          ? `<div class="flex items-center gap-2 text-emerald-800 font-bold text-sm">
+               <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs">✓</span>
+               <span>Jawaban Tepat! (+1 Poin)</span>
+             </div>`
+          : `<div class="flex items-center gap-2 text-rose-800 font-bold text-sm">
+               <span class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs">!</span>
+               <span>Jawaban Belum Tepat • Kunci: ${correctLabels}</span>
+             </div>`;
+
+        explanationHtml = `
+          <div class="mt-6 rounded-2xl border ${existingAnswer.isCorrect ? "border-emerald-200 bg-emerald-50/60" : "border-amber-200 bg-amber-50/70"} p-4 sm:p-5">
+            ${statusBanner}
+            <p class="mt-2.5 text-sm text-slate-700 leading-relaxed">
+              <strong class="text-slate-900">Pembahasan:</strong> ${q.explanation}
+            </p>
+          </div>
+        `;
+      }
+
+      questionContainer.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold">
+              Soal No. ${q.id}
+            </span>
+            <span class="px-3 py-1 rounded-full ${badgeColor} text-xs font-bold">
+              ${q.typeLabel}
+            </span>
+          </div>
+          <span class="text-xs font-semibold text-teal-800 bg-teal-50 px-3 py-1 rounded-full">
+            Materi: ${q.topic}
+          </span>
+        </div>
+
+        <div class="mt-2 text-xs text-slate-500 font-medium">${q.indicator}</div>
+
+        <!-- Teks Bacaan / Studi Kasus Panjang -->
+        <div class="mt-4 rounded-2xl bg-slate-50 border border-slate-200/80 p-4 sm:p-5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            Bacaan / Studi Kasus
+          </div>
+          <p class="text-sm sm:text-[15px] text-slate-700 leading-relaxed">
+            ${q.passage}
+          </p>
+        </div>
+
+        <!-- Pertanyaan -->
+        <h3 class="mt-5 text-base sm:text-lg font-bold text-slate-900 leading-snug">
+          ${q.question}
+        </h3>
+
+        <!-- Opsi Jawaban -->
+        ${optionsHtml}
+
+        <!-- Pembahasan -->
+        ${explanationHtml}
+      `;
+
+      if (q.type === "PG" || q.type === "BS") {
+        document.querySelectorAll(".single-opt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosen = btn.getAttribute("data-opt");
+            const isCorrect = arraysEqualSet([chosen], q.correct);
+            state.answers[q.id] = {
+              selected: [chosen],
+              isCorrect
+            };
+            renderAll();
+          });
+        });
+      } else if (q.type === "PGK") {
+        document.querySelectorAll(".multi-opt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosen = btn.getAttribute("data-opt");
+            const current = state.pendingMulti[q.id] || [];
+            if (current.includes(chosen)) {
+              state.pendingMulti[q.id] = current.filter((item) => item !== chosen);
+            } else {
+              state.pendingMulti[q.id] = [...current, chosen];
+            }
+            renderQuestion(filtered);
+          });
+        });
+
+        const checkBtn = document.getElementById("checkMultiBtn");
+        if (checkBtn) {
+          checkBtn.addEventListener("click", () => {
+            const chosenArr = state.pendingMulti[q.id] || [];
+            if (chosenArr.length === 0) return;
+            const isCorrect = arraysEqualSet(chosenArr, q.correct);
+            state.answers[q.id] = {
+              selected: [...chosenArr],
+              isCorrect
+            };
+            renderAll();
+          });
+        }
+      }
+
+      prevQuestionBtn.disabled = state.currentIndex <= 0;
+      nextQuestionBtn.disabled = state.currentIndex >= filtered.length - 1;
+    }
+
+    function syncFilterButtons() {
+      document.querySelectorAll(".type-filter-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-type") === state.selectedType;
+        btn.className = active
+          ? "type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-700 text-white shadow-xs transition cursor-pointer"
+          : "type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+      });
+
+      document.querySelectorAll(".topic-filter-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-topic") === state.selectedTopic;
+        btn.className = active
+          ? "topic-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-700 text-white shadow-xs transition cursor-pointer"
+          : "topic-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+      });
+    }
+
+    function renderAll() {
+      const filtered = getFilteredQuestions();
+      updateStats();
+      renderNavigation(filtered);
+      renderQuestion(filtered);
+    }
+
+    document.querySelectorAll(".type-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedType = btn.getAttribute("data-type");
+        state.currentIndex = 0;
+        syncFilterButtons();
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll(".topic-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedTopic = btn.getAttribute("data-topic");
+        state.currentIndex = 0;
+        syncFilterButtons();
+        renderAll();
+      });
+    });
+
+    prevQuestionBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        renderAll();
+      }
+    });
+
+    nextQuestionBtn.addEventListener("click", () => {
+      const filtered = getFilteredQuestions();
+      if (state.currentIndex < filtered.length - 1) {
+        state.currentIndex += 1;
+        renderAll();
+      }
+    });
+
+    reviewFirstBtn.addEventListener("click", () => {
+      state.selectedType = "ALL";
+      state.selectedTopic = "ALL";
+      state.currentIndex = 0;
+      syncFilterButtons();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    openResetBtn.addEventListener("click", () => {
+      resetModal.classList.remove("hidden");
+      resetModal.classList.add("flex");
+    });
+
+    cancelResetBtn.addEventListener("click", () => {
+      resetModal.classList.add("hidden");
+      resetModal.classList.remove("flex");
+    });
+
+    confirmResetBtn.addEventListener("click", () => {
+      state.answers = {};
+      state.pendingMulti = {};
+      state.currentIndex = 0;
+      state.selectedType = "ALL";
+      state.selectedTopic = "ALL";
+      syncFilterButtons();
+      resetModal.classList.add("hidden");
+      resetModal.classList.remove("flex");
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
+```
