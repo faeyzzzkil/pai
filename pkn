@@ -1,0 +1,1206 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Interaktif Pendidikan Pancasila Kelas X SMK (30 Soal)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased selection:bg-red-200 selection:text-red-950">
+  <!-- Modal Konfirmasi Reset -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900">Ulangi Kuis dari Awal?</h3>
+      <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+        Semua jawaban, progres pengerjaan, dan perolehan skor Anda saat ini akan dihapus dan dikembalikan ke kondisi awal.
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+          Batal
+        </button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer">
+          Ya, Reset Kuis
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Utama -->
+  <header class="bg-gradient-to-r from-red-900 via-red-800 to-amber-800 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-red-50 text-xs font-semibold tracking-wide mb-2">
+            <span>SMK KELAS X / FASE E • SEMESTER 1 • 30 SOAL</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Pendidikan Pancasila — Kelas X SMK (30 Soal)
+          </h1>
+          <p class="mt-1 text-sm sm:text-base text-red-100 max-w-3xl">
+            Latihan 30 soal studi kasus &amp; bacaan panjang berdasarkan kisi-kisi Bab 1 dan Bab 2: 20 Pilihan Ganda, 5 PG Kompleks, dan 5 Benar/Salah.
+          </p>
+        </div>
+
+        <!-- Ringkasan Skor & Tombol Reset -->
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4 bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl p-3.5 sm:p-4">
+          <div class="text-center px-2">
+            <div class="text-xs uppercase tracking-wider text-red-100 font-medium">Skor</div>
+            <div id="scoreDisplay" class="text-2xl font-extrabold text-white">0 <span class="text-sm font-semibold text-red-200">/ 30</span></div>
+          </div>
+          <div class="h-9 w-px bg-white/20 hidden sm:block"></div>
+          <div class="text-center px-2">
+            <div class="text-xs uppercase tracking-wider text-red-100 font-medium">Terjawab</div>
+            <div id="answeredDisplay" class="text-2xl font-extrabold text-white">0 <span class="text-sm font-semibold text-red-200">/ 30</span></div>
+          </div>
+          <button id="openResetBtn" type="button" class="ml-auto sm:ml-2 px-4 py-2.5 rounded-xl bg-white text-red-950 hover:bg-red-50 font-semibold text-sm shadow-xs transition flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Reset / Ulangi</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-5">
+        <div class="flex items-center justify-between text-xs text-red-100 mb-1.5">
+          <span id="progressLabel">Progres Pengerjaan: 0%</span>
+          <span id="accuracyLabel">Akurasi Jawaban: 0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-red-950/40 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-amber-300 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Filter Bentuk Soal & Bab -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 mb-6">
+      <div class="flex flex-col gap-4">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Filter Bentuk Soal</div>
+          <div id="typeFilterGroup" class="flex flex-wrap gap-2">
+            <button type="button" data-type="ALL" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-red-800 text-white shadow-xs transition cursor-pointer">
+              Semua Soal (1–30)
+            </button>
+            <button type="button" data-type="PG" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Pilihan Ganda (1–20)
+            </button>
+            <button type="button" data-type="PGK" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              PG Kompleks (21–25)
+            </button>
+            <button type="button" data-type="BS" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Benar / Salah (26–30)
+            </button>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-100 pt-3.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Filter Bab Materi</div>
+          <div id="babFilterGroup" class="flex flex-wrap gap-2">
+            <button type="button" data-bab="ALL" class="bab-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-800 text-white shadow-xs transition cursor-pointer">
+              Semua Bab (Bab 1 &amp; Bab 2)
+            </button>
+            <button type="button" data-bab="1" class="bab-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Bab 1: Pancasila sebagai Pemersatu Bangsa
+            </button>
+            <button type="button" data-bab="2" class="bab-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Bab 2: Membangun Budaya Taat Hukum
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid Layout: Navigasi Nomor Soal + Area Soal Aktif -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Panel Navigasi Nomor Soal -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 lg:sticky lg:top-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Navigasi Nomor Soal</h2>
+          <span id="visibleCountLabel" class="text-xs font-semibold text-red-800 bg-red-50 px-2.5 py-1 rounded-full">
+            30 Soal Tampil
+          </span>
+        </div>
+
+        <div id="questionNavGrid" class="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-5 gap-2 max-h-72 lg:max-h-[420px] overflow-y-auto custom-scrollbar p-0.5">
+        </div>
+
+        <!-- Legenda Status -->
+        <div class="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs text-slate-600">
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-emerald-600 inline-block shrink-0"></span>
+            <span>Jawaban Benar</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-rose-500 inline-block shrink-0"></span>
+            <span>Jawaban Kurang Tepat</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-slate-100 border border-slate-300 inline-block shrink-0"></span>
+            <span>Belum Dijawab</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md ring-2 ring-amber-400 bg-amber-50 inline-block shrink-0"></span>
+            <span>Sedang Dibuka</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Area Soal Aktif -->
+      <section class="lg:col-span-8 space-y-5">
+        <div id="questionContainer" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-7">
+        </div>
+
+        <!-- Tombol Sebelumnya / Selanjutnya -->
+        <div class="flex items-center justify-between gap-3">
+          <button id="prevQuestionBtn" type="button" class="px-4 sm:px-5 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm shadow-2xs transition flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>Soal Sebelumnya</span>
+          </button>
+
+          <button id="nextQuestionBtn" type="button" class="px-4 sm:px-5 py-3 rounded-xl bg-red-800 hover:bg-red-900 text-white font-semibold text-sm shadow-xs transition flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <span>Soal Berikutnya</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Kartu Rekap Akhir -->
+        <div id="finalSummaryCard" class="hidden bg-gradient-to-br from-red-50 via-white to-amber-50 border border-red-200 rounded-2xl p-6 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <span class="inline-block text-xs font-bold uppercase tracking-wider text-red-800 bg-red-100 px-3 py-1 rounded-full">
+                Rekap Hasil Latihan Pendidikan Pancasila
+              </span>
+              <h3 class="text-xl font-extrabold text-slate-900 mt-2">
+                Seluruh 30 Soal Telah Selesai Dikerjakan!
+              </h3>
+              <p id="finalDesc" class="text-sm text-slate-600 mt-1"></p>
+            </div>
+            <button id="reviewFirstBtn" type="button" class="px-4 py-2.5 rounded-xl bg-red-800 hover:bg-red-900 text-white text-sm font-semibold transition shrink-0 cursor-pointer">
+              Tinjau Ulang dari No. 1
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // Tepat 30 soal panjang berbasis kasus/bacaan: 20 PG (1–20), 5 PG Kompleks (21–25), 5 Benar/Salah (26–30)
+    const QUESTIONS = [
+      // PILIHAN GANDA BIASA (No. 1–20)
+      {
+        id: 1,
+        bab: 1,
+        babLabel: "Bab 1 • Pancasila sebagai Pemersatu Bangsa",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Sidang pertama BPUPK — waktu pelaksanaan",
+        passage: "Menjelang proklamasi kemerdekaan Indonesia, Badan Penyelidik Usaha-Usaha Persiapan Kemerdekaan (BPUPK) menyelenggarakan sidang pertama yang menjadi titik awal pembahasan resmi mengenai landasan negara bagi Indonesia merdeka. Pada forum awal tersebut, para tokoh pendiri bangsa secara bergantian menyampaikan pokok-pokok pikiran mengenai asas dan tatanan negara yang akan dibentuk.",
+        question: "Berdasarkan bacaan mengenai sejarah perumusan dasar negara tersebut, kapan waktu pelaksanaan sidang pertama BPUPK?",
+        options: [
+          { key: "A", text: "29 Mei – 1 Juni 1945" },
+          { key: "B", text: "10 – 17 Juli 1945" },
+          { key: "C", text: "22 – 29 Juni 1945" },
+          { key: "D", text: "9 – 14 Agustus 1945" },
+          { key: "E", text: "17 – 18 Agustus 1945" }
+        ],
+        correct: ["A"],
+        explanation: "Sidang pertama BPUPK dilaksanakan pada 29 Mei – 1 Juni 1945 untuk membahas dasar negara bagi Indonesia merdeka."
+      },
+      {
+        id: 2,
+        bab: 1,
+        babLabel: "Bab 1 • Pancasila sebagai Pemersatu Bangsa",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Sidang pertama BPUPK — tujuan pelaksanaan",
+        passage: "Dalam rangkaian persiapan kemerdekaan Indonesia, BPUPK dibentuk untuk mengkaji dan mempersiapkan hal-hal penting bagi berdirinya negara merdeka. Pada masa sidang pertamanya, para anggota memusatkan perhatian untuk merumuskan fondasi filosofis dan asas pokok yang menjadi pijakan kehidupan bernegara Indonesia merdeka.",
+        question: "Berdasarkan uraian proses perumusan dasar negara tersebut, apakah tujuan utama pelaksanaan sidang pertama BPUPK?",
+        options: [
+          { key: "A", text: "Merumuskan dasar negara bagi Indonesia merdeka" },
+          { key: "B", text: "Menetapkan batas administratif seluruh provinsi dan kota madya" },
+          { key: "C", text: "Membentuk kabinet menteri dan lembaga peradilan tingkat banding" },
+          { key: "D", text: "Menyusun anggaran belanja negara pascapemilu legislatif" },
+          { key: "E", text: "Menetapkan aturan teknis pemilihan kepala daerah serentak" }
+        ],
+        correct: ["A"],
+        explanation: "Tujuan pelaksanaan sidang pertama BPUPK adalah merumuskan dasar negara bagi Indonesia merdeka."
+      },
+      {
+        id: 3,
+        bab: 1,
+        babLabel: "Bab 1 • Pancasila sebagai Pemersatu Bangsa",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Gagasan Mohammad Yamin dalam sidang BPUPK",
+        passage: "Pada hari pertama sidang pertama BPUPK tanggal 29 Mei 1945, seorang tokoh pendiri bangsa mengemukakan lima asas dasar negara (baik secara lisan maupun tertulis) yang memuat pandangan mengenai kebangsaan, kemanusiaan, ketuhanan, kerakyatan, serta kesejahteraan bagi seluruh rakyat Indonesia.",
+        question: "Gagasan dasar negara yang memuat Peri Kebangsaan, Peri Kemanusiaan, Peri Ketuhanan, Peri Kerakyatan, dan Kesejahteraan Rakyat tersebut disampaikan oleh ...",
+        options: [
+          { key: "A", text: "Mohammad Yamin" },
+          { key: "B", text: "Soepomo" },
+          { key: "C", text: "Soekarno" },
+          { key: "D", text: "Achmad Soebardjo" },
+          { key: "E", text: "Ki Bagoes Hadikoesoemo" }
+        ],
+        correct: ["A"],
+        explanation: "Lima asas dasar negara tersebut dikemukakan oleh Mohammad Yamin pada 29 Mei 1945."
+      },
+      {
+        id: 4,
+        bab: 1,
+        babLabel: "Bab 1 • Pancasila sebagai Pemersatu Bangsa",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Gagasan Soepomo — negara integralistik",
+        passage: "Dalam sidang pertama BPUPK tanggal 31 Mei 1945, seorang tokoh menguraikan pandangan mengenai paham negara yang sesuai dengan kepribadian bangsa Indonesia. Ia menegaskan bahwa negara bukan sekadar alat kepentingan golongan atau individu tertentu, melainkan menyatu dengan seluruh rakyatnya serta mengutamakan kepentingan bersama.",
+        question: "Penjelasan yang paling tepat mengenai gagasan negara integralistik yang dikemukakan Soepomo adalah ...",
+        options: [
+          { key: "A", text: "Negara persatuan yang menyatu dengan seluruh rakyatnya, mengutamakan kepentingan bersama di atas kepentingan golongan atau individu, serta menolak individualisme dan totalitarianisme" },
+          { key: "B", text: "Negara yang memisahkan sepenuhnya kepentingan pemerintah dari kepentingan seluruh rakyat" },
+          { key: "C", text: "Negara yang mendahulukan kepentingan individu di atas kepentingan bersama" },
+          { key: "D", text: "Negara yang menerapkan totalitarianisme mutlak tanpa musyawarah" },
+          { key: "E", text: "Negara yang membatasi kesejahteraan hanya bagi kelompok tertentu" }
+        ],
+        correct: ["A"],
+        explanation: "Negara integralistik menurut Soepomo adalah negara persatuan yang menyatu dengan rakyat, mengutamakan kepentingan bersama, serta menolak individualisme dan totalitarianisme."
+      },
+      {
+        id: 5,
+        bab: 1,
+        babLabel: "Bab 1 • Pancasila sebagai Pemersatu Bangsa",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Pidato Soekarno 1 Juni 1945 — gagasan dasar negara",
+        passage: "Pada hari terakhir sidang pertama BPUPK tanggal 1 Juni 1945, Soekarno menyampaikan pidato mengenai dasar negara yang diberi nama Pancasila dengan lima prinsip pokok, serta menunjukkan bahwa kelima prinsip tersebut dapat diperas menjadi Trisila (Sosio-nasionalisme, Sosio-demokrasi, Ketuhanan) dan Ekasila (Gotong Royong).",
+        question: "Berdasarkan uraian pidato 1 Juni 1945 tersebut, gagasan dasar negara yang disampaikan Soekarno adalah ...",
+        options: [
+          { key: "A", text: "Lima prinsip Pancasila (Kebangsaan Indonesia, Internasionalisme/Peri Kemanusiaan, Mufakat/Demokrasi, Kesejahteraan Sosial, Ketuhanan yang Berkebudayaan) yang dapat diperas menjadi Trisila dan Ekasila (Gotong Royong)" },
+          { key: "B", text: "Gagasan negara integralistik yang menolak seluruh bentuk mufakat dan kesejahteraan sosial" },
+          { key: "C", text: "Rumusan lima asas tertulis yang disampaikan pada 29 Mei 1945 tanpa konsep gotong royong" },
+          { key: "D", text: "Keputusan pengesahan UUD NRI Tahun 1945 oleh PPKI pada akhir masa sidang" },
+          { key: "E", text: "Rancangan peraturan daerah untuk mengatur pemerintahan lokal di Jawa" }
+        ],
+        correct: ["A"],
+        explanation: "Soekarno mengemukakan lima prinsip Pancasila pada 1 Juni 1945 yang dapat diperas menjadi Trisila dan Ekasila (Gotong Royong)."
+      },
+      {
+        id: 6,
+        bab: 1,
+        babLabel: "Bab 1 • Pancasila sebagai Pemersatu Bangsa",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Perumusan dasar negara — persamaan dan perbedaan gagasan tokoh",
+        passage: "Mohammad Yamin (29 Mei 1945), Soepomo (31 Mei 1945), dan Soekarno (1 Juni 1945) sama-sama mengemukakan pandangan dasar negara yang berorientasi pada kemerdekaan Indonesia, persatuan bangsa, kesejahteraan rakyat, serta nilai ketuhanan dan kemanusiaan. Namun, ketiganya berbeda dalam urutan, redaksi, dan penekanan konsep seperti negara integralistik atau pemerasan menjadi Trisila dan Ekasila.",
+        question: "Berdasarkan bacaan tersebut, manakah pernyataan yang paling tepat membandingkan persamaan dan perbedaan gagasan para tokoh?",
+        options: [
+          { key: "A", text: "Persamaannya pada orientasi kemerdekaan, persatuan, kesejahteraan rakyat, dan nilai ketuhanan/kemanusiaan; perbedaannya pada urutan, redaksi, dan penekanan konsep" },
+          { key: "B", text: "Persamaannya pada penolakan terhadap kesejahteraan rakyat; perbedaannya pada kesamaan redaksi kata demi kata" },
+          { key: "C", text: "Tidak ada persamaan sama sekali karena masing-masing tokoh menolak persatuan bangsa" },
+          { key: "D", text: "Perbedaannya hanya terletak pada tahun lahir tokoh, sedangkan seluruh redaksi pidatonya sama persis" },
+          { key: "E", text: "Soekarno menolak persatuan bangsa, sedangkan Soepomo menolak kepentingan bersama" }
+        ],
+        correct: ["A"],
+        explanation: "Ketiga tokoh memiliki persamaan orientasi kemerdekaan, persatuan, kesejahteraan, serta nilai ketuhanan/kemanusiaan, tetapi berbeda dalam urutan, redaksi, dan penekanan konsep."
+      },
+      {
+        id: 7,
+        bab: 1,
+        babLabel: "Bab 1 • Pancasila sebagai Pemersatu Bangsa",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Dinamika perumusan Pancasila — tanggal Piagam Jakarta & pengesahan PPKI",
+        passage: "Setelah sidang pertama BPUPK belum menghasilkan keputusan final dasar negara, dibentuk Panitia Kecil dan Panitia Sembilan yang pada 22 Juni 1945 merumuskan Piagam Jakarta sebagai rancangan pembukaan hukum dasar/UUD. Selanjutnya, pada 18 Agustus 1945, PPKI mengesahkan Pancasila sebagai dasar negara bersamaan dengan penetapan UUD NRI Tahun 1945 setelah mengubah kalimat sila pertama Piagam Jakarta menjadi \"Ketuhanan Yang Maha Esa\".",
+        question: "Mengapa rumusan sila pertama Piagam Jakarta diubah menjadi \"Ketuhanan Yang Maha Esa\" saat pengesahan oleh PPKI pada 18 Agustus 1945?",
+        options: [
+          { key: "A", text: "Untuk menjaga persatuan dan kesatuan bangsa, toleransi antarumat beragama, serta sikap kompromi dan saling menghargai seluruh komponen bangsa" },
+          { key: "B", text: "Karena para pendiri bangsa ingin menghapus nilai ketuhanan dari dasar negara" },
+          { key: "C", text: "Untuk membatasi hak beribadah bagi pemeluk agama tertentu di Indonesia" },
+          { key: "D", text: "Karena sidang PPKI menolak seluruh hasil kerja Panitia Sembilan secara keseluruhan" },
+          { key: "E", text: "Untuk mengutamakan kepentingan satu golongan di atas keutuhan NKRI" }
+        ],
+        correct: ["A"],
+        explanation: "Perubahan sila pertama dilakukan oleh PPKI pada 18 Agustus 1945 demi menjaga persatuan dan kesatuan bangsa, toleransi antarumat beragama, serta sikap kompromi yang saling menghargai."
+      },
+      {
+        id: 8,
+        bab: 1,
+        babLabel: "Bab 1 • Pancasila sebagai Pemersatu Bangsa",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Kedudukan Pancasila — dasar negara, pandangan hidup, dan ideologi negara",
+        passage: "Dalam kehidupan berbangsa dan bernegara, Pancasila memiliki kedudukan yang saling menguatkan. Sebagai dasar negara, Pancasila menjadi landasan penyelenggaraan pemerintahan dan ketatanegaraan (sumber dari segala sumber hukum); sebagai pandangan hidup bangsa, Pancasila menjadi pedoman atau petunjuk arah bersikap sehari-hari; dan sebagai ideologi negara, Pancasila menghimpun gagasan, cita-cita, serta nilai fundamental untuk mencapai tujuan nasional.",
+        question: "Berdasarkan uraian tersebut, kedudukan Pancasila sebagai pandangan hidup bangsa paling tepat dipahami sebagai ...",
+        options: [
+          { key: "A", text: "Pedoman, pegangan, atau petunjuk arah bersikap dan berperilaku sehari-hari bagi warga negara dalam menghadapi berbagai persoalan hidup" },
+          { key: "B", text: "Hukum acara teknis dalam persidangan lembaga peradilan negara" },
+          { key: "C", text: "Aturan internal satu organisasi kemasyarakatan tertentu saja" },
+          { key: "D", text: "Ketentuan yang hanya berlaku saat upacara kenegaraan resmi" },
+          { key: "E", text: "Perjanjian kerja sama ekonomi antarnegara tetangga" }
+        ],
+        correct: ["A"],
+        explanation: "Pancasila sebagai pandangan hidup bangsa merupakan pedoman atau petunjuk arah bersikap dan berperilaku sehari-hari."
+      },
+      {
+        id: 9,
+        bab: 1,
+        babLabel: "Bab 1 • Pancasila sebagai Pemersatu Bangsa",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Aktualisasi Pancasila — keberagaman agama dan kemanusiaan di sekolah",
+        passage: "Di lingkungan SMK, peserta didik berasal dari berbagai agama dan latar belakang. Pada kegiatan sehari-hari, ada siswa yang membutuhkan waktu beribadah sesuai keyakinannya, sementara di kelas lain muncul sikap membeda-bedakan teman karena latar belakang tertentu. Warga sekolah berupaya menanamkan sikap saling menghormati serta menolak diskriminasi.",
+        question: "Tindakan manakah yang paling tepat mencerminkan penerapan nilai ketuhanan dan kemanusiaan berdasarkan Pancasila dalam situasi tersebut?",
+        options: [
+          { key: "A", text: "Menghormati perbedaan agama/keyakinan dan beribadah sesuai kepercayaan masing-masing, serta menolak diskriminasi dan bersikap adil dan beradab" },
+          { key: "B", text: "Memaksakan keyakinan sendiri kepada teman dan membiarkan perlakuan diskriminatif di kelas" },
+          { key: "C", text: "Membatasi hak beribadah teman yang berbeda keyakinan di lingkungan sekolah" },
+          { key: "D", text: "Memberikan perlakuan tidak adil berdasarkan asal-usul latar belakang siswa" },
+          { key: "E", text: "Menghindari kerja sama kelompok hanya karena perbedaan agama" }
+        ],
+        correct: ["A"],
+        explanation: "Aktualisasi Pancasila tercermin dalam menghormati perbedaan agama/beribadah sesuai kepercayaan masing-masing serta menolak diskriminasi dan bersikap adil dan beradab."
+      },
+      {
+        id: 10,
+        bab: 1,
+        babLabel: "Bab 1 • Pancasila sebagai Pemersatu Bangsa",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Aktualisasi Pancasila — persatuan Indonesia dan musyawarah mufakat",
+        passage: "Dalam kegiatan proyek kelas yang diikuti siswa dari berbagai suku dan budaya, muncul perbedaan pendapat mengenai pembagian tugas dan jadwal pelaksanaan. Ketua kelompok mengajak seluruh anggota berdiskusi secara terbuka, saling menghargai usulan, serta mengutamakan kepentingan bersama dan kerukunan antarsesama.",
+        question: "Perilaku dalam kasus tersebut mencerminkan perpaduan nilai persatuan Indonesia dan sila keempat Pancasila, yaitu ...",
+        options: [
+          { key: "A", text: "Menjaga kerukunan dalam keberagaman suku/budaya serta mengambil keputusan melalui musyawarah untuk mufakat dengan menghargai pendapat orang lain" },
+          { key: "B", text: "Memaksakan pendapat mayoritas tanpa mendengarkan usulan anggota lain dan mengutamakan kepentingan golongan" },
+          { key: "C", text: "Merendahkan budaya daerah lain saat menentukan jadwal kerja kelompok" },
+          { key: "D", text: "Mengambil keputusan sepihak agar tidak perlu berdiskusi dengan anggota lain" },
+          { key: "E", text: "Mengabaikan kerukunan demi memenangkan ego pribadi" }
+        ],
+        correct: ["A"],
+        explanation: "Menjaga kerukunan dalam keberagaman suku/budaya dan bermusyawarah untuk mufakat sambil menghargai pendapat merupakan wujud persatuan Indonesia dan sila keempat."
+      },
+      {
+        id: 11,
+        bab: 2,
+        babLabel: "Bab 2 • Membangun Budaya Taat Hukum",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Kesadaran hukum — pengertian dan tujuan hukum",
+        passage: "Dalam kehidupan bermasyarakat, warga yang memiliki kesadaran hukum memahami dan menghargai aturan hukum sehingga terdorong mematuhinya secara sukarela, bukan sekadar takut sanksi. Kehadiran hukum sendiri bertujuan mewujudkan ketertiban dan keteraturan masyarakat, keadilan, serta kepastian hukum melalui berbagai sumber hukum seperti peraturan perundang-undangan, kebiasaan/adat, yurisprudensi, traktat, dan doktrin.",
+        question: "Berdasarkan bacaan tersebut, manakah penjelasan yang tepat mengenai kesadaran hukum?",
+        options: [
+          { key: "A", text: "Sikap atau kondisi kejiwaan/mental masyarakat yang memahami dan menghargai aturan hukum sehingga terdorong mematuhinya secara sukarela, bukan sekadar takut sanksi" },
+          { key: "B", text: "Kepatuhan sesaat yang hanya muncul ketika ada petugas keamanan yang mengawasi secara langsung" },
+          { key: "C", text: "Pengetahuan tentang sanksi hukum tanpa kemauan untuk menghargai atau menaati aturan" },
+          { key: "D", text: "Kebiasaan mengabaikan aturan selama tidak ada pihak yang dirugikan secara langsung" },
+          { key: "E", text: "Penolakan terhadap aturan tertulis karena dianggap menghambat kebebasan mutlak" }
+        ],
+        correct: ["A"],
+        explanation: "Kesadaran hukum adalah sikap atau kondisi kejiwaan/mental yang memahami dan menghargai aturan hukum sehingga terdorong mematuhinya secara sukarela, bukan sekadar takut sanksi."
+      },
+      {
+        id: 12,
+        bab: 2,
+        babLabel: "Bab 2 • Membangun Budaya Taat Hukum",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Tujuan hukum dan sumber hukum",
+        passage: "Untuk menjaga kehidupan bersama tetap teratur, adil, dan memiliki kejelasan aturan yang mengikat, masyarakat berpedoman pada hukum yang bersumber dari peraturan perundang-undangan, kebiasaan/adat, yurisprudensi, traktat, dan doktrin.",
+        question: "Berdasarkan ilustrasi kehidupan sosial tersebut, tujuan hukum adalah ...",
+        options: [
+          { key: "A", text: "Mewujudkan ketertiban dan keteraturan masyarakat, keadilan, serta kepastian hukum" },
+          { key: "B", text: "Menciptakan ketidakpastian aturan agar setiap pihak bebas menafsirkan sesukanya" },
+          { key: "C", text: "Melindungi kepentingan satu pihak saja tanpa memperhatikan keadilan umum" },
+          { key: "D", text: "Menghapus keteraturan sosial agar masyarakat bebas bertindak tanpa batas" },
+          { key: "E", text: "Menggantikan seluruh norma sosial dengan sanksi adat semata" }
+        ],
+        correct: ["A"],
+        explanation: "Tujuan hukum adalah mewujudkan ketertiban dan keteraturan masyarakat, keadilan, serta kepastian hukum."
+      },
+      {
+        id: 13,
+        bab: 2,
+        babLabel: "Bab 2 • Membangun Budaya Taat Hukum",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Hubungan hukum dan norma dalam kehidupan masyarakat",
+        passage: "Dalam kehidupan bermasyarakat, perilaku manusia diatur oleh berbagai norma sosial seperti norma agama, norma kesusilaan, norma kesopanan, dan norma hukum. Norma hukum memiliki keunikan karena dibuat oleh lembaga berwenang dan memiliki sanksi tegas serta memaksa dari negara.",
+        question: "Berdasarkan uraian mengenai aturan kehidupan sosial tersebut, hubungan hukum dan norma yang paling tepat adalah ...",
+        options: [
+          { key: "A", text: "Hukum berkaitan erat dengan norma sosial, tetapi norma hukum dibuat oleh lembaga berwenang dan memiliki sanksi tegas serta memaksa dari negara" },
+          { key: "B", text: "Norma hukum tidak memiliki kaitan sama sekali dengan norma sosial dan sanksinya berasal dari hati nurani saja" },
+          { key: "C", text: "Norma kesopanan dan norma agama memiliki sanksi pidana dari negara yang sama persis dengan norma hukum" },
+          { key: "D", text: "Norma hukum hanya berlaku bagi warga negara asing yang sedang berkunjung" },
+          { key: "E", text: "Keberadaan norma hukum menghapus kebutuhan akan norma kesusilaan dan kesopanan" }
+        ],
+        correct: ["A"],
+        explanation: "Hukum berkaitan erat dengan norma sosial, namun norma hukum dibuat oleh lembaga berwenang dan memiliki sanksi tegas serta memaksa dari negara."
+      },
+      {
+        id: 14,
+        bab: 2,
+        babLabel: "Bab 2 • Membangun Budaya Taat Hukum",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Pembagian hukum — berdasarkan bentuk dan sifatnya",
+        passage: "Dalam kajian hukum, aturan hukum diklasifikasikan ke dalam beberapa pembagian agar mudah dipahami penerapannya, antara lain berdasarkan bentuknya (tertulis dan tidak tertulis), sifatnya (memaksa / dwingend recht dan mengatur / aanvullend recht), serta isinya (publik dan privat).",
+        question: "Pernyataan manakah yang paling tepat membedakan pembagian hukum berdasarkan bentuk dan sifatnya?",
+        options: [
+          { key: "A", text: "Berdasarkan bentuk ada hukum tertulis dan tidak tertulis; berdasarkan sifat ada hukum memaksa (dwingend recht) dan hukum mengatur (aanvullend recht)" },
+          { key: "B", text: "Berdasarkan bentuk hanya ada hukum mengatur; berdasarkan sifat hanya ada hukum adat" },
+          { key: "C", text: "Hukum tertulis selalu bersifat mengatur, sedangkan hukum tidak tertulis selalu bersifat pidana" },
+          { key: "D", text: "Hukum memaksa dapat diabaikan begitu saja oleh siapa pun tanpa pengecualian" },
+          { key: "E", text: "Pembagian hukum berdasarkan bentuk dan sifat tidak memiliki perbedaan pengertian" }
+        ],
+        correct: ["A"],
+        explanation: "Bentuk hukum meliputi tertulis dan tidak tertulis; sifat hukum meliputi memaksa (dwingend recht) dan mengatur (aanvullend recht)."
+      },
+      {
+        id: 15,
+        bab: 2,
+        babLabel: "Bab 2 • Membangun Budaya Taat Hukum",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Perilaku taat hukum di lingkungan sekolah dan masyarakat",
+        passage: "Di lingkungan SMK dan tempat tinggal, siswa membiasakan diri datang tepat waktu, menaati tata tertib sekolah, berkendara sesuai aturan lalu lintas, serta menghormati hak orang lain agar tercipta lingkungan yang aman dan tertib.",
+        question: "Contoh perilaku taat hukum yang paling tepat dalam kehidupan di lingkungan sekolah dan masyarakat tersebut adalah ...",
+        options: [
+          { key: "A", text: "Mematuhi tata tertib sekolah dan aturan lalu lintas di masyarakat serta menghormati hak orang lain" },
+          { key: "B", text: "Menerobos rambu lalu lintas karena merasa terburu-buru berangkat ke sekolah" },
+          { key: "C", text: "Mengabaikan tata tertib sekolah selama tidak ada guru yang mengawasi" },
+          { key: "D", text: "Mengganggu ketertiban umum dan merugikan hak warga sekitar" },
+          { key: "E", text: "Menghindari kewajiban pajak dengan sengaja" }
+        ],
+        correct: ["A"],
+        explanation: "Menaati aturan di sekolah dan masyarakat serta menghormati hak orang lain merupakan perilaku taat hukum."
+      },
+      {
+        id: 16,
+        bab: 2,
+        babLabel: "Bab 2 • Membangun Budaya Taat Hukum",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Hubungan hak dan kewajiban serta pelanggaran hak / pengingkaran kewajiban",
+        passage: "Dalam kehidupan bernegara, hak dan kewajiban bersifat timbal balik/korelasi dan tidak dapat dipisahkan; pemenuhan kewajiban sering menjadi prasyarat terwujudnya hak secara seimbang. Pelanggaran hak terjadi ketika hak orang lain dikurangi, dihalangi, atau dicabut (seperti diskriminasi, pembatasan hak berpendapat secara sewenang-wenang, atau perundungan), sedangkan pengingkaran kewajiban terjadi ketika kewajiban dilalaikan atau ditolak (seperti tidak membayar pajak, melanggar lalu lintas, atau tidak ikut menjaga ketertiban).",
+        question: "Berdasarkan bacaan tersebut, manakah yang termasuk contoh pengingkaran kewajiban warga negara?",
+        options: [
+          { key: "A", text: "Tidak membayar pajak, melanggar lalu lintas, atau tidak ikut menjaga ketertiban" },
+          { key: "B", text: "Melakukan diskriminasi atau perundungan yang mencabut hak orang lain" },
+          { key: "C", text: "Menghormati hak asasi manusia dan menjaga etika digital" },
+          { key: "D", text: "Mengakses informasi global secara bertanggung jawab" },
+          { key: "E", text: "Melestarikan lingkungan hidup bersama warga" }
+        ],
+        correct: ["A"],
+        explanation: "Pengingkaran kewajiban warga negara adalah lalai atau menolak melaksanakan kewajiban, seperti tidak membayar pajak, melanggar lalu lintas, atau tidak ikut menjaga ketertiban."
+      },
+      {
+        id: 17,
+        bab: 2,
+        babLabel: "Bab 2 • Membangun Budaya Taat Hukum",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Warga masyarakat global — hak dan kewajiban di era globalisasi",
+        passage: "Di era globalisasi, warga negara berinteraksi dalam jaringan informasi dan komunitas lintas negara. Sebagai warga masyarakat global, seseorang tidak hanya memanfaatkan keterbukaan akses informasi dan partisipasi global, tetapi juga terikat pada tanggung jawab bersama dalam kehidupan dunia.",
+        question: "Berdasarkan ilustrasi interaksi di era globalisasi tersebut, hak dan kewajiban sebagai warga masyarakat global meliputi ...",
+        options: [
+          { key: "A", text: "Hak mengakses informasi, berinteraksi, dan berkontribusi secara global, serta kewajiban menghormati HAM, hukum/aturan lintas batas, etika digital, dan kelestarian lingkungan global" },
+          { key: "B", text: "Hanya hak mengakses informasi tanpa kewajiban menjaga etika digital atau kelestarian lingkungan" },
+          { key: "C", text: "Kebebasan mengabaikan aturan lintas batas dan hak asasi manusia di ruang digital" },
+          { key: "D", text: "Hanya kewajiban tanpa hak berinteraksi atau berkontribusi" },
+          { key: "E", text: "Aturan lintas batas hanya berlaku bagi lembaga internasional saja" }
+        ],
+        correct: ["A"],
+        explanation: "Warga masyarakat global memiliki hak mengakses informasi, berinteraksi, dan berkontribusi global serta kewajiban menghormati HAM, aturan lintas batas, etika digital, dan kelestarian lingkungan global."
+      },
+      {
+        id: 18,
+        bab: 2,
+        babLabel: "Bab 2 • Membangun Budaya Taat Hukum",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Hierarki peraturan perundang-undangan — urutan tertinggi ke terendah",
+        passage: "Dalam sistem peraturan perundang-undangan di Indonesia, setiap peraturan memiliki jenjang kedudukan yang tersusun secara berurutan dari tingkat paling tinggi hingga tingkat paling rendah agar tidak terjadi tumpang tindih kewenangan.",
+        question: "Urutan hierarki peraturan perundang-undangan yang tepat dari tertinggi ke terendah adalah ...",
+        options: [
+          { key: "A", text: "UUD NRI Tahun 1945, TAP MPR, UU/Perppu, PP, Perpres, Perda Provinsi, dan Perda Kabupaten/Kota" },
+          { key: "B", text: "TAP MPR, UUD NRI Tahun 1945, PP, UU/Perppu, Perda Provinsi, Perpres, dan Perda Kabupaten/Kota" },
+          { key: "C", text: "UU/Perppu, UUD NRI Tahun 1945, TAP MPR, Perpres, PP, Perda Kabupaten/Kota, dan Perda Provinsi" },
+          { key: "D", text: "Perda Kabupaten/Kota, Perda Provinsi, Perpres, PP, UU/Perppu, TAP MPR, dan UUD NRI Tahun 1945" },
+          { key: "E", text: "PP, Perpres, UUD NRI Tahun 1945, TAP MPR, UU/Perppu, Perda Provinsi, dan Perda Kabupaten/Kota" }
+        ],
+        correct: ["A"],
+        explanation: "Hierarki peraturan perundang-undangan dari tertinggi ke terendah: UUD NRI Tahun 1945, TAP MPR, UU/Perppu, PP, Perpres, Perda Provinsi, dan Perda Kabupaten/Kota."
+      },
+      {
+        id: 19,
+        bab: 2,
+        babLabel: "Bab 2 • Membangun Budaya Taat Hukum",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Harmonisasi dan sinkronisasi peraturan perundang-undangan",
+        passage: "Dalam penataan sistem hukum, harmonisasi adalah proses penyelarasan/penyerasian rancangan peraturan perundang-undangan agar selaras dengan peraturan lain, asas hukum, dan sistem hukum nasional sebelum atau saat disusun, sedangkan sinkronisasi adalah penyelarasan dan penyesuaian berbagai peraturan perundang-undangan yang sudah ada/berlaku agar tidak saling tumpang tindih atau bertentangan.",
+        question: "Berdasarkan ilustrasi proses penyusunan peraturan perundang-undangan tersebut, perbedaan harmonisasi dan sinkronisasi yang tepat adalah ...",
+        options: [
+          { key: "A", text: "Harmonisasi menyelaraskan rancangan peraturan sebelum/saat disusun dengan asas hukum dan sistem hukum nasional, sedangkan sinkronisasi menyelaraskan peraturan yang sudah ada/berlaku agar tidak tumpang tindih atau bertentangan" },
+          { key: "B", text: "Harmonisasi hanya berlaku untuk peraturan yang sudah berlaku, sedangkan sinkronisasi hanya berlaku untuk draf yang belum disusun" },
+          { key: "C", text: "Harmonisasi bertujuan menciptakan tumpang tindih aturan, sedangkan sinkronisasi menghapus seluruh peraturan" },
+          { key: "D", text: "Keduanya memiliki arti yang bertolak belakang dengan upaya penyelarasan sistem hukum" },
+          { key: "E", text: "Sinkronisasi tidak berkaitan dengan keselarasan antarperaturan perundang-undangan" }
+        ],
+        correct: ["A"],
+        explanation: "Harmonisasi menyelaraskan rancangan peraturan sebelum/saat disusun, sedangkan sinkronisasi menyelaraskan peraturan yang sudah ada/berlaku agar tidak tumpang tindih atau bertentangan."
+      },
+      {
+        id: 20,
+        bab: 2,
+        babLabel: "Bab 2 • Membangun Budaya Taat Hukum",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Pancasila sebagai sumber dari segala sumber hukum negara",
+        passage: "Dalam sistem hukum nasional Indonesia, Pancasila berkedudukan sebagai sumber dari segala sumber hukum negara. Hal ini menuntut agar setiap produk hukum dan kebijakan publik di berbagai tingkatan berlandaskan dan tidak menyimpang dari nilai-nilai Pancasila.",
+        question: "Berdasarkan pernyataan mengenai sistem hukum Indonesia tersebut, kedudukan Pancasila sebagai sumber dari segala sumber hukum negara berarti ...",
+        options: [
+          { key: "A", text: "Seluruh produk hukum dan kebijakan publik di Indonesia harus bersumber, berlandaskan, dan tidak bertentangan dengan nilai-nilai Pancasila" },
+          { key: "B", text: "Kebijakan publik boleh bertentangan dengan nilai Pancasila selama dibuat oleh lembaga tertentu" },
+          { key: "C", text: "Sumber hukum hanya berasal dari peraturan daerah tanpa kaitan dengan nilai Pancasila" },
+          { key: "D", text: "Pancasila hanya menjadi pelengkap opsional setelah seluruh undang-undang disahkan" },
+          { key: "E", text: "Kedudukan Pancasila berada di bawah peraturan pelaksana teknis" }
+        ],
+        correct: ["A"],
+        explanation: "Sebagai sumber dari segala sumber hukum, seluruh produk hukum dan kebijakan publik harus bersumber, berlandaskan, dan tidak bertentangan dengan nilai-nilai Pancasila."
+      },
+
+      // PILIHAN GANDA KOMPLEKS (No. 21–25, >1 jawaban benar)
+      {
+        id: 21,
+        bab: 1,
+        babLabel: "Bab 1 • Pancasila sebagai Pemersatu Bangsa",
+        type: "PGK",
+        typeLabel: "PG Kompleks (>1 Jawaban)",
+        indicator: "Pidato 1 Juni 1945 — lima prinsip dasar negara Soekarno",
+        passage: "Pada 1 Juni 1945, Soekarno menyampaikan pidato mengenai dasar negara yang diberi nama Pancasila dengan lima prinsip pokok, serta menjelaskan bahwa kelima prinsip tersebut dapat diperas menjadi Trisila dan Ekasila (Gotong Royong).",
+        question: "Pilihlah SEMUA prinsip yang termasuk dalam lima prinsip pidato Soekarno tanggal 1 Juni 1945! (Dapat memilih lebih dari 1 opsi)",
+        options: [
+          { key: "A", text: "Kebangsaan Indonesia" },
+          { key: "B", text: "Internasionalisme atau Peri Kemanusiaan" },
+          { key: "C", text: "Mufakat atau Demokrasi, Kesejahteraan Sosial, dan Ketuhanan yang Berkebudayaan" },
+          { key: "D", text: "Negara integralistik dan totalitarianisme" }
+        ],
+        correct: ["A", "B", "C"],
+        explanation: "Lima prinsip Soekarno pada 1 Juni 1945 meliputi Kebangsaan Indonesia, Internasionalisme/Peri Kemanusiaan, Mufakat/Demokrasi, Kesejahteraan Sosial, dan Ketuhanan yang Berkebudayaan."
+      },
+      {
+        id: 22,
+        bab: 1,
+        babLabel: "Bab 1 • Pancasila sebagai Pemersatu Bangsa",
+        type: "PGK",
+        typeLabel: "PG Kompleks (>1 Jawaban)",
+        indicator: "Pengesahan Pancasila — nilai persatuan, toleransi, dan kompromi",
+        passage: "Pada 18 Agustus 1945, PPKI mengesahkan Pancasila sebagai dasar negara bersamaan dengan penetapan UUD NRI Tahun 1945, setelah mengubah rumusan sila pertama Piagam Jakarta menjadi \"Ketuhanan Yang Maha Esa\" demi persatuan dan kesatuan bangsa.",
+        question: "Pilihlah SEMUA pernyataan yang tepat dalam menganalisis nilai persatuan, toleransi, dan kompromi pada pengesahan Pancasila 18 Agustus 1945! (Dapat memilih lebih dari 1 opsi)",
+        options: [
+          { key: "A", text: "Perubahan rumusan mencerminkan sikap kompromi dan saling menghargai demi menjaga persatuan dan kesatuan bangsa" },
+          { key: "B", text: "Langkah tersebut memperkuat toleransi antarumat beragama dalam bingkai negara Indonesia merdeka" },
+          { key: "C", text: "Pengesahan pada 18 Agustus 1945 dilakukan oleh PPKI bersamaan dengan penetapan UUD NRI Tahun 1945" },
+          { key: "D", text: "Perubahan tersebut meniadakan sikap kompromi dan saling menghargai antarkomponen bangsa" }
+        ],
+        correct: ["A", "B", "C"],
+        explanation: "Pengesahan oleh PPKI pada 18 Agustus 1945 disertai perubahan sila pertama mencerminkan persatuan, toleransi antarumat beragama, serta sikap kompromi dan saling menghargai."
+      },
+      {
+        id: 23,
+        bab: 1,
+        babLabel: "Bab 1 • Pancasila sebagai Pemersatu Bangsa",
+        type: "PGK",
+        typeLabel: "PG Kompleks (>1 Jawaban)",
+        indicator: "Aktualisasi Pancasila & gagasan solutif atas permasalahan sosial",
+        passage: "Dalam kehidupan masyarakat, muncul persoalan ketidakadilan, kurangnya kerukunan, dan tindakan yang merugikan kepentingan umum. Untuk mengatasinya, warga perlu merumuskan gagasan solutif yang berakar pada nilai-nilai Pancasila.",
+        question: "Pilihlah SEMUA gagasan solutif yang logis dan tepat berdasarkan nilai-nilai Pancasila untuk mengatasi permasalahan sosial tersebut! (Dapat memilih lebih dari 1 opsi)",
+        options: [
+          { key: "A", text: "Mengadakan musyawarah terbuka untuk menyelesaikan perbedaan dan menghargai pendapat semua pihak" },
+          { key: "B", text: "Mendorong keadilan serta mengutamakan kepentingan umum demi kesejahteraan bersama" },
+          { key: "C", text: "Memperkuat kerukunan dan sikap saling menghormati di tengah keberagaman" },
+          { key: "D", text: "Membiarkan ketidakadilan dan merugikan kepentingan umum demi keuntungan sepihak" }
+        ],
+        correct: ["A", "B", "C"],
+        explanation: "Gagasan solutif berlandaskan Pancasila menekankan musyawarah, keadilan dan kepentingan umum, serta kerukunan dan saling menghormati."
+      },
+      {
+        id: 24,
+        bab: 2,
+        babLabel: "Bab 2 • Membangun Budaya Taat Hukum",
+        type: "PGK",
+        typeLabel: "PG Kompleks (>1 Jawaban)",
+        indicator: "Kesadaran hukum & norma — akibat rendahnya kesadaran hukum dan pembedaan norma",
+        passage: "Rendahnya kesadaran hukum dalam masyarakat dapat memicu meningkatnya pelanggaran/kejahatan, ketidakpastian hukum, ketidaktertiban sosial, konflik, dan menurunnya rasa aman. Di sisi lain, norma hukum berbeda dari norma agama, kesusilaan, dan kesopanan karena dibuat oleh lembaga berwenang dan memiliki sanksi tegas serta memaksa dari negara.",
+        question: "Pilihlah SEMUA pernyataan yang tepat mengenai akibat rendahnya kesadaran hukum dan karakteristik norma hukum! (Dapat memilih lebih dari 1 opsi)",
+        options: [
+          { key: "A", text: "Rendahnya kesadaran hukum dapat memicu meningkatnya pelanggaran/kejahatan, ketidakpastian hukum, ketidaktertiban sosial, konflik, dan menurunnya rasa aman" },
+          { key: "B", text: "Norma hukum dibuat oleh lembaga berwenang dan memiliki sanksi tegas serta memaksa dari negara" },
+          { key: "C", text: "Sanksi norma agama berasal dari Tuhan, norma kesusilaan dari hati nurani, dan norma kesopanan dari lingkungan sosial" },
+          { key: "D", text: "Rendahnya kesadaran hukum selalu meningkatkan rasa aman dan kepastian hukum di masyarakat" }
+        ],
+        correct: ["A", "B", "C"],
+        explanation: "Rendahnya kesadaran hukum menimbulkan pelanggaran, ketidakpastian hukum, ketidaktertiban, konflik, dan menurunnya rasa aman; norma hukum berwenang dan memaksa dari negara."
+      },
+      {
+        id: 25,
+        bab: 2,
+        babLabel: "Bab 2 • Membangun Budaya Taat Hukum",
+        type: "PGK",
+        typeLabel: "PG Kompleks (>1 Jawaban)",
+        indicator: "Peraturan perundang-undangan — pertentangan aturan & kebijakan publik vs Pancasila",
+        passage: "Dalam sistem hukum nasional, aturan yang lebih rendah tidak boleh bertentangan dengan aturan yang lebih tinggi, dan seluruh produk hukum serta kebijakan publik harus bersumber serta tidak bertentangan dengan nilai-nilai Pancasila sebagai sumber dari segala sumber hukum.",
+        question: "Pilihlah SEMUA pernyataan yang tepat jika aturan yang lebih rendah atau kebijakan publik bertentangan dengan aturan yang lebih tinggi atau nilai Pancasila! (Dapat memilih lebih dari 1 opsi)",
+        options: [
+          { key: "A", text: "Ketentuan yang bertentangan dengan aturan lebih tinggi dapat dibatalkan atau tidak berlaku sesuai mekanisme hukum" },
+          { key: "B", text: "Kebijakan publik yang bertentangan dengan nilai Pancasila menyimpang dari cita hukum nasional dan perlu dikoreksi atau ditinjau ulang" },
+          { key: "C", text: "Aturan yang lebih rendah tidak boleh bertentangan dengan aturan yang lebih tinggi maupun nilai Pancasila" },
+          { key: "D", text: "Aturan yang lebih rendah otomatis membatalkan dan mengalahkan aturan yang lebih tinggi" }
+        ],
+        correct: ["A", "B", "C"],
+        explanation: "Aturan yang lebih rendah tidak boleh bertentangan dengan aturan lebih tinggi (dapat dibatalkan/tidak berlaku) dan kebijakan publik yang bertentangan dengan Pancasila perlu dikoreksi atau ditinjau ulang."
+      },
+
+      // BENAR / SALAH (No. 26–30)
+      {
+        id: 26,
+        bab: 1,
+        babLabel: "Bab 1 • Pancasila sebagai Pemersatu Bangsa",
+        type: "BS",
+        typeLabel: "Benar / Salah",
+        indicator: "Dinamika sidang BPUPK — tugas dan peran Panitia Sembilan",
+        passage: "Karena sidang pertama BPUPK belum menghasilkan keputusan final dasar negara, dibentuk Panitia Kecil dan selanjutnya Panitia Sembilan pada 22 Juni 1945 yang bertugas merumuskan dasar negara berdasarkan pidato-pidato sidang pertama dan menghasilkan Piagam Jakarta.",
+        question: "Pernyataan: Panitia Sembilan dibentuk pada 22 Juni 1945 untuk merumuskan dasar negara berdasarkan pidato-pidato sidang pertama BPUPK dan menghasilkan rumusan yang dikenal sebagai Piagam Jakarta. Apakah pernyataan ini Benar atau Salah?",
+        options: [
+          { key: "Benar", text: "Benar — Sesuai dengan tugas dan hasil Panitia Sembilan" },
+          { key: "Salah", text: "Salah — Tidak sesuai dengan tugas dan hasil Panitia Sembilan" }
+        ],
+        correct: ["Benar"],
+        explanation: "Benar. Panitia Sembilan (22 Juni 1945) merumuskan dasar negara berdasarkan pidato sidang pertama BPUPK dan menghasilkan Piagam Jakarta."
+      },
+      {
+        id: 27,
+        bab: 2,
+        babLabel: "Bab 2 • Membangun Budaya Taat Hukum",
+        type: "BS",
+        typeLabel: "Benar / Salah",
+        indicator: "Kesadaran hukum — ciri-ciri masyarakat sadar hukum",
+        passage: "Masyarakat yang memiliki kesadaran hukum tampak dari sikapnya yang mengetahui aturan, menyetujui nilai keadilan di dalam aturan tersebut, menaatinya dalam keseharian, serta menghormati hak orang lain.",
+        question: "Pernyataan: Mengetahui aturan, menyetujui nilai keadilan aturan, menaati aturan dalam keseharian, dan menghormati hak orang lain merupakan ciri-ciri masyarakat yang memiliki kesadaran hukum. Apakah pernyataan ini Benar atau Salah?",
+        options: [
+          { key: "Benar", text: "Benar — Sesuai dengan ciri masyarakat sadar hukum" },
+          { key: "Salah", text: "Salah — Tidak sesuai dengan ciri masyarakat sadar hukum" }
+        ],
+        correct: ["Benar"],
+        explanation: "Benar. Keempat hal tersebut merupakan ciri-ciri masyarakat yang memiliki kesadaran hukum."
+      },
+      {
+        id: 28,
+        bab: 2,
+        babLabel: "Bab 2 • Membangun Budaya Taat Hukum",
+        type: "BS",
+        typeLabel: "Benar / Salah",
+        indicator: "Penegakan norma hukum — substansi penegakan norma hukum",
+        passage: "Penegakan norma hukum bertumpu pada substansi aturan, aparat/lembaga penegak hukum, sarana/prasarana, serta budaya hukum masyarakat, dan harus selaras dengan nilai keadilan Pancasila.",
+        question: "Pernyataan: Penegakan norma hukum bertumpu pada substansi aturan, aparat/lembaga penegak hukum, sarana/prasarana, serta budaya hukum masyarakat, dan harus selaras dengan nilai keadilan Pancasila. Apakah pernyataan ini Benar atau Salah?",
+        options: [
+          { key: "Benar", text: "Benar — Sesuai dengan substansi penegakan norma hukum" },
+          { key: "Salah", text: "Salah — Tidak sesuai dengan substansi penegakan norma hukum" }
+        ],
+        correct: ["Benar"],
+        explanation: "Benar. Substansi penegakan norma hukum bertumpu pada aturan, aparat/lembaga, sarana/prasarana, dan budaya hukum masyarakat yang selaras dengan nilai keadilan Pancasila."
+      },
+      {
+        id: 29,
+        bab: 2,
+        babLabel: "Bab 2 • Membangun Budaya Taat Hukum",
+        type: "BS",
+        typeLabel: "Benar / Salah",
+        indicator: "Hierarki peraturan — kedudukan UUD NRI Tahun 1945",
+        passage: "Dalam hierarki peraturan perundang-undangan di Indonesia, UUD NRI Tahun 1945 berada pada tingkatan tertinggi sebelum TAP MPR, UU/Perppu, PP, Perpres, Perda Provinsi, dan Perda Kabupaten/Kota.",
+        question: "Pernyataan: UUD NRI Tahun 1945 berada pada tingkatan tertinggi dalam hierarki peraturan perundang-undangan di Indonesia. Apakah pernyataan ini Benar atau Salah?",
+        options: [
+          { key: "Benar", text: "Benar — UUD NRI Tahun 1945 berada di urutan tertinggi" },
+          { key: "Salah", text: "Salah — UUD NRI Tahun 1945 berada di bawah Peraturan Presiden" }
+        ],
+        correct: ["Benar"],
+        explanation: "Benar. UUD NRI Tahun 1945 menempati posisi tertinggi dalam hierarki peraturan perundang-undangan di Indonesia."
+      },
+      {
+        id: 30,
+        bab: 2,
+        babLabel: "Bab 2 • Membangun Budaya Taat Hukum",
+        type: "BS",
+        typeLabel: "Benar / Salah",
+        indicator: "Faktor pelanggaran hak dan pengingkaran kewajiban",
+        passage: "Pelanggaran hak dan pengingkaran kewajiban dapat dipicu oleh sikap egois atau individualistis, rendahnya kesadaran hukum maupun toleransi, penyalahgunaan wewenang, ketidakmerataan akses atau keadilan, serta kurang optimalnya penegakan aturan.",
+        question: "Pernyataan: Sikap egois/individualistis, rendahnya kesadaran hukum atau toleransi, penyalahgunaan wewenang, ketidakmerataan akses/keadilan, dan kurang optimalnya penegakan aturan merupakan faktor penyebab pelanggaran hak dan pengingkaran kewajiban. Apakah pernyataan ini Benar atau Salah?",
+        options: [
+          { key: "Benar", text: "Benar — Sesuai dengan faktor-faktor penyebabnya" },
+          { key: "Salah", text: "Salah — Tidak sesuai dengan faktor-faktor penyebabnya" }
+        ],
+        correct: ["Benar"],
+        explanation: "Benar. Faktor-faktor tersebut memicu terjadinya pelanggaran hak dan pengingkaran kewajiban."
+      }
+    ];
+
+    const state = {
+      currentIndex: 0,
+      selectedType: "ALL",
+      selectedBab: "ALL",
+      answers: {},
+      pendingMulti: {}
+    };
+
+    const questionNavGrid = document.getElementById("questionNavGrid");
+    const questionContainer = document.getElementById("questionContainer");
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const answeredDisplay = document.getElementById("answeredDisplay");
+    const progressLabel = document.getElementById("progressLabel");
+    const accuracyLabel = document.getElementById("accuracyLabel");
+    const progressBar = document.getElementById("progressBar");
+    const visibleCountLabel = document.getElementById("visibleCountLabel");
+    const prevQuestionBtn = document.getElementById("prevQuestionBtn");
+    const nextQuestionBtn = document.getElementById("nextQuestionBtn");
+    const finalSummaryCard = document.getElementById("finalSummaryCard");
+    const finalDesc = document.getElementById("finalDesc");
+    const reviewFirstBtn = document.getElementById("reviewFirstBtn");
+    const resetModal = document.getElementById("resetModal");
+    const openResetBtn = document.getElementById("openResetBtn");
+    const cancelResetBtn = document.getElementById("cancelResetBtn");
+    const confirmResetBtn = document.getElementById("confirmResetBtn");
+
+    function getFilteredQuestions() {
+      return QUESTIONS.filter((q) => {
+        const matchType = state.selectedType === "ALL" || q.type === state.selectedType;
+        const matchBab = state.selectedBab === "ALL" || String(q.bab) === String(state.selectedBab);
+        return matchType && matchBab;
+      });
+    }
+
+    function arraysEqualSet(a, b) {
+      if (!Array.isArray(a) || !Array.isArray(b)) return false;
+      if (a.length !== b.length) return false;
+      const setA = new Set(a);
+      return b.every((item) => setA.has(item));
+    }
+
+    function updateStats() {
+      const totalQuestions = QUESTIONS.length;
+      const answeredIds = Object.keys(state.answers);
+      const answeredCount = answeredIds.length;
+      const correctCount = answeredIds.filter((id) => state.answers[id].isCorrect).length;
+
+      scoreDisplay.innerHTML = `${correctCount} <span class="text-sm font-semibold text-red-200">/ ${totalQuestions}</span>`;
+      answeredDisplay.innerHTML = `${answeredCount} <span class="text-sm font-semibold text-red-200">/ ${totalQuestions}</span>`;
+
+      const progressPct = Math.round((answeredCount / totalQuestions) * 100);
+      const accuracyPct = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+
+      progressLabel.textContent = `Progres Pengerjaan: ${progressPct}%`;
+      accuracyLabel.textContent = `Akurasi Jawaban: ${accuracyPct}%`;
+      progressBar.style.width = `${progressPct}%`;
+
+      if (answeredCount === totalQuestions) {
+        finalSummaryCard.classList.remove("hidden");
+        finalDesc.textContent = `Anda memperoleh skor ${correctCount} dari ${totalQuestions} soal (${accuracyPct}% akurasi). Anda dapat meninjau kembali pembahasan tiap soal atau mereset untuk latihan ulang.`;
+      } else {
+        finalSummaryCard.classList.add("hidden");
+      }
+    }
+
+    function renderNavigation(filtered) {
+      questionNavGrid.innerHTML = "";
+      visibleCountLabel.textContent = `${filtered.length} Soal Tampil`;
+
+      if (filtered.length === 0) {
+        questionNavGrid.innerHTML = `<div class="col-span-full text-xs text-slate-500 py-3 text-center">Tidak ada soal pada kombinasi filter ini.</div>`;
+        return;
+      }
+
+      const activeQuestion = filtered[Math.min(state.currentIndex, filtered.length - 1)];
+
+      filtered.forEach((q, idx) => {
+        const ans = state.answers[q.id];
+        const isCurrent = activeQuestion && activeQuestion.id === q.id;
+
+        let btnClasses = "h-10 rounded-xl text-xs font-bold border transition flex items-center justify-center cursor-pointer ";
+        if (ans) {
+          btnClasses += ans.isCorrect
+            ? "bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700 "
+            : "bg-rose-500 text-white border-rose-600 hover:bg-rose-600 ";
+        } else {
+          btnClasses += "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200 ";
+        }
+
+        if (isCurrent) {
+          btnClasses += "ring-2 ring-amber-400 ring-offset-1";
+        }
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = btnClasses;
+        btn.textContent = q.id;
+        btn.title = `Soal No. ${q.id} (${q.typeLabel})`;
+        btn.addEventListener("click", () => {
+          state.currentIndex = idx;
+          renderAll();
+          questionContainer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+        questionNavGrid.appendChild(btn);
+      });
+    }
+
+    function renderQuestion(filtered) {
+      if (filtered.length === 0) {
+        questionContainer.innerHTML = `
+          <div class="text-center py-10">
+            <p class="text-slate-600 font-medium">Tidak ada soal yang cocok dengan filter Bentuk Soal dan Bab yang dipilih.</p>
+            <button id="resetFilterInlineBtn" type="button" class="mt-4 px-4 py-2 rounded-xl bg-red-800 text-white text-sm font-semibold hover:bg-red-900 transition cursor-pointer">
+              Tampilkan Semua Soal
+            </button>
+          </div>
+        `;
+        const inlineBtn = document.getElementById("resetFilterInlineBtn");
+        if (inlineBtn) {
+          inlineBtn.addEventListener("click", () => {
+            state.selectedType = "ALL";
+            state.selectedBab = "ALL";
+            state.currentIndex = 0;
+            syncFilterButtons();
+            renderAll();
+          });
+        }
+        prevQuestionBtn.disabled = true;
+        nextQuestionBtn.disabled = true;
+        return;
+      }
+
+      if (state.currentIndex >= filtered.length) {
+        state.currentIndex = 0;
+      }
+      if (state.currentIndex < 0) {
+        state.currentIndex = 0;
+      }
+
+      const q = filtered[state.currentIndex];
+      const existingAnswer = state.answers[q.id];
+      const isSubmitted = Boolean(existingAnswer);
+
+      let badgeColor = "bg-red-100 text-red-900";
+      if (q.type === "PGK") badgeColor = "bg-indigo-100 text-indigo-800";
+      if (q.type === "BS") badgeColor = "bg-amber-100 text-amber-900";
+
+      if (q.type === "PGK" && !state.pendingMulti[q.id]) {
+        state.pendingMulti[q.id] = existingAnswer ? [...existingAnswer.selected] : [];
+      }
+
+      let optionsHtml = "";
+
+      if (q.type === "PG" || q.type === "BS") {
+        optionsHtml = `<div class="space-y-2.5 mt-5">`;
+        q.options.forEach((opt) => {
+          const isSelected = existingAnswer && existingAnswer.selected.includes(opt.key);
+          const isCorrectKey = q.correct.includes(opt.key);
+
+          let cardStyle = "border-slate-200 bg-white hover:border-red-400 hover:bg-red-50/40 text-slate-800";
+          let keyBadgeStyle = "bg-slate-100 text-slate-700 border-slate-300";
+
+          if (isSubmitted) {
+            if (isCorrectKey) {
+              cardStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500";
+              keyBadgeStyle = "bg-emerald-600 text-white border-emerald-600";
+            } else if (isSelected && !isCorrectKey) {
+              cardStyle = "border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500";
+              keyBadgeStyle = "bg-rose-600 text-white border-rose-600";
+            } else {
+              cardStyle = "border-slate-200 bg-slate-50/70 text-slate-500 opacity-80";
+            }
+          }
+
+          optionsHtml += `
+            <button type="button" data-opt="${opt.key}" class="single-opt-btn w-full text-left p-3.5 sm:p-4 rounded-xl border ${cardStyle} transition flex items-start gap-3.5 cursor-pointer">
+              <span class="px-2.5 min-w-7 h-7 rounded-lg border ${keyBadgeStyle} text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                ${opt.key}
+              </span>
+              <span class="text-sm sm:text-[15px] leading-relaxed font-medium">${opt.text}</span>
+            </button>
+          `;
+        });
+        optionsHtml += `</div>`;
+      } else if (q.type === "PGK") {
+        const currentSelected = isSubmitted ? existingAnswer.selected : state.pendingMulti[q.id];
+        optionsHtml = `<div class="space-y-2.5 mt-5">`;
+        q.options.forEach((opt) => {
+          const checked = currentSelected.includes(opt.key);
+          const isCorrectKey = q.correct.includes(opt.key);
+
+          let cardStyle = checked
+            ? "border-indigo-500 bg-indigo-50/70 text-indigo-950 ring-1 ring-indigo-500"
+            : "border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-slate-800";
+          let boxStyle = checked
+            ? "bg-indigo-600 border-indigo-600 text-white"
+            : "bg-white border-slate-300 text-transparent";
+
+          if (isSubmitted) {
+            if (isCorrectKey) {
+              cardStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500";
+              boxStyle = "bg-emerald-600 border-emerald-600 text-white";
+            } else if (checked && !isCorrectKey) {
+              cardStyle = "border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500";
+              boxStyle = "bg-rose-600 border-rose-600 text-white";
+            } else {
+              cardStyle = "border-slate-200 bg-slate-50/70 text-slate-500 opacity-80";
+            }
+          }
+
+          optionsHtml += `
+            <button type="button" data-opt="${opt.key}" class="multi-opt-btn w-full text-left p-3.5 sm:p-4 rounded-xl border ${cardStyle} transition flex items-start gap-3.5 cursor-pointer">
+              <span class="w-6 h-6 rounded-md border ${boxStyle} flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">
+                ✓
+              </span>
+              <span class="w-6 h-6 rounded-md bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                ${opt.key}
+              </span>
+              <span class="text-sm sm:text-[15px] leading-relaxed font-medium">${opt.text}</span>
+            </button>
+          `;
+        });
+        optionsHtml += `</div>`;
+
+        optionsHtml += `
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs text-slate-500">
+              Terpilih: <strong>${currentSelected.length > 0 ? currentSelected.join(", ") : "Belum ada"}</strong>
+            </span>
+            <button id="checkMultiBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-xs transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" ${currentSelected.length === 0 ? "disabled" : ""}>
+              ${isSubmitted ? "Perbarui & Cek Jawaban" : "Cek Jawaban"}
+            </button>
+          </div>
+        `;
+      }
+
+      let explanationHtml = "";
+      if (isSubmitted) {
+        const correctLabels = q.correct.join(", ");
+        const statusBanner = existingAnswer.isCorrect
+          ? `<div class="flex items-center gap-2 text-emerald-800 font-bold text-sm">
+               <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs">✓</span>
+               <span>Jawaban Tepat! (+1 Poin)</span>
+             </div>`
+          : `<div class="flex items-center gap-2 text-rose-800 font-bold text-sm">
+               <span class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs">!</span>
+               <span>Jawaban Belum Tepat • Kunci: ${correctLabels}</span>
+             </div>`;
+
+        explanationHtml = `
+          <div class="mt-6 rounded-2xl border ${existingAnswer.isCorrect ? "border-emerald-200 bg-emerald-50/60" : "border-amber-200 bg-amber-50/70"} p-4 sm:p-5">
+            ${statusBanner}
+            <p class="mt-2.5 text-sm text-slate-700 leading-relaxed">
+              <strong class="text-slate-900">Pembahasan:</strong> ${q.explanation}
+            </p>
+          </div>
+        `;
+      }
+
+      questionContainer.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold">
+              Soal No. ${q.id}
+            </span>
+            <span class="px-3 py-1 rounded-full ${badgeColor} text-xs font-bold">
+              ${q.typeLabel}
+            </span>
+          </div>
+          <span class="text-xs font-semibold text-amber-900 bg-amber-50 px-3 py-1 rounded-full">
+            ${q.babLabel}
+          </span>
+        </div>
+
+        <div class="mt-2 text-xs text-slate-500 font-medium">${q.indicator}</div>
+
+        <div class="mt-4 rounded-2xl bg-slate-50 border border-slate-200/80 p-4 sm:p-5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            Bacaan / Studi Kasus
+          </div>
+          <p class="text-sm sm:text-[15px] text-slate-700 leading-relaxed">
+            ${q.passage}
+          </p>
+        </div>
+
+        <h3 class="mt-5 text-base sm:text-lg font-bold text-slate-900 leading-snug">
+          ${q.question}
+        </h3>
+
+        ${optionsHtml}
+
+        ${explanationHtml}
+      `;
+
+      if (q.type === "PG" || q.type === "BS") {
+        document.querySelectorAll(".single-opt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosen = btn.getAttribute("data-opt");
+            const isCorrect = arraysEqualSet([chosen], q.correct);
+            state.answers[q.id] = {
+              selected: [chosen],
+              isCorrect
+            };
+            renderAll();
+          });
+        });
+      } else if (q.type === "PGK") {
+        document.querySelectorAll(".multi-opt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosen = btn.getAttribute("data-opt");
+            const current = state.pendingMulti[q.id] || [];
+            if (current.includes(chosen)) {
+              state.pendingMulti[q.id] = current.filter((item) => item !== chosen);
+            } else {
+              state.pendingMulti[q.id] = [...current, chosen];
+            }
+            renderQuestion(filtered);
+          });
+        });
+
+        const checkBtn = document.getElementById("checkMultiBtn");
+        if (checkBtn) {
+          checkBtn.addEventListener("click", () => {
+            const chosenArr = state.pendingMulti[q.id] || [];
+            if (chosenArr.length === 0) return;
+            const isCorrect = arraysEqualSet(chosenArr, q.correct);
+            state.answers[q.id] = {
+              selected: [...chosenArr],
+              isCorrect
+            };
+            renderAll();
+          });
+        }
+      }
+
+      prevQuestionBtn.disabled = state.currentIndex <= 0;
+      nextQuestionBtn.disabled = state.currentIndex >= filtered.length - 1;
+    }
+
+    function syncFilterButtons() {
+      document.querySelectorAll(".type-filter-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-type") === state.selectedType;
+        btn.className = active
+          ? "type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-red-800 text-white shadow-xs transition cursor-pointer"
+          : "type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+      });
+
+      document.querySelectorAll(".bab-filter-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-bab") === state.selectedBab;
+        btn.className = active
+          ? "bab-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-800 text-white shadow-xs transition cursor-pointer"
+          : "bab-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+      });
+    }
+
+    function renderAll() {
+      const filtered = getFilteredQuestions();
+      updateStats();
+      renderNavigation(filtered);
+      renderQuestion(filtered);
+    }
+
+    document.querySelectorAll(".type-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedType = btn.getAttribute("data-type");
+        state.currentIndex = 0;
+        syncFilterButtons();
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll(".bab-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedBab = btn.getAttribute("data-bab");
+        state.currentIndex = 0;
+        syncFilterButtons();
+        renderAll();
+      });
+    });
+
+    prevQuestionBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        renderAll();
+      }
+    });
+
+    nextQuestionBtn.addEventListener("click", () => {
+      const filtered = getFilteredQuestions();
+      if (state.currentIndex < filtered.length - 1) {
+        state.currentIndex += 1;
+        renderAll();
+      }
+    });
+
+    reviewFirstBtn.addEventListener("click", () => {
+      state.selectedType = "ALL";
+      state.selectedBab = "ALL";
+      state.currentIndex = 0;
+      syncFilterButtons();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    openResetBtn.addEventListener("click", () => {
+      resetModal.classList.remove("hidden");
+      resetModal.classList.add("flex");
+    });
+
+    cancelResetBtn.addEventListener("click", () => {
+      resetModal.classList.add("hidden");
+      resetModal.classList.remove("flex");
+    });
+
+    confirmResetBtn.addEventListener("click", () => {
+      state.answers = {};
+      state.pendingMulti = {};
+      state.currentIndex = 0;
+      state.selectedType = "ALL";
+      state.selectedBab = "ALL";
+      syncFilterButtons();
+      resetModal.classList.add("hidden");
+      resetModal.classList.remove("flex");
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
+```
