@@ -1,0 +1,1176 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Interaktif Bahasa Indonesia (30 Soal Cerita / TKA)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased selection:bg-sky-200 selection:text-sky-950">
+  <!-- Modal Konfirmasi Reset -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900">Ulangi Kuis dari Awal?</h3>
+      <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+        Semua jawaban, progres pengerjaan, dan perolehan skor Anda saat ini akan dihapus dan dikembalikan ke kondisi awal.
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+          Batal
+        </button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer">
+          Ya, Reset Kuis
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Utama -->
+  <header class="bg-gradient-to-r from-sky-900 via-blue-800 to-indigo-900 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-sky-50 text-xs font-semibold tracking-wide mb-2">
+            <span>BAHASA INDONESIA • SOAL CERITA / MODEL TKA • 30 SOAL</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Latihan Soal Bahasa Indonesia — 30 Soal Cerita
+          </h1>
+          <p class="mt-1 text-sm sm:text-base text-sky-100 max-w-3xl">
+            Teks LHO, Kalimat Simpleks &amp; Kompleks, Teks Anekdot, Majas &amp; Kebahasaan, dan Teks Hikayat: 20 Pilihan Ganda, 5 PG Kompleks, dan 5 Benar/Salah.
+          </p>
+        </div>
+
+        <!-- Ringkasan Skor & Tombol Reset -->
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4 bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl p-3.5 sm:p-4">
+          <div class="text-center px-2">
+            <div class="text-xs uppercase tracking-wider text-sky-100 font-medium">Skor</div>
+            <div id="scoreDisplay" class="text-2xl font-extrabold text-white">0 <span class="text-sm font-semibold text-sky-200">/ 30</span></div>
+          </div>
+          <div class="h-9 w-px bg-white/20 hidden sm:block"></div>
+          <div class="text-center px-2">
+            <div class="text-xs uppercase tracking-wider text-sky-100 font-medium">Terjawab</div>
+            <div id="answeredDisplay" class="text-2xl font-extrabold text-white">0 <span class="text-sm font-semibold text-sky-200">/ 30</span></div>
+          </div>
+          <button id="openResetBtn" type="button" class="ml-auto sm:ml-2 px-4 py-2.5 rounded-xl bg-white text-sky-950 hover:bg-sky-50 font-semibold text-sm shadow-xs transition flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Reset / Ulangi</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-5">
+        <div class="flex items-center justify-between text-xs text-sky-100 mb-1.5">
+          <span id="progressLabel">Progres Pengerjaan: 0%</span>
+          <span id="accuracyLabel">Akurasi Jawaban: 0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-sky-950/40 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-amber-300 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Filter Bentuk Soal & Materi -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 mb-6">
+      <div class="flex flex-col gap-4">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Filter Bentuk Soal</div>
+          <div id="typeFilterGroup" class="flex flex-wrap gap-2">
+            <button type="button" data-type="ALL" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-800 text-white shadow-xs transition cursor-pointer">
+              Semua Soal (1–30)
+            </button>
+            <button type="button" data-type="PG" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Pilihan Ganda (1–20)
+            </button>
+            <button type="button" data-type="PGK" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              PG Kompleks (21–25)
+            </button>
+            <button type="button" data-type="BS" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Benar / Salah (26–30)
+            </button>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-100 pt-3.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Filter Materi Kisi-Kisi</div>
+          <div id="topicFilterGroup" class="flex flex-wrap gap-2">
+            <button type="button" data-topic="ALL" class="topic-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-800 text-white shadow-xs transition cursor-pointer">
+              Semua Materi
+            </button>
+            <button type="button" data-topic="LHO" class="topic-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Teks LHO
+            </button>
+            <button type="button" data-topic="KALIMAT" class="topic-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Kalimat Simpleks &amp; Kompleks
+            </button>
+            <button type="button" data-topic="ANEKDOT" class="topic-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Teks Anekdot
+            </button>
+            <button type="button" data-topic="MAJAS" class="topic-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Majas &amp; Kebahasaan
+            </button>
+            <button type="button" data-topic="HIKAYAT" class="topic-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Teks Hikayat
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid Layout: Navigasi Nomor Soal + Area Soal Aktif -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Panel Navigasi Nomor Soal -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 lg:sticky lg:top-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Navigasi Nomor Soal</h2>
+          <span id="visibleCountLabel" class="text-xs font-semibold text-sky-800 bg-sky-50 px-2.5 py-1 rounded-full">
+            30 Soal Tampil
+          </span>
+        </div>
+
+        <div id="questionNavGrid" class="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-5 gap-2 max-h-72 lg:max-h-[420px] overflow-y-auto custom-scrollbar p-0.5">
+        </div>
+
+        <!-- Legenda Status -->
+        <div class="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs text-slate-600">
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-emerald-600 inline-block shrink-0"></span>
+            <span>Jawaban Benar</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-rose-500 inline-block shrink-0"></span>
+            <span>Jawaban Kurang Tepat</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-slate-100 border border-slate-300 inline-block shrink-0"></span>
+            <span>Belum Dijawab</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md ring-2 ring-amber-400 bg-amber-50 inline-block shrink-0"></span>
+            <span>Sedang Dibuka</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Area Soal Aktif -->
+      <section class="lg:col-span-8 space-y-5">
+        <div id="questionContainer" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-7">
+        </div>
+
+        <!-- Tombol Sebelumnya / Selanjutnya -->
+        <div class="flex items-center justify-between gap-3">
+          <button id="prevQuestionBtn" type="button" class="px-4 sm:px-5 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm shadow-2xs transition flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>Soal Sebelumnya</span>
+          </button>
+
+          <button id="nextQuestionBtn" type="button" class="px-4 sm:px-5 py-3 rounded-xl bg-sky-800 hover:bg-sky-900 text-white font-semibold text-sm shadow-xs transition flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <span>Soal Berikutnya</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Kartu Rekap Akhir -->
+        <div id="finalSummaryCard" class="hidden bg-gradient-to-br from-sky-50 via-white to-indigo-50 border border-sky-200 rounded-2xl p-6 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <span class="inline-block text-xs font-bold uppercase tracking-wider text-sky-800 bg-sky-100 px-3 py-1 rounded-full">
+                Rekap Hasil Latihan Bahasa Indonesia
+              </span>
+              <h3 class="text-xl font-extrabold text-slate-900 mt-2">
+                Seluruh 30 Soal Cerita Telah Selesai Dikerjakan!
+              </h3>
+              <p id="finalDesc" class="text-sm text-slate-600 mt-1"></p>
+            </div>
+            <button id="reviewFirstBtn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-800 hover:bg-sky-900 text-white text-sm font-semibold transition shrink-0 cursor-pointer">
+              Tinjau Ulang dari No. 1
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // 30 Soal Cerita/Wacana Terintegrasi: 20 PG (1-20), 5 PG Kompleks (21-25), 5 Benar/Salah (26-30)
+    const QUESTIONS = [
+      // PILIHAN GANDA BIASA (No. 1-20)
+      {
+        id: 1,
+        topic: "LHO",
+        topicLabel: "Materi • Teks Laporan Hasil Observasi",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Struktur Teks LHO — Pernyataan Umum",
+        question: "Selama dua pekan melakukan pengamatan di kawasan konservasi pesisir, Nanda menulis laporan yang diawali dengan paragraf berikut: 'Hutan mangrove merupakan ekosistem pesisir tropis yang tumbuh di wilayah pasang surut dengan substrat lumpur, pasir, atau pecahan karang. Ekosistem ini tersusun atas kelompok tumbuhan halofit yang mampu beradaptasi terhadap salinitas tinggi dan genangan air laut secara berkala.' Berdasarkan struktur Teks LHO, bagian awal laporan Nanda tersebut berfungsi sebagai...",
+        options: [
+          { key: "A", text: "Pernyataan umum karena memperkenalkan definisi dan klasifikasi dasar objek yang diamati" },
+          { key: "B", text: "Deskripsi bagian karena memerinci bentuk akar tunjang dan warna daun secara khusus" },
+          { key: "C", text: "Deskripsi manfaat karena menjelaskan nilai jual kayu bakau bagi industri mebel" },
+          { key: "D", text: "Orientasi cerita karena mengisahkan pengalaman pribadi Nanda saat tersesat di rawa" },
+          { key: "E", text: "Koda karena menutup laporan dengan simpulan dan imbauan kepada wisatawan" }
+        ],
+        correct: ["A"],
+        explanation: "Paragraf pembuka tersebut memberikan definisi umum ('merupakan ekosistem pesisir...') serta pengelompokan awal tumbuhan halofit, yang merupakan ciri Pernyataan Umum dalam Teks LHO."
+      },
+      {
+        id: 2,
+        topic: "LHO",
+        topicLabel: "Materi • Teks Laporan Hasil Observasi",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Sifat Objektif & Faktual Teks LHO",
+        question: "Raka dan timnya menyusun laporan hasil pengamatan tentang burung rangkong gading di hutan hujan tropis. Pada draf awal, Raka menulis beberapa kalimat: (1) Burung rangkong jantan memiliki balung berwarna kuning kemerahan di atas paruhnya. (2) Menurut saya, suara kepakan sayapnya terdengar paling puitis dan menyentuh hati di pagi hari. (3) Pohon beringin tua sering dimanfaatkan sebagai sarang karena memiliki rongga alami. Kalimat yang paling sesuai dipertahankan dalam Teks LHO karena bersifat objektif adalah...",
+        options: [
+          { key: "A", text: "Kalimat (1) dan (3) karena menyajikan fakta hasil pengamatan tanpa opini pribadi" },
+          { key: "B", text: "Kalimat (2) saja karena menggambarkan suasana hati pengamat secara mendalam" },
+          { key: "C", text: "Kalimat (1) dan (2) karena memuat ciri fisik serta perasaan subjektif penulis" },
+          { key: "D", text: "Seluruh kalimat (1), (2), dan (3) karena berasal dari pengalaman lapangan" },
+          { key: "E", text: "Tidak ada kalimat yang tepat karena teks observasi tidak boleh menyebut nama pohon" }
+        ],
+        correct: ["A"],
+        explanation: "Teks LHO menuntut objektivitas dan fakta terukur. Kalimat (1) dan (3) berisi fakta biologis/ekologis, sedangkan kalimat (2) memuat opini subjektif ('menurut saya', 'paling puitis')."
+      },
+      {
+        id: 3,
+        topic: "LHO",
+        topicLabel: "Materi • Teks Laporan Hasil Observasi",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Verba Relasional dalam Teks LHO",
+        question: "Dalam laporan hasil observasi bertema 'Ekosistem Danau Vulkanik', Tari menulis kalimat: 'Kawah Putih ialah danau yang terbentuk akibat letusan gunung berapi dan mengandung kadar belerang tinggi sehingga airnya tampak berwarna kehijauan.' Kata 'ialah' pada kalimat tersebut merupakan contoh kaidah kebahasaan berupa...",
+        options: [
+          { key: "A", text: "Verba relasional yang menghubungkan subjek dengan definisi atau identitasnya" },
+          { key: "B", text: "Konjungsi temporal yang menyatakan urutan waktu terjadinya letusan danau" },
+          { key: "C", text: "Kalimat retoris yang mengandung sindiran halus terhadap pengelola wisata" },
+          { key: "D", text: "Kata arkais yang hanya digunakan dalam karya sastra Melayu klasik" },
+          { key: "E", text: "Majas personifikasi yang memberi sifat manusia pada air danau" }
+        ],
+        correct: ["A"],
+        explanation: "Kata 'ialah' (serupa dengan 'adalah' dan 'merupakan') adalah verba relasional yang berfungsi mendefinisikan atau menjelaskan identitas suatu objek."
+      },
+      {
+        id: 4,
+        topic: "LHO",
+        topicLabel: "Materi • Teks Laporan Hasil Observasi",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Afiksasi & Pembentukan Nomina pada Teks LHO",
+        question: "Saat menyunting laporan observasi tentang pengolahan sampah organik, Bagas menemukan kalimat: 'Penguraian limbah sisa makanan oleh mikroorganisme menghasilkan kompos yang menyuburkan tanah pertanian.' Kata 'penguraian' pada kalimat tersebut terbentuk dari kata dasar 'urai' (verba) yang mengalami proses nominalisasi sehingga berfungsi sebagai...",
+        options: [
+          { key: "A", text: "Nomina (kata benda) yang menamai proses terjadinya penguraian limbah" },
+          { key: "B", text: "Adjektiva (kata sifat) yang menerangkan tingkat kesuburan tanah" },
+          { key: "C", text: "Pronomina (kata ganti) yang menggantikan frasa limbah sisa makanan" },
+          { key: "D", text: "Numeralia (kata bilangan) yang menunjukkan jumlah mikroorganisme" },
+          { key: "E", text: "Interjeksi (kata seru) yang mengekspresikan kekaguman penulis" }
+        ],
+        correct: ["A"],
+        explanation: "Kata dasar 'urai' mendapat imbuhan peN-...-an ('penguraian') yang mengubah kelas katanya menjadi nomina (kata benda) untuk menamai suatu proses."
+      },
+      {
+        id: 5,
+        topic: "KALIMAT",
+        topicLabel: "Materi • Kalimat Simpleks & Kompleks",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Identifikasi Kalimat Simpleks dalam Teks",
+        question: "Di laboratorium sekolah, Dita mencatat hasil pengamatannya ke dalam beberapa kalimat berikut: (1) Peneliti mengamati perilaku semut pekerja di bawah akar pohon. (2) Semut pekerja mengumpulkan makanan, sedangkan semut prajurit menjaga sarang. (3) Larva serangga itu berubah menjadi kepompong ketika suhu udara mulai menghangat. Kalimat yang termasuk kalimat simpleks (kalimat tunggal) ditunjukkan oleh...",
+        options: [
+          { key: "A", text: "Kalimat (1) karena hanya memiliki satu klausa (S-P-O-K) tanpa penghubung antarklausa" },
+          { key: "B", text: "Kalimat (2) karena dihubungkan oleh konjungsi pertentangan 'sedangkan'" },
+          { key: "C", text: "Kalimat (3) karena memiliki induk kalimat dan anak kalimat penanda waktu" },
+          { key: "D", text: "Kalimat (1) dan (3) karena keduanya menceritakan peristiwa di alam" },
+          { key: "E", text: "Semua kalimat di atas karena sama-sama diakhiri tanda titik" }
+        ],
+        correct: ["A"],
+        explanation: "Kalimat (1) hanya terdiri atas satu klausa (S: Peneliti, P: mengamati, O: perilaku semut pekerja, K: di bawah akar pohon), sehingga merupakan kalimat simpleks."
+      },
+      {
+        id: 6,
+        topic: "KALIMAT",
+        topicLabel: "Materi • Kalimat Simpleks & Kompleks",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Kalimat Kompleks Setara",
+        question: "Dalam artikel tentang pertanian berkelanjutan, tertulis kalimat: 'Petani memanfaatkan pupuk kandang untuk menyuburkan lahan, tetapi sebagian warga masih menggunakan pestisida kimia secara berlebihan.' Berdasarkan struktur klausanya, kalimat tersebut merupakan...",
+        options: [
+          { key: "A", text: "Kalimat kompleks setara pertentangan yang ditandai konjungsi 'tetapi'" },
+          { key: "B", text: "Kalimat kompleks bertingkat hubungan syarat yang ditandai konjungsi 'tetapi'" },
+          { key: "C", text: "Kalimat simpleks berpelengkap yang hanya memiliki satu subjek dan satu predikat" },
+          { key: "D", text: "Kalimat majemuk bertingkat hubungan tujuan yang menyatakan harapan petani" },
+          { key: "E", text: "Kalimat imperatif yang berisi perintah agar warga menghentikan pestisida" }
+        ],
+        correct: ["A"],
+        explanation: "Konjungsi koordinatif 'tetapi' menghubungkan dua klausa yang setara kedudukannya dengan hubungan mempertentangkan dua keadaan."
+      },
+      {
+        id: 7,
+        topic: "KALIMAT",
+        topicLabel: "Materi • Kalimat Simpleks & Kompleks",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Kalimat Kompleks Bertingkat — Hubungan Penyebaban & Akibat",
+        question: "Hujan deras mengguyur kawasan perbukitan selama lima jam tanpa henti. Akibatnya, tanah di lereng bukit menjadi jenuh air dan longsor menutup akses jalan desa. Jika dua peristiwa tersebut digabungkan menjadi satu kalimat kompleks bertingkat yang menyatakan hubungan penyebaban secara padu, kalimat yang tepat adalah...",
+        options: [
+          { key: "A", text: "Longsor menutup akses jalan desa karena hujan deras mengguyur kawasan perbukitan selama lima jam tanpa henti." },
+          { key: "B", text: "Hujan deras mengguyur kawasan perbukitan, dan longsor menutup akses jalan desa." },
+          { key: "C", text: "Meskipun hujan deras mengguyur kawasan perbukitan, longsor menutup akses jalan desa." },
+          { key: "D", text: "Longsor menutup akses jalan desa atau hujan deras mengguyur kawasan perbukitan." },
+          { key: "E", text: "Hujan deras mengguyur kawasan perbukitan padahal longsor menutup akses jalan desa." }
+        ],
+        correct: ["A"],
+        explanation: "Konjungsi subordinatif 'karena' menghubungkan induk kalimat ('Longsor menutup akses jalan desa') dengan anak kalimat penjelas sebab ('karena hujan deras mengguyur...')."
+      },
+      {
+        id: 8,
+        topic: "KALIMAT",
+        topicLabel: "Materi • Kalimat Simpleks & Kompleks",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Kalimat Kompleks Bertingkat — Hubungan Konsesif",
+        question: "Meski kakinya terkilir saat latihan futsal, Bagas tetap bertahan di lapangan hingga pertandingan usai demi menyemangati rekan satu timnya. Klausa 'Meski kakinya terkilir saat latihan futsal' dalam kalimat kompleks bertingkat tersebut berfungsi sebagai...",
+        options: [
+          { key: "A", text: "Anak kalimat yang menyatakan hubungan konsesif (keadaan berlawanan yang tidak menghalangi peristiwa utama)" },
+          { key: "B", text: "Induk kalimat yang menjadi inti informasi utama dari keseluruhan kalimat" },
+          { key: "C", text: "Keterangan alat yang menjelaskan perlengkapan olahraga Bagas" },
+          { key: "D", text: "Pelengkap verba transitif yang tidak dapat dipisahkan dari predikat" },
+          { key: "E", text: "Kalimat tanya retoris yang bertujuan menyindir pelatih tim" }
+        ],
+        correct: ["A"],
+        explanation: "Konjungsi 'meski/meskipun' menandai anak kalimat konsesif: meskipun ada hambatan (kaki terkilir), peristiwa utama (tetap menyemangati tim) tetap terjadi."
+      },
+      {
+        id: 9,
+        topic: "ANEKDOT",
+        topicLabel: "Materi • Teks Anekdot",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Struktur Teks Anekdot — Krisis",
+        question: "Di sebuah kantor pelayanan kependudukan, Pak Arman sudah menunggu tiga jam untuk mengurus surat pindah. Ketika loket dibuka, pegawai malah sibuk memotret secangkir kopi untuk media sosial. Pak Arman bertanya, 'Bu, mesin pencetak KTP-nya sedang mogok ya?' Pegawai menjawab enteng, 'Tidak, Pak. Kami sedang mengunggah foto kopi dulu sebelum mencetak berkas asli.' Bagian yang menjadi puncak sindiran sekaligus kelucuan (krisis) pada cerita tersebut adalah...",
+        options: [
+          { key: "A", text: "Permainan kata 'foto kopi' (foto secangkir kopi) yang dijadikan alasan menunda pelayanan berkas asli" },
+          { key: "B", text: "Kedatangan Pak Arman ke kantor pelayanan kependudukan pada pagi hari" },
+          { key: "C", text: "Keinginan Pak Arman untuk mengurus surat keterangan pindah domisili" },
+          { key: "D", text: "Suasana ruang tunggu kantor pelayanan yang dipenuhi kursi plastik" },
+          { key: "E", text: "Waktu tunggu Pak Arman yang berlangsung selama tiga jam" }
+        ],
+        correct: ["A"],
+        explanation: "Krisis dalam teks anekdot adalah bagian munculnya kejanggalan atau sindiran tajam. Plesetan 'foto kopi' oleh pegawai untuk menutupi kelambanan kerja menjadi inti sindiran cerita."
+      },
+      {
+        id: 10,
+        topic: "ANEKDOT",
+        topicLabel: "Materi • Teks Anekdot",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Kritik & Pesan Moral dalam Teks Anekdot",
+        question: "Dalam sebuah lomba debat antarsekolah, seorang peserta menyampaikan anekdot tentang wali kota yang selalu meresmikan proyek yang sama setiap tahun menjelang pemilihan umum, hanya dengan mengganti warna cat pagarnya. Tujuan utama penyampaian anekdot dalam konteks tersebut adalah...",
+        options: [
+          { key: "A", text: "Menyampaikan kritik secara jenaka terhadap praktik pencitraan seremonial yang tidak menyelesaikan masalah nyata" },
+          { key: "B", text: "Menjelaskan prosedur teknis pengecatan pagar proyek pemerintah daerah" },
+          { key: "C", text: "Mengajak penonton untuk tidak lagi mengikuti pemilihan umum di daerahnya" },
+          { key: "D", text: "Menyajikan data keuangan anggaran daerah secara rinci dan akademis" },
+          { key: "E", text: "Menceritakan sejarah berdirinya lomba debat antarsekolah" }
+        ],
+        correct: ["A"],
+        explanation: "Teks anekdot memadukan unsur humor dengan kritik sosial/politik secara halus agar pesan sindirannya mudah diterima dan dipikirkan."
+      },
+      {
+        id: 11,
+        topic: "ANEKDOT",
+        topicLabel: "Materi • Teks Anekdot",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Kalimat Retoris dalam Teks Anekdot",
+        question: "Pada sebuah rapat warga membahas banjir akibat saluran air tersumbat sampah rumah tangga, ketua RT menatap tumpukan kantong plastik di selokan lalu berkata, 'Apakah selokan ini harus berubah menjadi tempat sampah raksasa dulu baru kita sadar untuk membersihkannya?' Kalimat tanya yang diucapkan ketua RT tersebut tergolong...",
+        options: [
+          { key: "A", text: "Kalimat retoris karena tidak menuntut jawaban lisan, melainkan berfungsi menyindir dan menyadarkan warga" },
+          { key: "B", text: "Kalimat imperatif karena mengandung kata kerja berakhiran -kan" },
+          { key: "C", text: "Kalimat definisi karena menjelaskan fungsi selokan secara ilmiah" },
+          { key: "D", text: "Konjungsi kausalitas karena menghubungkan dua klausa sebab-akibat" },
+          { key: "E", text: "Kata arkais karena menggunakan istilah 'selokan' dan 'raksasa'" }
+        ],
+        correct: ["A"],
+        explanation: "Kalimat retoris berbentuk pertanyaan tetapi tidak memerlukan jawaban informasi; tujuannya memberi penekanan, sindiran, atau ajakan merenung."
+      },
+      {
+        id: 12,
+        topic: "ANEKDOT",
+        topicLabel: "Materi • Teks Anekdot",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Struktur Teks Anekdot — Reaksi & Koda",
+        question: "Setelah seorang mahasiswa menyindir dosennya yang selalu datang terlambat satu jam namun melarang mahasiswa terlambat lima menit dengan candaan 'Waktu dosen lebih elastis daripada karet gelang', sang dosen tersenyum lebar sambil berkata, 'Mulai besok jam karet saya putuskan.' Bagian tanggapan sang dosen setelah disindir tersebut disebut...",
+        options: [
+          { key: "A", text: "Reaksi, karena menunjukkan respons atau sikap tokoh menghadapi situasi pada bagian krisis" },
+          { key: "B", text: "Abstraksi, karena berada di awal cerita sebagai ringkasan peristiwa" },
+          { key: "C", text: "Orientasi, karena memperkenalkan nama dan latar belakang profesi tokoh" },
+          { key: "D", text: "Deskripsi bagian, karena memerinci ciri fisik karet gelang" },
+          { key: "E", text: "Pernyataan umum, karena mengklasifikasikan jenis keterlambatan" }
+        ],
+        correct: ["A"],
+        explanation: "Reaksi adalah bagian penyelesaian atau tanggapan tokoh setelah terjadinya bagian krisis dalam teks anekdot."
+      },
+      {
+        id: 13,
+        topic: "MAJAS",
+        topicLabel: "Materi • Majas & Kebahasaan",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Majas Ironi",
+        question: "Rapat koordinasi panitia bazar sekolah dijadwalkan pukul 09.00 WIB, tetapi baru dimulai pukul 10.45 WIB karena sebagian anggota baru bangun tidur. Melihat situasi itu, Sinta berbisik kepada temannya, 'Wah, ketepatan waktu kita benar-benar patut dijadikan teladan nasional ya!' Gaya bahasa yang digunakan Sinta adalah majas...",
+        options: [
+          { key: "A", text: "Ironi, karena memuji 'ketepatan waktu' padahal kenyataannya justru terlambat jauh dari jadwal" },
+          { key: "B", text: "Simile, karena membandingkan dua hal menggunakan kata 'seperti' atau 'bagaikan'" },
+          { key: "C", text: "Personifikasi, karena menjadikan jam dinding seolah-olah bisa berbicara" },
+          { key: "D", text: "Litotes, karena merendahkan diri sendiri di hadapan anggota rapat" },
+          { key: "E", text: "Metonimia, karena menyebut merek dagang untuk menggantikan nama benda" }
+        ],
+        correct: ["A"],
+        explanation: "Ironi menyindir secara halus dengan menyatakan pujian atau hal positif yang bertolak belakang dengan fakta yang terjadi."
+      },
+      {
+        id: 14,
+        topic: "MAJAS",
+        topicLabel: "Materi • Majas & Kebahasaan",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Perbedaan Ironi, Sinisme, dan Sarkasme",
+        question: "Dalam sebuah diskusi kelas, ada tiga tanggapan terhadap anggota kelompok yang tidak mengerjakan bagian tugasnya: (1) 'Rajin sekali kamu, sampai-sampai bukumu tidak pernah tersentuh pena.' (2) 'Percuma saja kau bicara panjang lebar kalau tugas dasarmu sendiri tidak pernah selesai.' (3) 'Dasar pemalas tidak tahu malu, bisanya cuma menumpang nama!' Kalimat yang paling tepat menunjukkan majas sarkasme adalah...",
+        options: [
+          { key: "A", text: "Kalimat (3) karena berupa sindiran paling kasar dan langsung menyerang secara frontal" },
+          { key: "B", text: "Kalimat (1) karena menggunakan kata-kata kasar yang menyakitkan" },
+          { key: "C", text: "Kalimat (2) karena memuji keberhasilan anggota kelompok secara berlebihan" },
+          { key: "D", text: "Kalimat (1) dan (2) karena keduanya menggunakan majas personifikasi" },
+          { key: "E", text: "Tidak ada yang sarkasme karena semuanya berbentuk kalimat perintah" }
+        ],
+        correct: ["A"],
+        explanation: "Sarkasme adalah sindiran paling kasar/pedas yang diungkapkan secara langsung tanpa basa-basi (kalimat 3). Kalimat 1 adalah ironi, dan kalimat 2 adalah sinisme."
+      },
+      {
+        id: 15,
+        topic: "MAJAS",
+        topicLabel: "Materi • Majas & Kebahasaan",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Majas Hiperbola",
+        question: "Ketika pengumuman hasil seleksi olimpiade sains ditempel di papan informasi, jantung Nadia serasa mau copot menanti namanya disebut di urutan teratas. Frasa 'jantung Nadia serasa mau copot' pada cerita tersebut menggunakan majas...",
+        options: [
+          { key: "A", text: "Hiperbola, karena melebih-lebihkan rasa deg-degan secara ekstrem melampaui kenyataan harfiah" },
+          { key: "B", text: "Ironi, karena menyatakan kegembiraan saat sebenarnya sedang bersedih" },
+          { key: "C", text: "Sinisme, karena mencemooh peserta olimpiade sains dengan nada kasar" },
+          { key: "D", text: "Alegori, karena mengisahkan pertarungan tokoh mitologi dalam cerita berbingkai" },
+          { key: "E", text: "Pleonasme, karena menambah keterangan yang maknanya sudah jelas" }
+        ],
+        correct: ["A"],
+        explanation: "Hiperbola mengungkapkan sesuatu secara berlebihan ('jantung serasa mau copot') untuk menegaskan betapa kuatnya rasa cemas atau gugup yang dirasakan tokoh."
+      },
+      {
+        id: 16,
+        topic: "MAJAS",
+        topicLabel: "Materi • Majas & Kebahasaan",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Majas Personifikasi & Metafora",
+        question: "Di tepi danau menjelang senja, angin sore berbisik pelan menyapu dedaunan, sementara sang mentari perlahan tenggelam menelan bayangan perahu nelayan. Dalam kalimat cerita tersebut terdapat majas personifikasi karena...",
+        options: [
+          { key: "A", text: "Angin digambarkan 'berbisik pelan' dan mentari 'menelan bayangan', seolah-olah keduanya memiliki sifat seperti manusia" },
+          { key: "B", text: "Kata 'perahu nelayan' dibandingkan dengan kapal pesiar menggunakan kata 'laksana'" },
+          { key: "C", text: "Suasana senja disindir dengan pujian yang bertentangan dengan fakta cuaca" },
+          { key: "D", text: "Penulis menggunakan kosakata arkais Melayu klasik seperti 'syahdan' dan 'hatta'" },
+          { key: "E", text: "Kalimat tersebut menyajikan data ilmiah tentang arah embusan angin danau" }
+        ],
+        correct: ["A"],
+        explanation: "Personifikasi memberikan sifat atau perbuatan manusia (berbisik, menelan) kepada benda mati atau fenomena alam (angin, matahari)."
+      },
+      {
+        id: 17,
+        topic: "HIKAYAT",
+        topicLabel: "Materi • Teks Hikayat",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Karakteristik Hikayat — Kemustahilan & Kesaktian",
+        question: "Dalam sebuah kisah klasik Melayu, seorang pemuda bernama Hang Tuah mengembara ke puncak gunung untuk berguru ilmu silat kepada pertapa sakti. Konon, dengan sebilah keris pusaka dan doa yang khusyuk, ia mampu melompat setinggi pucuk pohon kelapa serta menundukkan buaya putih penjaga muara sungai. Unsur khas teks hikayat yang tampak pada cuplikan cerita tersebut adalah...",
+        options: [
+          { key: "A", text: "Kemustahilan dan kesaktian tokoh yang melampaui logika kehidupan sehari-hari" },
+          { key: "B", text: "Klasifikasi ilmiah mengenai spesies buaya air tawar dan air asin" },
+          { key: "C", text: "Kritik sosial terhadap pelayanan publik di kantor pemerintahan modern" },
+          { key: "D", text: "Penggunaan istilah teknis kedokteran dan bahasa gaul masa kini" },
+          { key: "E", text: "Latar tempat yang seluruhnya berada di lingkungan perkantoran kota besar" }
+        ],
+        correct: ["A"],
+        explanation: "Melompat setinggi pucuk kelapa dan mengalahkan buaya putih sakti merupakan peristiwa pralogis/kemustahilan serta kesaktian tokoh yang menjadi ciri khas hikayat."
+      },
+      {
+        id: 18,
+        topic: "HIKAYAT",
+        topicLabel: "Materi • Teks Hikayat",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Kosakata Arkais dalam Teks Hikayat",
+        question: "Bacalah penggalan cerita berikut: 'Syahdan, maka tersebutlah perkataan seorang raja yang amat adil di negeri Kembayat. Hatta, pada suatu hari baginda bertitah kepada sekalian menteri agar menyantuni rakyat yang ditimpa kemarau panjang.' Kata 'bertitah' dalam kutipan hikayat tersebut bermakna...",
+        options: [
+          { key: "A", text: "Berkata atau memerintah (khusus bagi raja/penguasa dalam bahasa Melayu klasik)" },
+          { key: "B", text: "Menangis tersedu-sedu karena kehilangan harta benda kerajaan" },
+          { key: "C", text: "Berlayar menyusuri lautan luas untuk berdagang rempah-rempah" },
+          { key: "D", text: "Mengumpulkan upeti dari negeri taklukan dengan paksa" },
+          { key: "E", text: "Menyembunyikan diri di dalam hutan karena takut musuh" }
+        ],
+        correct: ["A"],
+        explanation: "'Bertitah' adalah kata arkais (Melayu klasik) yang berarti berkata, berucap, atau memberi perintah yang lazim digunakan untuk raja."
+      },
+      {
+        id: 19,
+        topic: "HIKAYAT",
+        topicLabel: "Materi • Teks Hikayat",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Nilai-Nilai Kehidupan dalam Hikayat",
+        question: "Meski telah diangkat menjadi bendahara kerajaan yang disegani, Pak Tua tetap hidup sederhana, tidak pernah mengambil hak rakyat, dan selalu mengutamakan musyawarah sebelum menjatuhkan keputusan atas sengketa warga. Nilai kehidupan yang paling menonjol dalam cuplikan hikayat tersebut adalah...",
+        options: [
+          { key: "A", text: "Nilai moral dan sosial berupa kejujuran, kesederhanaan, keadilan, serta musyawarah demi kebaikan bersama" },
+          { key: "B", text: "Nilai estetika berupa keindahan rima akhir pada pantun dan gurindam" },
+          { key: "C", text: "Nilai komersial berupa cara memperbesar keuntungan perdagangan rempah" },
+          { key: "D", text: "Nilai geografis berupa peta jalur pelayaran antarbenua" },
+          { key: "E", text: "Nilai humor berupa lelucon singkat untuk menyindir pejabat korup" }
+        ],
+        correct: ["A"],
+        explanation: "Kejujuran, kesederhanaan, dan keadilan mencerminkan nilai moral, sedangkan kepedulian kepada rakyat dan musyawarah mencerminkan nilai sosial."
+      },
+      {
+        id: 20,
+        topic: "HIKAYAT",
+        topicLabel: "Materi • Teks Hikayat",
+        type: "PG",
+        typeLabel: "Pilihan Ganda",
+        indicator: "Konversi Hikayat ke Cerpen Modern",
+        question: "Di kelas, Rudi mendapat tugas mengubah hikayat tentang seorang anak yatim yang rajin belajar, jujur menjaga titipan, dan akhirnya berhasil menjadi pemimpin yang adil menjadi sebuah cerpen modern. Langkah yang paling tepat dilakukan Rudi adalah...",
+        options: [
+          { key: "A", text: "Mempertahankan amanat dan nilai moral cerita, lalu menyesuaikan latar, alur, serta bahasa menjadi bahasa Indonesia baku modern yang logis" },
+          { key: "B", text: "Menghapus seluruh tokoh dan mengganti amanatnya menjadi sikap mementingkan diri sendiri" },
+          { key: "C", text: "Menyalin seluruh kalimat arkais tanpa perubahan sedikit pun agar menyerupai naskah kuno" },
+          { key: "D", text: "Mengubah bentuk karangannya menjadi tabel data statistik hasil observasi" },
+          { key: "E", text: "Menambahkan dialog humor tentang antrean loket pelayanan publik" }
+        ],
+        correct: ["A"],
+        explanation: "Konversi hikayat menjadi cerpen modern menjaga nilai/amanat pokoknya sambil memperbarui latar, logika cerita, dan bahasa ke ragam modern."
+      },
+
+      // PILIHAN GANDA KOMPLEKS (No. 21-25, >1 jawaban benar)
+      {
+        id: 21,
+        topic: "LHO",
+        topicLabel: "Materi • Teks Laporan Hasil Observasi",
+        type: "PGK",
+        typeLabel: "PG Kompleks (>1 Jawaban)",
+        indicator: "Ciri & Kaidah Kebahasaan Teks LHO",
+        question: "Nisa dan kelompoknya mengamati budidaya lebah madu tanpa sengat (Trigona sp.) di kebun sekolah lalu menyusun laporan hasil observasi. Pilihlah SEMUA pernyataan yang tepat mengenai ciri dan kaidah kebahasaan laporan hasil observasi tersebut! (Dapat memilih lebih dari 1 opsi)",
+        options: [
+          { key: "A", text: "Menyajikan informasi berdasarkan fakta pengamatan langsung secara objektif dan tidak memihak" },
+          { key: "B", text: "Menggunakan istilah teknis bidang pengamatan serta verba relasional seperti 'merupakan' atau 'adalah'" },
+          { key: "C", text: "Mengklasifikasikan objek dari informasi umum menuju perincian bagian-bagiannya" },
+          { key: "D", text: "Mengandalkan khayalan fiktif serta sindiran lucu untuk menertawakan tokoh tertentu" }
+        ],
+        correct: ["A", "B", "C"],
+        explanation: "Teks LHO bersifat faktual dan objektif (A), memakai istilah teknis dan verba relasional (B), serta menyusun klasifikasi umum ke khusus (C). Unsur fiktif dan sindiran lucu bukan ciri Teks LHO."
+      },
+      {
+        id: 22,
+        topic: "KALIMAT",
+        topicLabel: "Materi • Kalimat Simpleks & Kompleks",
+        type: "PGK",
+        typeLabel: "PG Kompleks (>1 Jawaban)",
+        indicator: "Analisis Kalimat Simpleks dan Kalimat Kompleks",
+        question: "Dalam sebuah teks bacaan tentang pelestarian hutan kota, terdapat kalimat: (1) Pemerintah kota menanam ratusan bibit pohon trembesi di jalur hijau. (2) Pohon trembesi menyerap karbon dioksida, sedangkan tanaman perdu membantu menahan limpasan air hujan. (3) Warga menjaga kebersihan taman agar ruang terbuka hijau tetap nyaman dikunjungi. Pilihlah SEMUA pernyataan yang tepat mengenai ketiga kalimat tersebut! (Dapat memilih lebih dari 1 opsi)",
+        options: [
+          { key: "A", text: "Kalimat (1) merupakan kalimat simpleks karena hanya memiliki satu klausa" },
+          { key: "B", text: "Kalimat (2) merupakan kalimat kompleks setara pertentangan karena memakai konjungsi 'sedangkan'" },
+          { key: "C", text: "Kalimat (3) merupakan kalimat kompleks bertingkat hubungan tujuan karena memakai konjungsi 'agar'" },
+          { key: "D", text: "Ketiga kalimat tersebut seluruhnya merupakan kalimat simpleks tanpa klausa tambahan" }
+        ],
+        correct: ["A", "B", "C"],
+        explanation: "Kalimat (1) adalah simpleks (1 klausa), kalimat (2) adalah kompleks setara ('sedangkan'), dan kalimat (3) adalah kompleks bertingkat tujuan ('agar')."
+      },
+      {
+        id: 23,
+        topic: "ANEKDOT",
+        topicLabel: "Materi • Teks Anekdot",
+        type: "PGK",
+        typeLabel: "PG Kompleks (>1 Jawaban)",
+        indicator: "Struktur & Kebahasaan Teks Anekdot",
+        question: "Dalam sebuah cerita anekdot tentang antrean pemeriksaan kesehatan gratis, seorang warga mengeluh karena dokter baru datang setelah dua jam, lalu seorang pasien lain menyindir lewat pertanyaan retoris dan kalimat bernada ironi. Pilihlah SEMUA unsur yang sesuai dengan karakteristik teks anekdot! (Dapat memilih lebih dari 1 opsi)",
+        options: [
+          { key: "A", text: "Memiliki bagian krisis yang memuat kejanggalan atau sindiran utama cerita" },
+          { key: "B", text: "Mengandung kelucuan sekaligus kritik atau sindiran terhadap fenomena/layanan publik" },
+          { key: "C", text: "Dapat memanfaatkan kalimat retoris atau majas sindiran untuk memperkuat pesan" },
+          { key: "D", text: "Wajib menyajikan data hasil observasi laboratorium secara kaku tanpa unsur humor" }
+        ],
+        correct: ["A", "B", "C"],
+        explanation: "Teks anekdot memiliki krisis (A), memadukan humor dan kritik (B), serta sering memakai kalimat retoris dan majas sindiran (C)."
+      },
+      {
+        id: 24,
+        topic: "MAJAS",
+        topicLabel: "Materi • Majas & Kebahasaan",
+        type: "PGK",
+        typeLabel: "PG Kompleks (>1 Jawaban)",
+        indicator: "Identifikasi Berbagai Majas dalam Kalimat Cerita",
+        question: "Perhatikan kalimat-kalimat berikut: (1) 'Rembulan mengintip malu-malu dari balik awan tipis.' (2) 'Air matanya mengalir deras bagaikan sungai yang meluap.' (3) 'Tumpukan tugas menumpuk setinggi gunung di meja belajarnya.' Pilihlah SEMUA jenis majas yang terdapat pada kalimat-kalimat tersebut! (Dapat memilih lebih dari 1 opsi)",
+        options: [
+          { key: "A", text: "Personifikasi (pada 'rembulan mengintip malu-malu')" },
+          { key: "B", text: "Simile/asosiasi (pada 'mengalir deras bagaikan sungai yang meluap')" },
+          { key: "C", text: "Hiperbola (pada 'tumpukan tugas menumpuk setinggi gunung')" },
+          { key: "D", text: "Sarkasme (karena seluruh kalimat berisi cacian kasar kepada tokoh)" }
+        ],
+        correct: ["A", "B", "C"],
+        explanation: "Kalimat (1) memakai personifikasi, kalimat (2) memakai simile ('bagaikan'), dan kalimat (3) memakai hiperbola ('setinggi gunung')."
+      },
+      {
+        id: 25,
+        topic: "HIKAYAT",
+        topicLabel: "Materi • Teks Hikayat",
+        type: "PGK",
+        typeLabel: "PG Kompleks (>1 Jawaban)",
+        indicator: "Ciri Khas Teks Hikayat",
+        question: "Ketika membaca hikayat klasik di perpustakaan, Bima menemukan cerita tentang seorang pangeran yang berlayar ke negeri seberang dengan perahu ajaib, berjumpa burung garuda raksasa, dan ditulis tanpa mencantumkan nama pengarangnya. Pilihlah SEMUA ciri hikayat yang tampak pada cerita tersebut! (Dapat memilih lebih dari 1 opsi)",
+        options: [
+          { key: "A", text: "Mengandung unsur kemustahilan/keajaiban seperti perahu ajaib dan burung garuda raksasa" },
+          { key: "B", text: "Bersifat anonim karena nama pengarang aslinya tidak diketahui" },
+          { key: "C", text: "Berlatar kehidupan klasik/kerajaan dan tokoh bangsawan atau petualang sakti" },
+          { key: "D", text: "Seluruh peristiwanya merupakan laporan ilmiah objektif tanpa unsur imajinasi" }
+        ],
+        correct: ["A", "B", "C"],
+        explanation: "Hikayat bercirikan kemustahilan/keajaiban (A), anonim (B), serta latar klasik/kerajaan atau tokoh sakti (C)."
+      },
+
+      // BENAR / SALAH (No. 26-30)
+      {
+        id: 26,
+        topic: "LHO",
+        topicLabel: "Materi • Teks Laporan Hasil Observasi",
+        type: "BS",
+        typeLabel: "Benar / Salah",
+        indicator: "Objektivitas & Struktur Teks LHO",
+        question: "Cerita & Pernyataan: Sekar menulis laporan hasil pengamatan tentang tanaman lidah buaya dengan mencantumkan ciri fisik daun, manfaat gel daun, serta menambahkan pendapat pribadinya bahwa lidah buaya adalah tanaman paling ajaib di alam semesta. Pernyataan: Seluruh bagian laporan Sekar tersebut sudah memenuhi syarat Teks LHO karena memuat informasi tentang tanaman. Apakah pernyataan ini Benar atau Salah?",
+        options: [
+          { key: "Benar", text: "Benar — Sudah memenuhi kaidah Teks LHO" },
+          { key: "Salah", text: "Salah — Opini subjektif 'paling ajaib di alam semesta' tidak sesuai sifat objektif Teks LHO" }
+        ],
+        correct: ["Salah"],
+        explanation: "Salah. Teks LHO harus bersifat objektif dan faktual; penilaian subjektif seperti 'paling ajaib di alam semesta' perlu dihindari dalam laporan observasi."
+      },
+      {
+        id: 27,
+        topic: "KALIMAT",
+        topicLabel: "Materi • Kalimat Simpleks & Kompleks",
+        type: "BS",
+        typeLabel: "Benar / Salah",
+        indicator: "Kalimat Kompleks Bertingkat",
+        question: "Cerita & Pernyataan: 'Para siswa mengikuti kegiatan literasi di perpustakaan sebelum bel tanda pulang berbunyi.' Pernyataan: Kalimat tersebut merupakan kalimat kompleks bertingkat karena memiliki klausa utama dan anak kalimat penanda waktu yang dihubungkan oleh konjungsi 'sebelum'. Apakah pernyataan ini Benar atau Salah?",
+        options: [
+          { key: "Benar", text: "Benar — Kalimat kompleks bertingkat dengan konjungsi temporal 'sebelum'" },
+          { key: "Salah", text: "Salah — Kalimat tersebut bukan kalimat kompleks bertingkat" }
+        ],
+        correct: ["Benar"],
+        explanation: "Benar. Kalimat tersebut terdiri atas induk kalimat dan anak kalimat keterangan waktu yang diawali konjungsi subordinatif 'sebelum'."
+      },
+      {
+        id: 28,
+        topic: "ANEKDOT",
+        topicLabel: "Materi • Teks Anekdot",
+        type: "BS",
+        typeLabel: "Benar / Salah",
+        indicator: "Struktur Koda dalam Teks Anekdot",
+        question: "Cerita & Pernyataan: Dalam sebuah teks anekdot tentang antrean loket yang lambat, cerita berakhir tepat setelah tokoh memberi sindiran dan lawan bicaranya terdiam malu tanpa ada paragraf penutup tambahan. Pernyataan: Teks anekdot tersebut tetap sah dan lengkap meskipun tidak mencantumkan bagian koda karena koda bersifat opsional. Apakah pernyataan ini Benar atau Salah?",
+        options: [
+          { key: "Benar", text: "Benar — Bagian koda dalam teks anekdot bersifat opsional" },
+          { key: "Salah", text: "Salah — Koda wajib ada di setiap teks anekdot" }
+        ],
+        correct: ["Benar"],
+        explanation: "Benar. Dalam struktur teks anekdot, bagian koda (penutup/simpulan) bersifat opsional sehingga boleh ada atau tidak ada."
+      },
+      {
+        id: 29,
+        topic: "MAJAS",
+        topicLabel: "Materi • Majas & Kebahasaan",
+        type: "BS",
+        typeLabel: "Benar / Salah",
+        indicator: "Perbedaan Majas Ironi dan Sarkasme",
+        question: "Cerita & Pernyataan: Saat melihat temannya datang terlambat satu jam ke kerja bakti lalu berkata, 'Pagi sekali kamu datang, kawan, matahari saja baru bangun jam dua siang!', kalimat tersebut merupakan contoh majas ironi karena menyindir melalui pujian yang berlawanan dengan fakta. Pernyataan: Kalimat pujian yang membalikkan fakta sebenarnya tersebut tepat disebut majas ironi. Apakah pernyataan ini Benar atau Salah?",
+        options: [
+          { key: "Benar", text: "Benar — Menyindir dengan memuji hal yang bertolak belakang dari kenyataan adalah ironi" },
+          { key: "Salah", text: "Salah — Pernyataan yang membalikkan fakta tersebut bukan majas ironi" }
+        ],
+        correct: ["Benar"],
+        explanation: "Benar. Ironi menyampaikan sindiran halus dengan memuji atau mengatakan hal yang berkebalikan dari keadaan sebenarnya."
+      },
+      {
+        id: 30,
+        topic: "HIKAYAT",
+        topicLabel: "Materi • Teks Hikayat",
+        type: "BS",
+        typeLabel: "Benar / Salah",
+        indicator: "Kata Arkais & Latar Teks Hikayat",
+        question: "Cerita & Pernyataan: Dalam kutipan 'Alkisah, di sebuah negeri yang makmur, hiduplah seorang raja yang bijaksana dan bertitah kepada seluruh rakyatnya agar menjaga kerukunan', kata 'alkisah' dan 'bertitah' merupakan kosakata arkais khas hikayat. Pernyataan: Kata 'alkisah' dan 'bertitah' termasuk kata arkais yang sering muncul dalam teks hikayat. Apakah pernyataan ini Benar atau Salah?",
+        options: [
+          { key: "Benar", text: "Benar — 'Alkisah' dan 'bertitah' adalah kosakata arkais Melayu klasik" },
+          { key: "Salah", text: "Salah — Keduanya merupakan istilah ilmiah modern" }
+        ],
+        correct: ["Benar"],
+        explanation: "Benar. 'Alkisah' (ceritanya/kisahnya) dan 'bertitah' (berkata/memerintah) adalah kata arkais yang umum ditemukan dalam hikayat."
+      }
+    ];
+
+    const state = {
+      currentIndex: 0,
+      selectedType: "ALL",
+      selectedTopic: "ALL",
+      answers: {},
+      pendingMulti: {}
+    };
+
+    const questionNavGrid = document.getElementById("questionNavGrid");
+    const questionContainer = document.getElementById("questionContainer");
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const answeredDisplay = document.getElementById("answeredDisplay");
+    const progressLabel = document.getElementById("progressLabel");
+    const accuracyLabel = document.getElementById("accuracyLabel");
+    const progressBar = document.getElementById("progressBar");
+    const visibleCountLabel = document.getElementById("visibleCountLabel");
+    const prevQuestionBtn = document.getElementById("prevQuestionBtn");
+    const nextQuestionBtn = document.getElementById("nextQuestionBtn");
+    const finalSummaryCard = document.getElementById("finalSummaryCard");
+    const finalDesc = document.getElementById("finalDesc");
+    const reviewFirstBtn = document.getElementById("reviewFirstBtn");
+    const resetModal = document.getElementById("resetModal");
+    const openResetBtn = document.getElementById("openResetBtn");
+    const cancelResetBtn = document.getElementById("cancelResetBtn");
+    const confirmResetBtn = document.getElementById("confirmResetBtn");
+
+    function getFilteredQuestions() {
+      return QUESTIONS.filter((q) => {
+        const matchType = state.selectedType === "ALL" || q.type === state.selectedType;
+        const matchTopic = state.selectedTopic === "ALL" || q.topic === state.selectedTopic;
+        return matchType && matchTopic;
+      });
+    }
+
+    function arraysEqualSet(a, b) {
+      if (!Array.isArray(a) || !Array.isArray(b)) return false;
+      if (a.length !== b.length) return false;
+      const setA = new Set(a);
+      return b.every((item) => setA.has(item));
+    }
+
+    function updateStats() {
+      const totalQuestions = QUESTIONS.length;
+      const answeredIds = Object.keys(state.answers);
+      const answeredCount = answeredIds.length;
+      const correctCount = answeredIds.filter((id) => state.answers[id].isCorrect).length;
+
+      scoreDisplay.innerHTML = `${correctCount} <span class="text-sm font-semibold text-sky-200">/ ${totalQuestions}</span>`;
+      answeredDisplay.innerHTML = `${answeredCount} <span class="text-sm font-semibold text-sky-200">/ ${totalQuestions}</span>`;
+
+      const progressPct = Math.round((answeredCount / totalQuestions) * 100);
+      const accuracyPct = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+
+      progressLabel.textContent = `Progres Pengerjaan: ${progressPct}%`;
+      accuracyLabel.textContent = `Akurasi Jawaban: ${accuracyPct}%`;
+      progressBar.style.width = `${progressPct}%`;
+
+      if (answeredCount === totalQuestions) {
+        finalSummaryCard.classList.remove("hidden");
+        finalDesc.textContent = `Anda memperoleh skor ${correctCount} dari ${totalQuestions} soal (${accuracyPct}% akurasi). Anda dapat meninjau kembali pembahasan tiap soal atau mereset untuk latihan ulang.`;
+      } else {
+        finalSummaryCard.classList.add("hidden");
+      }
+    }
+
+    function renderNavigation(filtered) {
+      questionNavGrid.innerHTML = "";
+      visibleCountLabel.textContent = `${filtered.length} Soal Tampil`;
+
+      if (filtered.length === 0) {
+        questionNavGrid.innerHTML = `<div class="col-span-full text-xs text-slate-500 py-3 text-center">Tidak ada soal pada kombinasi filter ini.</div>`;
+        return;
+      }
+
+      const activeQuestion = filtered[Math.min(state.currentIndex, filtered.length - 1)];
+
+      filtered.forEach((q, idx) => {
+        const ans = state.answers[q.id];
+        const isCurrent = activeQuestion && activeQuestion.id === q.id;
+
+        let btnClasses = "h-10 rounded-xl text-xs font-bold border transition flex items-center justify-center cursor-pointer ";
+        if (ans) {
+          btnClasses += ans.isCorrect
+            ? "bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700 "
+            : "bg-rose-500 text-white border-rose-600 hover:bg-rose-600 ";
+        } else {
+          btnClasses += "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200 ";
+        }
+
+        if (isCurrent) {
+          btnClasses += "ring-2 ring-amber-400 ring-offset-1";
+        }
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = btnClasses;
+        btn.textContent = q.id;
+        btn.title = `Soal No. ${q.id} (${q.typeLabel})`;
+        btn.addEventListener("click", () => {
+          state.currentIndex = idx;
+          renderAll();
+          questionContainer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+        questionNavGrid.appendChild(btn);
+      });
+    }
+
+    function renderQuestion(filtered) {
+      if (filtered.length === 0) {
+        questionContainer.innerHTML = `
+          <div class="text-center py-10">
+            <p class="text-slate-600 font-medium">Tidak ada soal yang cocok dengan filter Bentuk Soal dan Materi yang dipilih.</p>
+            <button id="resetFilterInlineBtn" type="button" class="mt-4 px-4 py-2 rounded-xl bg-sky-800 text-white text-sm font-semibold hover:bg-sky-900 transition cursor-pointer">
+              Tampilkan Semua Soal
+            </button>
+          </div>
+        `;
+        const inlineBtn = document.getElementById("resetFilterInlineBtn");
+        if (inlineBtn) {
+          inlineBtn.addEventListener("click", () => {
+            state.selectedType = "ALL";
+            state.selectedTopic = "ALL";
+            state.currentIndex = 0;
+            syncFilterButtons();
+            renderAll();
+          });
+        }
+        prevQuestionBtn.disabled = true;
+        nextQuestionBtn.disabled = true;
+        return;
+      }
+
+      if (state.currentIndex >= filtered.length) {
+        state.currentIndex = 0;
+      }
+      if (state.currentIndex < 0) {
+        state.currentIndex = 0;
+      }
+
+      const q = filtered[state.currentIndex];
+      const existingAnswer = state.answers[q.id];
+      const isSubmitted = Boolean(existingAnswer);
+
+      let badgeColor = "bg-sky-100 text-sky-900";
+      if (q.type === "PGK") badgeColor = "bg-indigo-100 text-indigo-800";
+      if (q.type === "BS") badgeColor = "bg-amber-100 text-amber-900";
+
+      if (q.type === "PGK" && !state.pendingMulti[q.id]) {
+        state.pendingMulti[q.id] = existingAnswer ? [...existingAnswer.selected] : [];
+      }
+
+      let optionsHtml = "";
+
+      if (q.type === "PG" || q.type === "BS") {
+        optionsHtml = `<div class="space-y-2.5 mt-5">`;
+        q.options.forEach((opt) => {
+          const isSelected = existingAnswer && existingAnswer.selected.includes(opt.key);
+          const isCorrectKey = q.correct.includes(opt.key);
+
+          let cardStyle = "border-slate-200 bg-white hover:border-sky-400 hover:bg-sky-50/40 text-slate-800";
+          let keyBadgeStyle = "bg-slate-100 text-slate-700 border-slate-300";
+
+          if (isSubmitted) {
+            if (isCorrectKey) {
+              cardStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500";
+              keyBadgeStyle = "bg-emerald-600 text-white border-emerald-600";
+            } else if (isSelected && !isCorrectKey) {
+              cardStyle = "border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500";
+              keyBadgeStyle = "bg-rose-600 text-white border-rose-600";
+            } else {
+              cardStyle = "border-slate-200 bg-slate-50/70 text-slate-500 opacity-80";
+            }
+          }
+
+          optionsHtml += `
+            <button type="button" data-opt="${opt.key}" class="single-opt-btn w-full text-left p-3.5 sm:p-4 rounded-xl border ${cardStyle} transition flex items-start gap-3.5 cursor-pointer">
+              <span class="px-2.5 min-w-7 h-7 rounded-lg border ${keyBadgeStyle} text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                ${opt.key}
+              </span>
+              <span class="text-sm sm:text-[15px] leading-relaxed font-medium">${opt.text}</span>
+            </button>
+          `;
+        });
+        optionsHtml += `</div>`;
+      } else if (q.type === "PGK") {
+        const currentSelected = isSubmitted ? existingAnswer.selected : state.pendingMulti[q.id];
+        optionsHtml = `<div class="space-y-2.5 mt-5">`;
+        q.options.forEach((opt) => {
+          const checked = currentSelected.includes(opt.key);
+          const isCorrectKey = q.correct.includes(opt.key);
+
+          let cardStyle = checked
+            ? "border-indigo-500 bg-indigo-50/70 text-indigo-950 ring-1 ring-indigo-500"
+            : "border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-slate-800";
+          let boxStyle = checked
+            ? "bg-indigo-600 border-indigo-600 text-white"
+            : "bg-white border-slate-300 text-transparent";
+
+          if (isSubmitted) {
+            if (isCorrectKey) {
+              cardStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500";
+              boxStyle = "bg-emerald-600 border-emerald-600 text-white";
+            } else if (checked && !isCorrectKey) {
+              cardStyle = "border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500";
+              boxStyle = "bg-rose-600 border-rose-600 text-white";
+            } else {
+              cardStyle = "border-slate-200 bg-slate-50/70 text-slate-500 opacity-80";
+            }
+          }
+
+          optionsHtml += `
+            <button type="button" data-opt="${opt.key}" class="multi-opt-btn w-full text-left p-3.5 sm:p-4 rounded-xl border ${cardStyle} transition flex items-start gap-3.5 cursor-pointer">
+              <span class="w-6 h-6 rounded-md border ${boxStyle} flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">
+                ✓
+              </span>
+              <span class="w-6 h-6 rounded-md bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                ${opt.key}
+              </span>
+              <span class="text-sm sm:text-[15px] leading-relaxed font-medium">${opt.text}</span>
+            </button>
+          `;
+        });
+        optionsHtml += `</div>`;
+
+        optionsHtml += `
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs text-slate-500">
+              Terpilih: <strong>${currentSelected.length > 0 ? currentSelected.join(", ") : "Belum ada"}</strong>
+            </span>
+            <button id="checkMultiBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-xs transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" ${currentSelected.length === 0 ? "disabled" : ""}>
+              ${isSubmitted ? "Perbarui & Cek Jawaban" : "Cek Jawaban"}
+            </button>
+          </div>
+        `;
+      }
+
+      let explanationHtml = "";
+      if (isSubmitted) {
+        const correctLabels = q.correct.join(", ");
+        const statusBanner = existingAnswer.isCorrect
+          ? `<div class="flex items-center gap-2 text-emerald-800 font-bold text-sm">
+               <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs">✓</span>
+               <span>Jawaban Tepat! (+1 Poin)</span>
+             </div>`
+          : `<div class="flex items-center gap-2 text-rose-800 font-bold text-sm">
+               <span class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs">!</span>
+               <span>Jawaban Belum Tepat • Kunci: ${correctLabels}</span>
+             </div>`;
+
+        explanationHtml = `
+          <div class="mt-6 rounded-2xl border ${existingAnswer.isCorrect ? "border-emerald-200 bg-emerald-50/60" : "border-amber-200 bg-amber-50/70"} p-4 sm:p-5">
+            ${statusBanner}
+            <p class="mt-2.5 text-sm text-slate-700 leading-relaxed">
+              <strong class="text-slate-900">Pembahasan:</strong> ${q.explanation}
+            </p>
+          </div>
+        `;
+      }
+
+      questionContainer.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold">
+              Soal No. ${q.id}
+            </span>
+            <span class="px-3 py-1 rounded-full ${badgeColor} text-xs font-bold">
+              ${q.typeLabel}
+            </span>
+          </div>
+          <span class="text-xs font-semibold text-indigo-900 bg-indigo-50 px-3 py-1 rounded-full">
+            ${q.topicLabel}
+          </span>
+        </div>
+
+        <div class="mt-2 text-xs text-slate-500 font-medium">${q.indicator}</div>
+
+        <h3 class="mt-4 text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+          ${q.question}
+        </h3>
+
+        ${optionsHtml}
+
+        ${explanationHtml}
+      `;
+
+      if (q.type === "PG" || q.type === "BS") {
+        document.querySelectorAll(".single-opt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosen = btn.getAttribute("data-opt");
+            const isCorrect = arraysEqualSet([chosen], q.correct);
+            state.answers[q.id] = {
+              selected: [chosen],
+              isCorrect
+            };
+            renderAll();
+          });
+        });
+      } else if (q.type === "PGK") {
+        document.querySelectorAll(".multi-opt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosen = btn.getAttribute("data-opt");
+            const current = state.pendingMulti[q.id] || [];
+            if (current.includes(chosen)) {
+              state.pendingMulti[q.id] = current.filter((item) => item !== chosen);
+            } else {
+              state.pendingMulti[q.id] = [...current, chosen];
+            }
+            renderQuestion(filtered);
+          });
+        });
+
+        const checkBtn = document.getElementById("checkMultiBtn");
+        if (checkBtn) {
+          checkBtn.addEventListener("click", () => {
+            const chosenArr = state.pendingMulti[q.id] || [];
+            if (chosenArr.length === 0) return;
+            const isCorrect = arraysEqualSet(chosenArr, q.correct);
+            state.answers[q.id] = {
+              selected: [...chosenArr],
+              isCorrect
+            };
+            renderAll();
+          });
+        }
+      }
+
+      prevQuestionBtn.disabled = state.currentIndex <= 0;
+      nextQuestionBtn.disabled = state.currentIndex >= filtered.length - 1;
+    }
+
+    function syncFilterButtons() {
+      document.querySelectorAll(".type-filter-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-type") === state.selectedType;
+        btn.className = active
+          ? "type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-800 text-white shadow-xs transition cursor-pointer"
+          : "type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+      });
+
+      document.querySelectorAll(".topic-filter-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-topic") === state.selectedTopic;
+        btn.className = active
+          ? "topic-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-800 text-white shadow-xs transition cursor-pointer"
+          : "topic-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+      });
+    }
+
+    function renderAll() {
+      const filtered = getFilteredQuestions();
+      updateStats();
+      renderNavigation(filtered);
+      renderQuestion(filtered);
+    }
+
+    document.querySelectorAll(".type-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedType = btn.getAttribute("data-type");
+        state.currentIndex = 0;
+        syncFilterButtons();
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll(".topic-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedTopic = btn.getAttribute("data-topic");
+        state.currentIndex = 0;
+        syncFilterButtons();
+        renderAll();
+      });
+    });
+
+    prevQuestionBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        renderAll();
+      }
+    });
+
+    nextQuestionBtn.addEventListener("click", () => {
+      const filtered = getFilteredQuestions();
+      if (state.currentIndex < filtered.length - 1) {
+        state.currentIndex += 1;
+        renderAll();
+      }
+    });
+
+    reviewFirstBtn.addEventListener("click", () => {
+      state.selectedType = "ALL";
+      state.selectedTopic = "ALL";
+      state.currentIndex = 0;
+      syncFilterButtons();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    openResetBtn.addEventListener("click", () => {
+      resetModal.classList.remove("hidden");
+      resetModal.classList.add("flex");
+    });
+
+    cancelResetBtn.addEventListener("click", () => {
+      resetModal.classList.add("hidden");
+      resetModal.classList.remove("flex");
+    });
+
+    confirmResetBtn.addEventListener("click", () => {
+      state.answers = {};
+      state.pendingMulti = {};
+      state.currentIndex = 0;
+      state.selectedType = "ALL";
+      state.selectedTopic = "ALL";
+      syncFilterButtons();
+      resetModal.classList.add("hidden");
+      resetModal.classList.remove("flex");
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
+```
