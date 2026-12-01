@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="jv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Interaktif Basa Jawa — 30 Soal Model TKA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Javanese:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Javanese', sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased selection:bg-amber-200 selection:text-amber-950">
+  <!-- Modal Konfirmasi Reset -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900">Baleni Kuis saka Wiwitan?</h3>
+      <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+        Kabeh wangsulan, progres garapan, lan biji (skor) sampeyan saiki bakal dibusak lan dibalekake menyang wiwitan.
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+          Wurung (Batal)
+        </button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer">
+          Iya, Reset Kuis
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Utama -->
+  <header class="bg-gradient-to-r from-amber-950 via-stone-900 to-indigo-950 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-semibold tracking-wide mb-2">
+            <span>KISI-KISI BASA JAWA • MODEL SOAL TKA • 30 SOAL</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Kuis Interaktif Basa Jawa — 30 Soal Model TKA
+          </h1>
+          <p class="mt-1 text-sm sm:text-base text-amber-100/90 max-w-3xl">
+            Materi: Aksara Jawa, Wayang, Artikel, lan Unggah-Ungguh Basa (20 Pilihan Biasa, 5 Pilihan Luwih saka 1, lan 5 Bener/Salah).
+          </p>
+        </div>
+
+        <!-- Ringkasan Skor & Tombol Reset -->
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4 bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl p-3.5 sm:p-4">
+          <div class="text-center px-2">
+            <div class="text-xs uppercase tracking-wider text-amber-200 font-medium">Biji (Skor)</div>
+            <div id="scoreDisplay" class="text-2xl font-extrabold text-white">0 <span class="text-sm font-semibold text-amber-200">/ 30</span></div>
+          </div>
+          <div class="h-9 w-px bg-white/20 hidden sm:block"></div>
+          <div class="text-center px-2">
+            <div class="text-xs uppercase tracking-wider text-amber-200 font-medium">Kagarap</div>
+            <div id="answeredDisplay" class="text-2xl font-extrabold text-white">0 <span class="text-sm font-semibold text-amber-200">/ 30</span></div>
+          </div>
+          <button id="openResetBtn" type="button" class="ml-auto sm:ml-2 px-4 py-2.5 rounded-xl bg-white text-stone-950 hover:bg-amber-50 font-semibold text-sm shadow-xs transition flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Reset / Baleni</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-5">
+        <div class="flex items-center justify-between text-xs text-amber-100 mb-1.5">
+          <span id="progressLabel">Progres Garapan: 0%</span>
+          <span id="accuracyLabel">Akurasi Wangsulan: 0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-950/40 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Filter Bentuk Soal -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 mb-6">
+      <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Pilih Wangun Soal</div>
+      <div id="typeFilterGroup" class="flex flex-wrap gap-2">
+        <button type="button" data-type="ALL" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-800 text-white shadow-xs transition cursor-pointer">
+          Kabeh Soal (1–30)
+        </button>
+        <button type="button" data-type="PG" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+          Pilihan Biasa (1–20)
+        </button>
+        <button type="button" data-type="PGK" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+          Pilihan Luwih saka 1 (21–25)
+        </button>
+        <button type="button" data-type="BS" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+          Bener / Salah (26–30)
+        </button>
+      </div>
+    </section>
+
+    <!-- Grid Layout: Navigasi Nomor Soal + Area Soal Aktif -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Panel Navigasi Nomor Soal -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 lg:sticky lg:top-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Navigasi Nomor Soal</h2>
+          <span id="visibleCountLabel" class="text-xs font-semibold text-amber-900 bg-amber-50 px-2.5 py-1 rounded-full">
+            30 Soal Tampil
+          </span>
+        </div>
+
+        <div id="questionNavGrid" class="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-5 gap-2 max-h-72 lg:max-h-[420px] overflow-y-auto custom-scrollbar p-0.5">
+        </div>
+
+        <!-- Legenda Status -->
+        <div class="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs text-slate-600">
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-emerald-600 inline-block shrink-0"></span>
+            <span>Wangsulan Bener</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-rose-500 inline-block shrink-0"></span>
+            <span>Kurang Trep</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-slate-100 border border-slate-300 inline-block shrink-0"></span>
+            <span>Durung Kagarap</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md ring-2 ring-amber-400 bg-amber-50 inline-block shrink-0"></span>
+            <span>Lagi Dibukak</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Area Soal Aktif -->
+      <section class="lg:col-span-8 space-y-5">
+        <div id="questionContainer" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-7">
+        </div>
+
+        <!-- Tombol Sadurunge / Sabanjure -->
+        <div class="flex items-center justify-between gap-3">
+          <button id="prevQuestionBtn" type="button" class="px-4 sm:px-5 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm shadow-2xs transition flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>Soal Sadurunge</span>
+          </button>
+
+          <button id="nextQuestionBtn" type="button" class="px-4 sm:px-5 py-3 rounded-xl bg-amber-800 hover:bg-amber-900 text-white font-semibold text-sm shadow-xs transition flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <span>Soal Sabanjure</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Kartu Rekap Akhir -->
+        <div id="finalSummaryCard" class="hidden bg-gradient-to-br from-amber-50 via-white to-indigo-50 border border-amber-200 rounded-2xl p-6 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <span class="inline-block text-xs font-bold uppercase tracking-wider text-amber-900 bg-amber-100 px-3 py-1 rounded-full">
+                Rekap Asil Latihan Basa Jawa
+              </span>
+              <h3 class="text-xl font-extrabold text-slate-900 mt-2">
+                Kabeh 30 Soal Wis Rampung Kagarap!
+              </h3>
+              <p id="finalDesc" class="text-sm text-slate-600 mt-1"></p>
+            </div>
+            <button id="reviewFirstBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-sm font-semibold transition shrink-0 cursor-pointer">
+              Deleng Maneh saka No. 1
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+      {
+        "id": 1,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Aksara Jawa (Sandhangan & Pasangan)",
+        "question": "Gatekna wacan ing ngisor iki kanthi premati!\n\nIng papan pameran budaya sekolah, ana papan jeneng kang tinulis nganggo aksara Jawa: ꦥꦿꦩꦸꦏꦆꦤ꧀ꦢꦺꦴꦤꦺꦱꦶꦪ. Rina didhawuhi dening guru basa Jawa supaya maca lan njlentrehake paugeran panulise tembung kasebut marang kanca-kancane. Dheweke nggatekake menawa ana aksara swara kang dienggo ing tembung kapindho sarta sandhangan cakra ing wanda pisanan. Miturut paugeran panulisan aksara Jawa kang bener, unine tulisan aksara Jawa kasebut yaiku ....",
+        "options": [
+          { "key": "A", "text": "Pramuka Indonesia" },
+          { "key": "B", "text": "Pramuka Indhonesiya" },
+          { "key": "C", "text": "Pramuka Nusantara" },
+          { "key": "D", "text": "Pramuka Nasional" },
+          { "key": "E", "text": "Pramuka Istimewa" }
+        ],
+        "correct": ["A"],
+        "explanation": "Wacane: ꦥꦿ (pra) + ꦩꦸ (mu) + ꦏ (ka) + ꦆ (I - aksara swara) + ꦤ꧀ꦢꦺꦴ (ndo) + ꦤꦺ (ne) + ꦱꦶ (si) + ꦪ (ya) = Pramuka Indonesia."
+      },
+      {
+        "id": 2,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Aksara Jawa (Aksara Murda & Angka)",
+        "question": "Wacanen pratelan ing ngisor iki!\n\nNalika nulis laporan kegiatan pengetan dina kamardikan ing majalah dinding, Dimas nulis ukara: 'Tanggal 17 Agustus 2026 ing kutha Surabaya'. Dheweke kelingan piwulange gurune menawa jeneng kutha utawa papan panggonan tartamtu bisa ditulis nganggo aksara murda supaya nuduhake pakurmatan, lan angka Jawa kudu diapit dening pada pangkat (꧇...꧇). Manawa ukara kasebut ditulis nganggo aksara Jawa kang trep miturut paugeran, panulise '17 Agustus 2026' kang bener yaiku ....",
+        "options": [
+          { "key": "A", "text": "꧇꧑꧗꧇ꦄꦒꦸꦱ꧀ꦠꦸꦱ꧀꧇꧒꧐꧒꧖꧇" },
+          { "key": "B", "text": "꧇꧑꧘꧇ꦄꦒꦸꦱ꧀ꦠꦸꦱ꧀꧇꧒꧐꧒꧖꧇" },
+          { "key": "C", "text": "꧇꧑꧗꧇ꦎꦏ꧀ꦠꦺꦴꦧꦼꦂ꧇꧒꧐꧒꧖꧇" },
+          { "key": "D", "text": "꧇꧒꧗꧇ꦄꦒꦸꦱ꧀ꦠꦸꦱ꧀꧇꧒꧐꧒꧕꧇" },
+          { "key": "E", "text": "꧇꧑꧗꧇ꦄꦒꦸꦱ꧀ꦠꦸꦱ꧀꧇꧒꧐꧒꧔꧇" }
+        ],
+        "correct": ["A"],
+        "explanation": "Angka 17 ditulis ꧇꧑꧗꧇, sasi Agustus nganggo aksara swara ꦄꦒꦸꦱ꧀ꦠꦸꦱ꧀, lan taun 2026 ditulis ꧇꧒꧐꧒꧖꧇ kanthi diapit pada pangkat."
+      },
+      {
+        "id": 3,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Aksara Jawa (Sandhangan Wyanjana)",
+        "question": "Gatekna wacan kasus ing ngisor iki!\n\nSiti lagi sinau nulis paribasan Jawa nganggo aksara Jawa. Dheweke nemokake tembung 'kriya', 'cakra', lan 'sregep'. Ing telung tembung kasebut ana gugus konsonan ing tengah wanda kang mbutuhake sandhangan wyanjana (pengkal, cakra, lan keret). Nalika Siti nulis tembung 'sregep', dheweke sempat bingung milih antarane sandhangan cakra banjur diwenehi pepet utawa langsung nganggo cakra keret (ꦽ). Kepiye paugeran panulisan tembung 'sregep' kang trep ing aksara Jawa?",
+        "options": [
+          { "key": "A", "text": "ꦱꦽꦒꦼꦥ꧀ (nganggo sandhangan cakra keret ing aksara sa)" },
+          { "key": "B", "text": "ꦱꦿꦼꦒꦼꦥ꧀ (nganggo cakra banjur diwenehi pepet ing dhuwure)" },
+          { "key": "C", "text": "ꦱꦼꦫꦼꦒꦼꦥ꧀ (ditulis wutuh sa pepet lan ra pepet)" },
+          { "key": "D", "text": "ꦱꦾꦒꦼꦥ꧀ (nganggo sandhangan pengkal ing aksara sa)" },
+          { "key": "E", "text": "ꦱꦽꦒꦥ꧀ (nganggo cakra keret tanpa pepet ing aksara ga)" }
+        ],
+        "correct": ["A"],
+        "explanation": "Ing aksara Jawa, swara '-re' sawise konsonan ora kena nganggo cakra + pepet, nanging wajib nganggo sandhangan cakra keret (ꦽ), dadi ꦱꦽꦒꦼꦥ꧀."
+      },
+      {
+        "id": 4,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Aksara Jawa (Pasangan Aksara)",
+        "question": "Wacanen teks ing ngisor iki!\n\nPak Guru nyerat ukara ing papan tulis: ꦩꦔꦤ꧀ꦱꦼꦒꦥꦼꦕꦼꦭ꧀. Sawise iku, Pak Guru takon marang para siswa geneya aksara 'ꦱ' (sa) ing tembung 'sega' ora ditulis jejeg kaya aksara legena lumrahe, nanging wujud pasangan (꧀ꦱ) kang mapan ing sisih tengene aksara 'ꦤ' (na). Miturut paugeran tata tulis aksara Jawa, alesan kang paling trep yaiku ....",
+        "options": [
+          { "key": "A", "text": "Kanggo mateni vokal /a/ ing aksara 'na' sadurunge supaya unine dadi 'mangan sega pecel'" },
+          { "key": "B", "text": "Amarga aksara 'sa' kalebu aksara murda kang mung kena ditulis ing tengah ukara" },
+          { "key": "C", "text": "Supaya ukara kasebut bisa diwaca kanthi swara jejeg tanpa sandhangan pepet" },
+          { "key": "D", "text": "Amarga saben tembung kriya ing basa Jawa kudu diwiwiti nganggo pasangan aksara" },
+          { "key": "E", "text": "Kanggo ngganti fungsi pangkon ing pungkasane ukara supaya ora nggantung" }
+        ],
+        "correct": ["A"],
+        "explanation": "Pasangan aksara digunakake kanggo mateni vokal /a/ ing aksara sadurunge (ing tengah ukara) supaya ora perlu nganggo pangkon ing tengah ukara."
+      },
+      {
+        "id": 5,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Aksara Jawa (Aksara Rekan)",
+        "question": "Gatekna pratelan ing ngisor iki!\n\nNalika nulis jeneng tokoh utawa tembung serapan saka basa manca kayata 'Zakat', 'Fitrah', 'Ghaib', lan 'Khusus' nganggo aksara Jawa, dibutuhake aksara rekan kang ditengeri nganggo cecak telu (꦳) ing dhuwure aksara tartamtu. Manawa Bima arep nulis tembung 'Zakat Fitrah' kanggo poster kegiatan Ramadhan ing sekolah, aksara Jawa dhasar kang diwenehi cecak telu kanggo nulis 'Za' lan 'Fi' yaiku ....",
+        "options": [
+          { "key": "A", "text": "ꦗ (ja) diwenehi cecak telu dadi ꦗ꦳, lan ꦥ (pa) diwenehi cecak telu sarta wulu dadi ꦥ꦳ꦶ" },
+          { "key": "B", "text": "ꦱ (sa) diwenehi cecak telu dadi ꦱ꦳, lan ꦧ (ba) diwenehi cecak telu sarta wulu dadi ꦧ꦳ꦶ" },
+          { "key": "C", "text": "ꦢ (da) diwenehi cecak telu dadi ꦢ꦳, lan ꦮ (wa) diwenehi cecak telu sarta wulu dadi ꦮ꦳ꦶ" },
+          { "key": "D", "text": "ꦏ (ka) diwenehi cecak telu dadi ꦏ꦳, lan ꦒ (ga) diwenehi cecak telu sarta wulu dadi ꦒ꦳ꦶ" },
+          { "key": "E", "text": "ꦕ (ca) diwenehi cecak telu dadi ꦕ꦳, lan ꦩ (ma) diwenehi cecak telu sarta wulu dadi ꦩ꦳ꦶ" }
+        ],
+        "correct": ["A"],
+        "explanation": "Aksara rekan kanggo /z/ yaiku ꦗ꦳ (ja + cecak telu), dene kanggo /f/ utawa /v/ yaiku ꦥ꦳ (pa + cecak telu)."
+      },
+      {
+        "id": 6,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Wayang (Unsur & Struktur Pagelaran)",
+        "question": "Wacanen pethikan wacan babagan seni pewayangan ing ngisor iki!\n\nIng pagelaran wayang kulit purwa, dhalang miwiti crita kanthi nyritakake kaendahan lan katentreman sawijining negara, upamane Negara Amarta utawa Astina, kalebu jejuluking ratu, patih, lan kawulane. Bagean pambuka iki diarani jejer pisanan. Sakdurunge adegan diwiwiti, dhalang uga nembangake suluk pathet nem kanggo nuwuhake swasana wibawa lan tenang. Adhedhasar andharan kasebut, fungsi utama suluk kang ditembangake dening dhalang yaiku ....",
+        "options": [
+          { "key": "A", "text": "Mbangun swasana batin lan emosi adegan sarta dadi tandha owah-owahan pathet ing pagelaran" },
+          { "key": "B", "text": "Ngganti iringan gamelan supaya para niyaga bisa ngaso ing satengahing pagelaran" },
+          { "key": "C", "text": "Menehi kalodhangan marang sindhen kanggo ngaturake pesenan gendhing saka pamirsa" },
+          { "key": "D", "text": "Njlentrehake silsilah kulawarga dhalang marang para tamu undangan kang rawuh" },
+          { "key": "E", "text": "Nutup kabeh adegan perang supaya lakon cepet rampung sadurunge tengah wengi" }
+        ],
+        "correct": ["A"],
+        "explanation": "Suluk yaiku tembang kang dilagokake dhalang kanggo mbangun swasana adegan (sedhih, sereng, wibawa) lan nuduhake pathet."
+      },
+      {
+        "id": 7,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Wayang (Watak Tokoh Pandhawa)",
+        "question": "Gatekna crita wayang ing ngisor iki!\n\nRaden Werkudara (Bima) kondhang minangka satriya Panenggak Pandhawa kang dedege gedhe dhuwur, gagah prakosa, lan duwe kuku Pancanaka. Senajan katon medeni lan ora tau gelem nganggo basa krama marang sapa wae (kejaba marang Dewa Ruci), Werkudara nduweni watak jujur, bekti banget marang guru lan ibu, ora tau goroh, sarta tansah mbela bebener. Saka wacan kasebut, nilai budi pekerti utama kang bisa dituladhani dening para siswa saka watake Raden Werkudara yaiku ....",
+        "options": [
+          { "key": "A", "text": "Kejujuran, keteguhan ati mbela bebener, lan rasa bekti marang wong tuwa sarta guru" },
+          { "key": "B", "text": "Kaprigelan migunakake basa krama inggil ing saben pasrawungan resmi" },
+          { "key": "C", "text": "Kapinteran ngrancang siasat perang kanthi cara ndhelik lan ngapusi mungsuh" },
+          { "key": "D", "text": "Kasenengan ngumpulake bandha lan kalungguhan ing kraton Astina" },
+          { "key": "E", "text": "Sifat gampang nesu lan tansah nggunakake kakuwatan fisik kanggo ngrampungake perkara" }
+        ],
+        "correct": ["A"],
+        "explanation": "Watak utama Werkudara yaiku jujur (ora tau cidra ing janji), teguh mbela bebener, lan bekti marang guru (Dewa Ruci) sarta ibune (Dewi Kunthi)."
+      },
+      {
+        "id": 8,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Wayang (Punakawan & Piwulang)",
+        "question": "Wacanen pethikan wacan ing ngisor iki!\n\nIng lakon wayang kulit, munculing Punakawan (Semar, Gareng, Petruk, lan Bagong) ing adegan Gara-gara tansah dienteni dening pamirsa. Ora mung dadi panglipur kang ngundang guyu, nanging para Punakawan uga kerep ngaturake pitutur luhur, kritik sosial, lan pepeling marang para satriya Pandhawa nalika lagi ngadhepi pacoban abot. Semar dhewe sejatosipun minangka panjalmaning Sang Hyang Ismaya kang momong para satriya utama. Peran Punakawan ing pagelaran wayang kasebut nuduhake menawa seni wayang nduweni fungsi ....",
+        "options": [
+          { "key": "A", "text": "Tontonan sekaligus tuntunan kang nyampaiake pitutur moral liwat guyonan kang komunikatif" },
+          { "key": "B", "text": "Panglipur murni kang ora ana sesambungane karo alur lakon utama Mahabharata" },
+          { "key": "C", "text": "Sarana pamer kaprigelan dhalang ing babagan olah swara lan tetembangan" },
+          { "key": "D", "text": "Bagian pambuka sadurunge para ratu lan patih rembugan ing pasewakan agung" },
+          { "key": "E", "text": "Tandha menawa lakon wayang wis tekan ing adegan perang brubuh pungkasaning crita" }
+        ],
+        "correct": ["A"],
+        "explanation": "Punakawan mujudake fungsi wayang minangka tontonan (panglipur) lan tuntunan (pitutur luhur/pepeling marang satriya lan masyarakat)."
+      },
+      {
+        "id": 9,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Wayang (Jinis-Jinis Wayang)",
+        "question": "Gatekna katrangan ing ngisor iki!\n\nBudi menyang museum budaya lan weruh sawetara jinis wayang. Ana wayang kang digawe saka kulit kebo kang ditatah lan disungging kanthi alus kanggo nyritakake lakon Ramayana lan Mahabharata. Ing lemari kaca liyane, ana wayang kang digawe saka kayu wujud boneka telung dimensi (3D) lan kondhang ing tlatah Jawa Barat sarta nyritakake babad utawa menak. Dene ing lemari sisih tengen ana wayang kang wujud gulungan gambar dawa ing dluwang utawa mori kang dibeber dening dhalang nalika nyritakake lakon Panji. Telung jinis wayang kasebut kanthi urut yaiku ....",
+        "options": [
+          { "key": "A", "text": "Wayang kulit purwa, wayang golek, lan wayang beber" },
+          { "key": "B", "text": "Wayang wong, wayang klithik, lan wayang sadat" },
+          { "key": "C", "text": "Wayang beber, wayang kulit purwa, lan wayang golek" },
+          { "key": "D", "text": "Wayang suluh, wayang potehi, lan wayang gedhog" },
+          { "key": "E", "text": "Wayang golek, wayang wong, lan wayang klithik" }
+        ],
+        "correct": ["A"],
+        "explanation": "Wayang kulit purwa digawe saka kulit kebo (lakon Ramayana/Mahabharata), wayang golek saka kayu 3D, lan wayang beber wujud gulungan gambar dawa."
+      },
+      {
+        "id": 10,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Wayang (Piranti Pagelaran)",
+        "question": "Wacanen teks deskripsi ing ngisor iki!\n\nIng pagelaran wayang kulit tradisional, ana piranti kang wujud wit-witan kanthi ukiran kewan, geni, lan gapura ing satengahe. Piranti iki ditancepake ing gedebog sadurunge pagelaran diwiwiti lan ing pungkasane pagelaran (tancep kayon). Saliyane iku, piranti iki uga diobahake dening dhalang kanggo nggambarake angin gedhe, geni murub, banyu segara, utawa tandha ganti adegan. Piranti wayang kang dimaksud ing wacan kasebut yaiku ....",
+        "options": [
+          { "key": "A", "text": "Gunungan (Kayon)" },
+          { "key": "B", "text": "Kelir" },
+          { "key": "C", "text": "Blencong" },
+          { "key": "D", "text": "Cempala" },
+          { "key": "E", "text": "Kepyak" }
+        ],
+        "correct": ["A"],
+        "explanation": "Gunungan utawa Kayon minangka simbol alam semesta kang digunakake kanggo miwiti/mungkasi lakon (tancep kayon), tandha ganti adegan, lan efek alam."
+      },
+      {
+        "id": 11,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Artikel (Struktur Teks Artikel)",
+        "question": "Wacanen pethikan teks artikel basa Jawa ing ngisor iki!\n\n'Ing jaman digital saiki, panganggone basa Jawa ing kalangan generasi mudha saya suda. Akeh bocah enom kang luwih kulina migunakake basa Indonesia utawa basa manca ing pasrawungan saben dina. Kamangka, basa Jawa ora mung dadi piranti komunikasi, nanging uga ngemot tata krama lan unggah-ungguh minangka jati dhiri budaya bangsa.'\n\nManawa dideleng saka struktur teks artikel, pethikan paragraf ing dhuwur kalebu ing perangan ....",
+        "options": [
+          { "key": "A", "text": "Pambuka (Tesis / Pangerten umum lan underaning perkara)" },
+          { "key": "B", "text": "Panutup (Dudutan lan panyaruwe)" },
+          { "key": "C", "text": "Dudutan akhir kang ngemot daftar kapustakan" },
+          { "key": "D", "text": "Irah-irahan (Judhul) kang nggambarake isi wacan" },
+          { "key": "E", "text": "Katrangan panulis lan sumber warta" }
+        ],
+        "correct": ["A"],
+        "explanation": "Paragraf kasebut mapanake latar belakang masalah lan isu umum (sudane panganggone basa Jawa ing generasi mudha), saengga kalebu perangan pambuka (tesis)."
+      },
+      {
+        "id": 12,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Artikel (Gagasan Utama & Ide Pokok)",
+        "question": "Gatekna paragraf artikel ing ngisor iki kanthi premati!\n\n'Kagunan bathik tulis ora mung nyimpen kaendahan motif, nanging uga mbutuhake kasabaran lan ketelitian nalika proses nyanting. Saben goresan malam panas ing dhuwur kain mori kudu ditindakake kanthi ati-ati supaya ora netes lan ngrusak pola. Mula saka iku, rega bathik tulis asli luwih larang tinimbang bathik cap utawa printing amarga proses panggawene kang suwe lan mbutuhake kaprigelan khusus.'\n\nGagasan utama (ide pokok) saka paragraf artikel kasebut yaiku ....",
+        "options": [
+          { "key": "A", "text": "Proses panggawene bathik tulis mbutuhake kasabaran, ketelitian, lan kaprigelan khusus" },
+          { "key": "B", "text": "Bathik printing luwih disenengi dening masyarakat amarga regane luwih murah" },
+          { "key": "C", "text": "Kain mori minangka bahan utama kanggo nggawe kabeh jinis bathik ing Nusantara" },
+          { "key": "D", "text": "Motif bathik tulis mung bisa digawe dening para pengrajin sepuh ing kraton" },
+          { "key": "E", "text": "Malam panas kudu dimasak nganggo geni gedhe supaya gampang dienggo nyanting" }
+        ],
+        "correct": ["A"],
+        "explanation": "Ukara utama ana ing wiwitan paragraf kang njlentrehake yen bathik tulis mbutuhake kasabaran lan ketelitian ing proses nyanting."
+      },
+      {
+        "id": 13,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Artikel (Jinis Artikel)",
+        "question": "Wacanen pethikan artikel ing ngisor iki!\n\n'Kanggo nguri-uri budaya Jawa ing lingkungan sekolah, ana sawetara cara kang bisa ditindakake. Sepisan, nganakake dina wajib basa Jawa saben dina Kemis. Kapindho, nglebokake ekstrakurikuler karawitan lan maca aksara Jawa. Katelu, nganakake lomba sesorah lan nulis geguritan saben sasi basa. Kanthi langkah-langkah kasebut, para siswa bakal luwih tresna marang budayane dhewe.'\n\nAdhedhasar isine, pethikan artikel kasebut kalebu jinis artikel ....",
+        "options": [
+          { "key": "A", "text": "Artikel eksposisi (njelasake tata cara utawa langkah-langkah kanthi runtut)" },
+          { "key": "B", "text": "Artikel narasi (nyritakake kedadean manut urutan wektu)" },
+          { "key": "C", "text": "Artikel deskripsi (nggambarake wujud barang kanthi rinci)" },
+          { "key": "D", "text": "Artikel biografi (nyritakake riwayat uripe tokoh kondhang)" },
+          { "key": "E", "text": "Artikel fiksi (crita khayalan kanggo panglipur pamaca)" }
+        ],
+        "correct": ["A"],
+        "explanation": "Artikel kasebut njlentrehake informasi lan langkah-langkah praktis kanggo nguri-uri budaya Jawa, mula kalebu artikel eksposisi."
+      },
+      {
+        "id": 14,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Artikel (Fakta lan Opini)",
+        "question": "Gatekna ukara-ukara ing sajrone artikel budaya ing ngisor iki!\n\n(1) UNESCO netepake wayang kulit Indonesia minangka warisan budaya donya ing tanggal 7 November 2003.\n(2) Pagelaran wayang kulit katon luwih narik kawigaten menawa dhalange bisa nampilake guyonan kang seger.\n(3) Museum Sonobudoyo dumunung ing kutha Yogyakarta lan nyimpen maneka warna koleksi wayang.\n(4) Miturut panemuku, generasi enom saiki kudu luwih sregep sinau filsafat pewayangan.\n\nSaka patang ukara ing dhuwur, ukara kang kalebu fakta objektif yaiku nomor ....",
+        "options": [
+          { "key": "A", "text": "(1) lan (3)" },
+          { "key": "B", "text": "(1) lan (2)" },
+          { "key": "C", "text": "(2) lan (4)" },
+          { "key": "D", "text": "(3) lan (4)" },
+          { "key": "E", "text": "(2) lan (3)" }
+        ],
+        "correct": ["A"],
+        "explanation": "Ukara (1) lan (3) ngemot data lan kasunyatan kang bisa dibuktekake (tanggal penetapan UNESCO lan papan panggonan museum), dene (2) lan (4) wujud panemu/opini."
+      },
+      {
+        "id": 15,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Artikel (Dudutan / Simpulan)",
+        "question": "Wacanen paragraf artikel lingkungan ing ngisor iki!\n\n'Uwuh plastik kang dibuwang sembarangan ing kali bisa nyumpeli ilining banyu. Nalika mangsa rendheng teka, kali kang kebak uwuh mau ora bisa nampung banyu udan saengga njalari banjir ing pemukiman warga. Saliyane iku, banyu kali dadi reged lan nyebarake lelara kulit sarta diare. Mula saka iku, njaga karesikan kali saka uwuh plastik minangka tanggung jawab bebarengan kanggo nyegah bebaya banjir lan lelara.'\n\nDudutan (simpulan) kang paling trep saka wacan artikel ing dhuwur yaiku ....",
+        "options": [
+          { "key": "A", "text": "Mbuwang uwuh plastik ing kali bisa nyebabake banjir lan lelara, mula masyarakat kudu bebarengan njaga karesikan kali" },
+          { "key": "B", "text": "Mangsa rendheng mesthi ndadekake pemukiman warga kebanjiran sanajan kaline wis resik saka uwuh" },
+          { "key": "C", "text": "Lelara diare mung disebabake dening uwuh plastik kang ana ing dalan gedhe" },
+          { "key": "D", "text": "Pamarintah kudu nutup kabeh pabrik plastik supaya ora ana maneh uwuh ing kali" },
+          { "key": "E", "text": "Banyu kali ora kena digunakake dening warga ing mangsa rendheng amarga wernane buthek" }
+        ],
+        "correct": ["A"],
+        "explanation": "Dudutan nyakup akibat saka mbuwang uwuh plastik ing kali (banjir lan lelara) sarta ajakan njaga karesikan kali."
+      },
+      {
+        "id": 16,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Unggah-Ungguh Basa (Krama Alus)",
+        "question": "Gatekna pacelathon ing ngisor iki!\n\nIng wayah esuk, Bagas ketemu karo Pak Hendra, kepala sekolah ing SMA-ne, ing ngarep gerbang sekolah. Bagas ngerti menawa Pak Hendra arep tindak menyang kantor Dinas Pendidikan. Minangka murid kang ngerti tata krama lan unggah-ungguh basa Jawa, ukara pitakon kang paling trep lan alus kanggo ngaturi Pak Hendra yaiku ....",
+        "options": [
+          { "key": "A", "text": "Sugeng enjang, Pak. Menapa Bapak badhe tindak dhateng Dinas Pendidikan?" },
+          { "key": "B", "text": "Sugeng enjang, Pak. Apa Bapak arep lunga menyang Dinas Pendidikan?" },
+          { "key": "C", "text": "Sugeng enjang, Pak. Menapa Bapak badhe kesah dhateng Dinas Pendidikan?" },
+          { "key": "D", "text": "Sugeng enjang, Pak. Sampeyan apa sida tindak menyang Dinas Pendidikan?" },
+          { "key": "E", "text": "Sugeng enjang, Pak. Kula badhe tindak dhateng Dinas Pendidikan sareng Bapak?" }
+        ],
+        "correct": ["A"],
+        "explanation": "Marang wong kang luwih tuwa/dihormati digunakake Krama Alus (Inggil): 'tindak' (dudu kesah/lunga), 'menapa', 'badhe', 'dhateng'."
+      },
+      {
+        "id": 17,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Unggah-Ungguh Basa (Tembung Krama Inggil vs Krama Andhap)",
+        "question": "Wacanen kahanan ing ngisor iki!\n\nIbu lagi gerah waja (lara untu), mula Ibu durung kersa dhahar sega wiwit esuk. Dene aku dhewe wis mangan sega pecel sadurunge budhal sekolah. Nalika Ibu takon marang aku apa aku wis mangan, wangsulanku kang bener miturut paugeran unggah-ungguh basa Jawa (ora kena nganggo tembung krama inggil kanggo awake dhewe) yaiku ....",
+        "options": [
+          { "key": "A", "text": "Sampun, Bu. Kula sampun nedha sekul pecel kala wau enjang." },
+          { "key": "B", "text": "Sampun, Bu. Kula sampun dhahar sekul pecel kala wau enjang." },
+          { "key": "C", "text": "Sampun, Bu. Dalem sampun dhahar sekul pecel wau enjang." },
+          { "key": "D", "text": "Sampun, Bu. Kula sampun mangan sega pecel mau esuk." },
+          { "key": "E", "text": "Uwis, Bu. Aku wis dhahar sega pecel mau esuk." }
+        ],
+        "correct": ["A"],
+        "explanation": "Tembung 'dhahar' (krama inggil) mung kanggo wong liya kang dihormati, dene kanggo awake dhewe kudu nganggo 'nedha' (krama lugu/madya)."
+      },
+      {
+        "id": 18,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Unggah-Ungguh Basa (Ngoko Alus)",
+        "question": "Gatekna pacelathon antarane wong tuwa loro kang wis raket banget pasrawungane ing ngisor iki!\n\nPak Darma lan Pak Sastro iku kanca raket wiwit enom, mula padha-padha nganggo basa ngoko. Nanging, amarga padha-padha ngajeni, tembung-tembung tartamtu kang tumuju marang mitra wicara dikramakake inggil (Ngoko Alus). Nalika Pak Darma takon babagan rawuhe Pak Sastro ing rapat RT wingi bengi, ukara Ngoko Alus kang trep yaiku ....",
+        "options": [
+          { "key": "A", "text": "Mas Sastro, wingi bengi panjenengan sida rawuh ing rapat RT ora?" },
+          { "key": "B", "text": "Mas Sastro, wingi bengi kowe sida teka ing rapat RT ora?" },
+          { "key": "C", "text": "Mas Sastro, kala dalu panjenengan siyos rawuh wonten ing rapat RT menapa boten?" },
+          { "key": "D", "text": "Mas Sastro, wingi bengi kula sida rawuh ing rapat RT ora?" },
+          { "key": "E", "text": "Mas Sastro, wingi bengi sampeyan sida dugi ing rapat RT ora?" }
+        ],
+        "correct": ["A"],
+        "explanation": "Ngoko Alus nggabungake tembung ngoko karo tembung krama inggil kanggo wong kang diajak guneman ('panjenengan', 'rawuh')."
+      },
+      {
+        "id": 19,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Unggah-Ungguh Basa (Ngowahi Ngoko menyang Krama Alus)",
+        "question": "Wacanen ukara basa ngoko ing ngisor iki!\n\n'Simbah lagi turu ing kamar ngarep, dene Bapak lagi maca koran ing teras.'\n\nManawa ukara kasebut diowahi dadi basa Krama Alus kang trep kanggo diaturake marang tamu kang rawuh ing omah, owah-owahane kang paling bener yaiku ....",
+        "options": [
+          { "key": "A", "text": "Simbah saweg sare wonten ing kamar ngajeng, dene Bapak saweg maos koran wonten ing teras." },
+          { "key": "B", "text": "Simbah saweg tilem wonten ing kamar ngajeng, dene Bapak saweg maos koran wonten ing teras." },
+          { "key": "C", "text": "Simbah saweg sare wonten ing kamar ngajeng, dene Bapak saweg maca koran wonten ing teras." },
+          { "key": "D", "text": "Simbah nembe tilem ing kamar ngarep, dene Bapak nembe maos koran ing teras." },
+          { "key": "E", "text": "Simbah lagi sare wonten ing kamar ngajeng, dene Bapak lagi maos koran wonten ing teras." }
+        ],
+        "correct": ["A"],
+        "explanation": "Krama aluse: lagi -> saweg, turu -> sare (krama inggil), ing -> wonten ing, ngarep -> ngajeng, maca -> maos (krama inggil)."
+      },
+      {
+        "id": 20,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Unggah-Ungguh Basa (Basa Krama Andhap)",
+        "question": "Gatekna kahanan ing ngisor iki!\n\nRani nggawa buku paket basa Jawa duweke Bu Dewi kang keri ing ruang kelas. Rani banjur nemoni Bu Dewi ing ruang guru kanggo mbalekake buku kasebut. Tembung kang trep kanggo ngandharake tumindake Rani marang Bu Dewi yaiku 'ngaturake' (dudu 'maringake'), amarga 'ngaturake' kalebu tembung krama andhap kanggo ngasorake dhiri marang wong kang diajeni. Ukara kang paling trep diaturake Rani yaiku ....",
+        "options": [
+          { "key": "A", "text": "Nyuwun pangapunten, Bu. Kula badhe ngaturaken buku kagunganipun Ibu ingkang kantun wonten ing kelas." },
+          { "key": "B", "text": "Nyuwun pangapunten, Bu. Kula badhe maringaken buku gadhahanipun Ibu ingkang kantun wonten ing kelas." },
+          { "key": "C", "text": "Nyuwun pangapunten, Bu. Kula badhe nyaosaken buku duweke Ibu ingkang keri ing kelas." },
+          { "key": "D", "text": "Nyuwun pangapunten, Bu. Panjenengan badhe ngaturaken buku kula ingkang kantun ing kelas." },
+          { "key": "E", "text": "Nyuwun pangapunten, Bu. Kula badhe menehake buku kagunganipun Ibu ingkang kantun ing kelas." }
+        ],
+        "correct": ["A"],
+        "explanation": "Kanggo awake dhewe marang guru digunakake krama andhap 'ngaturaken' lan kanggo duweke guru digunakake krama inggil 'kagunganipun'."
+      },
+      {
+        "id": 21,
+        "type": "PGK",
+        "typeLabel": "PG Kompleks (>1 Jawaban)",
+        "topic": "Aksara Jawa (Sandhangan & Aksara Khusus)",
+        "question": "Wacanen katrangan ing ngisor iki!\n\nNalika nulis teks basa Jawa modern kang ngemot jeneng tokoh, tembung serapan, lan panandha wacan, panulis kudu ngerti fungsi aksara murda, aksara swara, aksara rekan, lan pada. Pilihen KABEH pratelan kang BENER babagan paugeran panulisan aksara Jawa ing ngisor iki! (Kena milih luwih saka 1 wangsulan)",
+        "options": [
+          { "key": "A", "text": "Aksara swara (ꦄ, ꦆ, ꦈ, ꦌ, ꦎ) digunakake kanggo nulis vokal ing wiwitane tembung manca utawa jeneng panggonan supaya cetha unine" },
+          { "key": "B", "text": "Aksara murda ora kena dipangkon lan ora kena dadi sesigeging wanda ing pungkasaning tembung" },
+          { "key": "C", "text": "Pada lingsa (꧈) fungsine padha karo tandha koma, dene pada lungsi (꧉) fungsine padha karo tandha titik" },
+          { "key": "D", "text": "Saben aksara legena ing aksara Jawa nduweni aksara murda cacah rong puluh cacahe" }
+        ],
+        "correct": ["A", "B", "C"],
+        "explanation": "Pratelan A, B, lan C bener. Pratelan D salah amarga aksara murda mung ana 8 aksara (Na, Ka, Ta, Sa, Pa, Nya, Ga, Ba), ora kabeh 20 aksara legena."
+      },
+      {
+        "id": 22,
+        "type": "PGK",
+        "typeLabel": "PG Kompleks (>1 Jawaban)",
+        "topic": "Wayang (Tokoh & Watak Pewayangan)",
+        "question": "Gatekna pratelan babagan tokoh-tokoh ing crita wayang Mahabharata ing ngisor iki!\n\nIng lakon Pandhawa Lima, saben satriya nduweni ciri khas, pusaka, lan watak kang beda-beda nanging padha-padha nyengkuyung bebener. Pilihen KABEH pratelan kang TREP karo kasunyatan ing crita pewayangan! (Kena milih luwih saka 1 wangsulan)",
+        "options": [
+          { "key": "A", "text": "Prabu Puntadewa (Yudhistira) iku pambarepe Pandhawa kang nduweni pusaka Jamus Kalimasada lan watake sabar sarta jujur" },
+          { "key": "B", "text": "Raden Janaka (Arjuna) iku panengahe Pandhawa kang prigel manah lan nduweni pusaka panah Pasopati" },
+          { "key": "C", "text": "Nakula lan Sadewa iku satriya kembar putra saka Prabu Pandhu Dewanata lan Dewi Madrim" },
+          { "key": "D", "text": "Adipati Karna iku satriya Pandhawa kang mihak marang Amarta ing perang Baratayudha" }
+        ],
+        "correct": ["A", "B", "C"],
+        "explanation": "Pratelan A, B, lan C bener. Pratelan D salah amarga Adipati Karna iku kadang tuwa Pandhawa (putra Dewi Kunthi) nanging mihak marang Kurawa (Astina) ing Baratayudha."
+      },
+      {
+        "id": 23,
+        "type": "PGK",
+        "typeLabel": "PG Kompleks (>1 Jawaban)",
+        "topic": "Artikel (Titikan / Ciri-Ciri Artikel)",
+        "question": "Wacanen andharan ing ngisor iki!\n\nNalika nulis artikel basa Jawa kanggo kalawarti (majalah) utawa koran, panulis kudu nggatekake titikan (ciri-ciri) artikel supaya tulisane bobot lan gampang dipahami dening pamaca. Pilihen KABEH pratelan kang kalebu titikan utawa syarat artikel kang apik! (Kena milih luwih saka 1 wangsulan)",
+        "options": [
+          { "key": "A", "text": "Isine adhedhasar kasunyatan (fakta) lan panemu (opini) kang logis sarta bisa dipertanggungjawabake" },
+          { "key": "B", "text": "Basa kang digunakake komunikatif, runtut, lan trep karo paugeran paramasastra Jawa" },
+          { "key": "C", "text": "Nduweni struktur kang cetha, yaiku irah-irahan (judhul), pambuka, isi/andharan, lan panutup" },
+          { "key": "D", "text": "Kudu ditulis nganggo tembang macapat supaya diarani karya jurnalistik Jawa" }
+        ],
+        "correct": ["A", "B", "C"],
+        "explanation": "Artikel iku karangan nonfiksi wujud gancaran (prosa) kang adhedhasar fakta/opini logis, basane runtut, lan strukture jangkep (A, B, C bener)."
+      },
+      {
+        "id": 24,
+        "type": "PGK",
+        "typeLabel": "PG Kompleks (>1 Jawaban)",
+        "topic": "Unggah-Ungguh Basa (Panganggone Basa Jawa)",
+        "question": "Gatekna pratelan babagan panganggone unggah-ungguh basa Jawa ing pasrawungan saben dina ing ngisor iki!\n\nPilihen KABEH kahanan kang TREP karo paugeran unggah-ungguh basa Jawa! (Kena milih luwih saka 1 wangsulan)",
+        "options": [
+          { "key": "A", "text": "Basa Ngoko Lugu digunakake dening bocah marang kanca sapantaran kang wis raket banget" },
+          { "key": "B", "text": "Basa Krama Alus digunakake dening murid nalika matur marang guru utawa wong tuwa" },
+          { "key": "C", "text": "Basa Ngoko Alus digunakake dening wong tuwa marang wong enom kang nduweni pangkat utawa diajeni" },
+          { "key": "D", "text": "Tembung krama inggil kaya 'seda', 'gerah', lan 'kondur' lumrah digunakake kanggo awake dhewe" }
+        ],
+        "correct": ["A", "B", "C"],
+        "explanation": "Pratelan A, B, lan C bener. Pratelan D salah amarga tembung krama inggil ora kena digunakake kanggo awake dhewe."
+      },
+      {
+        "id": 25,
+        "type": "PGK",
+        "typeLabel": "PG Kompleks (>1 Jawaban)",
+        "topic": "Budaya Jawa (Wayang & Aksara Jawa)",
+        "question": "Wacanen teks ringkes ing ngisor iki!\n\nWayang kulit lan aksara Jawa minangka warisan budaya adiluhung saka tlatah Jawa kang kudu diuri-uri ing jaman globalisasi. Pilihen KABEH pratelan kang BENER ngenani upaya pelestarian lan kawruh babagan budaya Jawa kasebut! (Kena milih luwih saka 1 wangsulan)",
+        "options": [
+          { "key": "A", "text": "Nggunakake font aksara Jawa ing piranti digital (komputer lan ponsel) bisa mbiyantu generasi mudha kulina maca aksara Jawa" },
+          { "key": "B", "text": "Ing pagelaran wayang kulit, wong kang nglakokake wayang lan ngatur lakune crita diarani dhalang" },
+          { "key": "C", "text": "Wadon kang nembang ngiringi gendhing gamelan ing pagelaran wayang diarani pesindhen (sindhen)" },
+          { "key": "D", "text": "Lampu kang digunakake kanggo madhangi kelir ing pagelaran wayang kulit diarani cempala" }
+        ],
+        "correct": ["A", "B", "C"],
+        "explanation": "Pratelan A, B, lan C bener. Pratelan D salah amarga lampu ing pagelaran wayang diarani blencong, dene cempala yaiku kayu panuthuk kothak wayang."
+      },
+      {
+        "id": 26,
+        "type": "BS",
+        "typeLabel": "Benar / Salah",
+        "topic": "Aksara Jawa (Sandhangan Panyigeg Wanda)",
+        "question": "Wacanen pratelan ing ngisor iki kanthi premati!\n\nPratelan: Ing tata tulis aksara Jawa, sandhangan layar (ꦂ) digunakake kanggo ngganti sesigeg 'r' ing pungkasane wanda (kayata ing tembung 'pasar' -> ꦥꦱꦂ), sandhangan wignyan (ꦃ) kanggo sesigeg 'h' (kayata 'gajah' -> ꦒꦗꦃ), lan sandhangan cecak (ꦁ) kanggo sesigeg 'ng' (kayata 'kacang' -> ꦏꦕꦁ). Mula, aksara 'ra', 'ha', lan 'nga' ora kena dipangkon ing pungkasaning tembung.\n\nPratelan kasebut Bener apa Salah?",
+        "options": [
+          { "key": "Benar", "text": "Bener — Sesigeg r, h, lan ng wajib nganggo layar, wignyan, lan cecak (ora kena dipangkon)" },
+          { "key": "Salah", "text": "Salah — Aksara ra, ha, lan nga luwih bener dipangkon ing pungkasaning tembung" }
+        ],
+        "correct": ["Benar"],
+        "explanation": "Bener. Sesigeg r, h, lan ng ing pungkasane wanda wajib ditulis nganggo sandhangan panyigeg wanda (layar, wignyan, cecak), ora kena dipangkon."
+      },
+      {
+        "id": 27,
+        "type": "BS",
+        "typeLabel": "Benar / Salah",
+        "topic": "Wayang (Lakon Ramayana & Mahabharata)",
+        "question": "Gatekna pratelan ing ngisor iki!\n\nPratelan: Crita pewayangan kanthi lakon 'Anoman Obong', 'Shinta Ilang', lan 'Kumbakarna Gugur' iku dijupuk saka wiracarita (epos) Mahabharata kang nyritakake perang sedulur antarane Pandhawa lan Kurawa ing tegal Kurusetra.\n\nPratelan kasebut Bener apa Salah?",
+        "options": [
+          { "key": "Benar", "text": "Bener — Lakon kasebut kalebu ing epos Mahabharata" },
+          { "key": "Salah", "text": "Salah — Lakon Anoman Obong, Shinta Ilang, lan Kumbakarna Gugur kalebu ing epos Ramayana" }
+        ],
+        "correct": ["Salah"],
+        "explanation": "Salah. Lakon Anoman Obong, Shinta Ilang, lan Kumbakarna Gugur iku kalebu ing wiracarita Ramayana, dudu Mahabharata."
+      },
+      {
+        "id": 28,
+        "type": "BS",
+        "typeLabel": "Benar / Salah",
+        "topic": "Artikel (Titikan Artikel Argumentasi)",
+        "question": "Wacanen pratelan ing ngisor iki!\n\nPratelan: Artikel argumentasi nduweni ancas kanggo mbuktekake sawijining bebener utawa panemu kanthi nyedhiyakake data, bukti, lan alesan kang kuwat supaya pamaca yakin lan sarujuk marang gagasan kang diaturake dening panulis.\n\nPratelan kasebut Bener apa Salah?",
+        "options": [
+          { "key": "Benar", "text": "Bener — Artikel argumentasi ngemot bukti lan alesan kanggo nguwatake panemu panulis" },
+          { "key": "Salah", "text": "Salah — Artikel argumentasi mung wujud crita khayalan tanpa bukti" }
+        ],
+        "correct": ["Benar"],
+        "explanation": "Bener. Artikel argumentasi isine mbuktekake gagasan/panemu panulis kanthi didhasari bukti, data, lan alesan kang logis."
+      },
+      {
+        "id": 29,
+        "type": "BS",
+        "typeLabel": "Benar / Salah",
+        "topic": "Unggah-Ungguh Basa (Panganggone Krama Inggil)",
+        "question": "Gatekna pratelan ing ngisor iki!\n\nPratelan: Nalika matur marang guru ing sekolah, ukara 'Nyuwun sewu Pak, kula badhe kondur rumiyin amargi weteng kula gerah' iku wis trep banget miturut unggah-ungguh basa Jawa amarga nggunakake tembung krama inggil 'kondur' lan 'gerah'.\n\nPratelan kasebut Bener apa Salah?",
+        "options": [
+          { "key": "Benar", "text": "Bener — Ukara kasebut wis trep banget miturut paugeran basa Krama Alus" },
+          { "key": "Salah", "text": "Salah — Tembung 'kondur' lan 'gerah' iku krama inggil, kanggo awake dhewe kudune 'wangsul' lan 'sakit'" }
+        ],
+        "correct": ["Salah"],
+        "explanation": "Salah. Kanggo awake dhewe ora kena nganggo krama inggil ('kondur', 'gerah'), nanging kudu nganggo krama madya/lugu: 'wangsul' lan 'sakit'."
+      },
+      {
+        "id": 30,
+        "type": "BS",
+        "typeLabel": "Benar / Salah",
+        "topic": "Wayang (Gamelan & Niyaga)",
+        "question": "Wacanen pratelan ing ngisor iki!\n\nPratelan: Sajrone pagelaran wayang kulit purwa, para paraga kang tugase nabuh gamelan kanggo ngiringi lakune crita lan tembang suluk diarani niyaga (wiyaga), dene papan putih kang dibentangake kanggo nampilake wewayangane wayang diarani kelir.\n\nPratelan kasebut Bener apa Salah?",
+        "options": [
+          { "key": "Benar", "text": "Bener — Penabuh gamelan diarani niyaga lan layar putih diarani kelir" },
+          { "key": "Salah", "text": "Salah — Penabuh gamelan diarani dhalang lan layar putih diarani blencong" }
+        ],
+        "correct": ["Benar"],
+        "explanation": "Bener. Niyaga yaiku paraga kang nabuh gamelan, dene kelir yaiku layar kain putih ing pagelaran wayang kulit."
+      }
+    ];
+
+    const state = {
+      currentIndex: 0,
+      selectedType: "ALL",
+      answers: {},
+      pendingMulti: {}
+    };
+
+    const questionNavGrid = document.getElementById("questionNavGrid");
+    const questionContainer = document.getElementById("questionContainer");
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const answeredDisplay = document.getElementById("answeredDisplay");
+    const progressLabel = document.getElementById("progressLabel");
+    const accuracyLabel = document.getElementById("accuracyLabel");
+    const progressBar = document.getElementById("progressBar");
+    const visibleCountLabel = document.getElementById("visibleCountLabel");
+    const prevQuestionBtn = document.getElementById("prevQuestionBtn");
+    const nextQuestionBtn = document.getElementById("nextQuestionBtn");
+    const finalSummaryCard = document.getElementById("finalSummaryCard");
+    const finalDesc = document.getElementById("finalDesc");
+    const reviewFirstBtn = document.getElementById("reviewFirstBtn");
+    const resetModal = document.getElementById("resetModal");
+    const openResetBtn = document.getElementById("openResetBtn");
+    const cancelResetBtn = document.getElementById("cancelResetBtn");
+    const confirmResetBtn = document.getElementById("confirmResetBtn");
+
+    function getFilteredQuestions() {
+      if (state.selectedType === "ALL") return QUESTIONS;
+      return QUESTIONS.filter((q) => q.type === state.selectedType);
+    }
+
+    function arraysEqualSet(a, b) {
+      if (!Array.isArray(a) || !Array.isArray(b)) return false;
+      if (a.length !== b.length) return false;
+      const setA = new Set(a);
+      return b.every((item) => setA.has(item));
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\n/g, "<br />");
+    }
+
+    function updateStats() {
+      const totalQuestions = QUESTIONS.length;
+      const answeredIds = Object.keys(state.answers);
+      const answeredCount = answeredIds.length;
+      const correctCount = answeredIds.filter((id) => state.answers[id].isCorrect).length;
+
+      scoreDisplay.innerHTML = `${correctCount} <span class="text-sm font-semibold text-amber-200">/ ${totalQuestions}</span>`;
+      answeredDisplay.innerHTML = `${answeredCount} <span class="text-sm font-semibold text-amber-200">/ ${totalQuestions}</span>`;
+
+      const progressPct = Math.round((answeredCount / totalQuestions) * 100);
+      const accuracyPct = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+
+      progressLabel.textContent = `Progres Garapan: ${progressPct}%`;
+      accuracyLabel.textContent = `Akurasi Wangsulan: ${accuracyPct}%`;
+      progressBar.style.width = `${progressPct}%`;
+
+      if (answeredCount === totalQuestions) {
+        finalSummaryCard.classList.remove("hidden");
+        finalDesc.textContent = `Sampeyan entuk biji ${correctCount} saka ${totalQuestions} soal (${accuracyPct}% akurasi). Sampeyan bisa mriksa maneh andharan saben soal utawa ngeklik Reset kanggo latihan maneh.`;
+      } else {
+        finalSummaryCard.classList.add("hidden");
+      }
+    }
+
+    function renderNavigation(filtered) {
+      questionNavGrid.innerHTML = "";
+      visibleCountLabel.textContent = `${filtered.length} Soal Tampil`;
+
+      const activeQuestion = filtered[Math.min(state.currentIndex, Math.max(0, filtered.length - 1))];
+
+      filtered.forEach((q, idx) => {
+        const ans = state.answers[q.id];
+        const isCurrent = activeQuestion && activeQuestion.id === q.id;
+
+        let btnClasses = "h-10 rounded-xl text-xs font-bold border transition flex items-center justify-center cursor-pointer ";
+        if (ans) {
+          btnClasses += ans.isCorrect
+            ? "bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700 "
+            : "bg-rose-500 text-white border-rose-600 hover:bg-rose-600 ";
+        } else {
+          btnClasses += "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200 ";
+        }
+
+        if (isCurrent) {
+          btnClasses += "ring-2 ring-amber-400 ring-offset-1";
+        }
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = btnClasses;
+        btn.textContent = q.id;
+        btn.title = `Soal No. ${q.id} (${q.typeLabel})`;
+        btn.addEventListener("click", () => {
+          state.currentIndex = idx;
+          renderAll();
+          questionContainer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+        questionNavGrid.appendChild(btn);
+      });
+    }
+
+    function renderQuestion(filtered) {
+      if (state.currentIndex >= filtered.length) state.currentIndex = 0;
+      if (state.currentIndex < 0) state.currentIndex = 0;
+
+      const q = filtered[state.currentIndex];
+      const existingAnswer = state.answers[q.id];
+      const isSubmitted = Boolean(existingAnswer);
+
+      let badgeColor = "bg-amber-100 text-amber-950";
+      if (q.type === "PGK") badgeColor = "bg-violet-100 text-violet-900";
+      if (q.type === "BS") badgeColor = "bg-sky-100 text-sky-900";
+
+      if (q.type === "PGK" && !state.pendingMulti[q.id]) {
+        state.pendingMulti[q.id] = existingAnswer ? [...existingAnswer.selected] : [];
+      }
+
+      let optionsHtml = "";
+
+      if (q.type === "PG" || q.type === "BS") {
+        optionsHtml = `<div class="space-y-2.5 mt-5">`;
+        q.options.forEach((opt) => {
+          const isSelected = existingAnswer && existingAnswer.selected.includes(opt.key);
+          const isCorrectKey = q.correct.includes(opt.key);
+
+          let cardStyle = "border-slate-200 bg-white hover:border-amber-500 hover:bg-amber-50/40 text-slate-800";
+          let keyBadgeStyle = "bg-slate-100 text-slate-700 border-slate-300";
+
+          if (isSubmitted) {
+            if (isCorrectKey) {
+              cardStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500";
+              keyBadgeStyle = "bg-emerald-600 text-white border-emerald-600";
+            } else if (isSelected && !isCorrectKey) {
+              cardStyle = "border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500";
+              keyBadgeStyle = "bg-rose-600 text-white border-rose-600";
+            } else {
+              cardStyle = "border-slate-200 bg-slate-50/70 text-slate-500 opacity-80";
+            }
+          }
+
+          optionsHtml += `
+            <button type="button" data-opt="${opt.key}" class="single-opt-btn w-full text-left p-3.5 sm:p-4 rounded-xl border ${cardStyle} transition flex items-start gap-3.5 cursor-pointer">
+              <span class="px-2.5 min-w-7 h-7 rounded-lg border ${keyBadgeStyle} text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                ${opt.key}
+              </span>
+              <span class="text-sm sm:text-[15px] leading-relaxed font-medium">${opt.text}</span>
+            </button>
+          `;
+        });
+        optionsHtml += `</div>`;
+      } else if (q.type === "PGK") {
+        const currentSelected = isSubmitted ? existingAnswer.selected : state.pendingMulti[q.id];
+        optionsHtml = `<div class="space-y-2.5 mt-5">`;
+        q.options.forEach((opt) => {
+          const checked = currentSelected.includes(opt.key);
+          const isCorrectKey = q.correct.includes(opt.key);
+
+          let cardStyle = checked
+            ? "border-violet-500 bg-violet-50/70 text-violet-950 ring-1 ring-violet-500"
+            : "border-slate-200 bg-white hover:border-violet-300 hover:bg-slate-50 text-slate-800";
+          let boxStyle = checked
+            ? "bg-violet-600 border-violet-600 text-white"
+            : "bg-white border-slate-300 text-transparent";
+
+          if (isSubmitted) {
+            if (isCorrectKey) {
+              cardStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500";
+              boxStyle = "bg-emerald-600 border-emerald-600 text-white";
+            } else if (checked && !isCorrectKey) {
+              cardStyle = "border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500";
+              boxStyle = "bg-rose-600 border-rose-600 text-white";
+            } else {
+              cardStyle = "border-slate-200 bg-slate-50/70 text-slate-500 opacity-80";
+            }
+          }
+
+          optionsHtml += `
+            <button type="button" data-opt="${opt.key}" class="multi-opt-btn w-full text-left p-3.5 sm:p-4 rounded-xl border ${cardStyle} transition flex items-start gap-3.5 cursor-pointer">
+              <span class="w-6 h-6 rounded-md border ${boxStyle} flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">
+                ✓
+              </span>
+              <span class="w-6 h-6 rounded-md bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                ${opt.key}
+              </span>
+              <span class="text-sm sm:text-[15px] leading-relaxed font-medium">${opt.text}</span>
+            </button>
+          `;
+        });
+        optionsHtml += `</div>`;
+
+        optionsHtml += `
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs text-slate-500">
+              Kapilih: <strong>${currentSelected.length > 0 ? currentSelected.join(", ") : "Durung ana"}</strong>
+            </span>
+            <button id="checkMultiBtn" type="button" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold shadow-xs transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" ${currentSelected.length === 0 ? "disabled" : ""}>
+              ${isSubmitted ? "Anyari & Priksa Wangsulan" : "Priksa Wangsulan"}
+            </button>
+          </div>
+        `;
+      }
+
+      let explanationHtml = "";
+      if (isSubmitted) {
+        const correctLabels = q.correct.join(", ");
+        const statusBanner = existingAnswer.isCorrect
+          ? `<div class="flex items-center gap-2 text-emerald-800 font-bold text-sm">
+               <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs">✓</span>
+               <span>Wangsulan Bener! (+1 Biji)</span>
+             </div>`
+          : `<div class="flex items-center gap-2 text-rose-800 font-bold text-sm">
+               <span class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs">!</span>
+               <span>Wangsulan Kurang Trep • Kunci: ${correctLabels}</span>
+             </div>`;
+
+        explanationHtml = `
+          <div class="mt-6 rounded-2xl border ${existingAnswer.isCorrect ? "border-emerald-200 bg-emerald-50/60" : "border-amber-200 bg-amber-50/70"} p-4 sm:p-5">
+            ${statusBanner}
+            <p class="mt-2.5 text-sm text-slate-700 leading-relaxed">
+              <strong class="text-slate-900">Andharan (Pembahasan):</strong> ${q.explanation}
+            </p>
+          </div>
+        `;
+      }
+
+      questionContainer.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold">
+              Soal No. ${q.id}
+            </span>
+            <span class="px-3 py-1 rounded-full ${badgeColor} text-xs font-bold">
+              ${q.typeLabel}
+            </span>
+          </div>
+          <span class="text-xs font-semibold text-amber-950 bg-amber-50 px-3 py-1 rounded-full">
+            ${q.topic}
+          </span>
+        </div>
+
+        <div class="mt-5 text-[15px] sm:text-base font-semibold text-slate-900 leading-relaxed">
+          ${escapeHtml(q.question)}
+        </div>
+
+        ${optionsHtml}
+
+        ${explanationHtml}
+      `;
+
+      if (q.type === "PG" || q.type === "BS") {
+        document.querySelectorAll(".single-opt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosen = btn.getAttribute("data-opt");
+            const isCorrect = arraysEqualSet([chosen], q.correct);
+            state.answers[q.id] = {
+              selected: [chosen],
+              isCorrect
+            };
+            renderAll();
+          });
+        });
+      } else if (q.type === "PGK") {
+        document.querySelectorAll(".multi-opt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosen = btn.getAttribute("data-opt");
+            const current = state.pendingMulti[q.id] || [];
+            if (current.includes(chosen)) {
+              state.pendingMulti[q.id] = current.filter((item) => item !== chosen);
+            } else {
+              state.pendingMulti[q.id] = [...current, chosen];
+            }
+            renderQuestion(filtered);
+          });
+        });
+
+        const checkBtn = document.getElementById("checkMultiBtn");
+        if (checkBtn) {
+          checkBtn.addEventListener("click", () => {
+            const chosenArr = state.pendingMulti[q.id] || [];
+            if (chosenArr.length === 0) return;
+            const isCorrect = arraysEqualSet(chosenArr, q.correct);
+            state.answers[q.id] = {
+              selected: [...chosenArr],
+              isCorrect
+            };
+            renderAll();
+          });
+        }
+      }
+
+      prevQuestionBtn.disabled = state.currentIndex <= 0;
+      nextQuestionBtn.disabled = state.currentIndex >= filtered.length - 1;
+    }
+
+    function syncFilterButtons() {
+      document.querySelectorAll(".type-filter-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-type") === state.selectedType;
+        btn.className = active
+          ? "type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-800 text-white shadow-xs transition cursor-pointer"
+          : "type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+      });
+    }
+
+    function renderAll() {
+      const filtered = getFilteredQuestions();
+      updateStats();
+      renderNavigation(filtered);
+      renderQuestion(filtered);
+    }
+
+    document.querySelectorAll(".type-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedType = btn.getAttribute("data-type");
+        state.currentIndex = 0;
+        syncFilterButtons();
+        renderAll();
+      });
+    });
+
+    prevQuestionBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        renderAll();
+      }
+    });
+
+    nextQuestionBtn.addEventListener("click", () => {
+      const filtered = getFilteredQuestions();
+      if (state.currentIndex < filtered.length - 1) {
+        state.currentIndex += 1;
+        renderAll();
+      }
+    });
+
+    reviewFirstBtn.addEventListener("click", () => {
+      state.selectedType = "ALL";
+      state.currentIndex = 0;
+      syncFilterButtons();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    openResetBtn.addEventListener("click", () => {
+      resetModal.classList.remove("hidden");
+      resetModal.classList.add("flex");
+    });
+
+    cancelResetBtn.addEventListener("click", () => {
+      resetModal.classList.add("hidden");
+      resetModal.classList.remove("flex");
+    });
+
+    confirmResetBtn.addEventListener("click", () => {
+      state.answers = {};
+      state.pendingMulti = {};
+      state.currentIndex = 0;
+      state.selectedType = "ALL";
+      syncFilterButtons();
+      resetModal.classList.add("hidden");
+      resetModal.classList.remove("flex");
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
