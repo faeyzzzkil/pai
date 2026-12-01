@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Codingan Interaktif Matematika (30 Soal Baru)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased selection:bg-violet-200 selection:text-violet-950">
+  <!-- Modal Konfirmasi Reset -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900">Ulangi Kuis dari Awal?</h3>
+      <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+        Semua jawaban, progres pengerjaan, dan perolehan skor Anda saat ini akan dihapus dan dikembalikan ke kondisi awal.
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+          Batal
+        </button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer">
+          Ya, Reset Kuis
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Utama -->
+  <header class="bg-gradient-to-r from-slate-900 via-indigo-900 to-violet-900 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-indigo-100 text-xs font-semibold tracking-wide mb-2">
+            <span>SOAL BARU (BERBEDA DARI KISI-KISI) • MATERI SAMA • 30 SOAL</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Kuis Interaktif Matematika — 30 Soal Baru
+          </h1>
+          <p class="mt-1 text-sm sm:text-base text-indigo-100 max-w-3xl">
+            Latihan 30 soal baru dengan cerita &amp; angka berbeda dari kisi-kisi pada materi yang sama: 20 Pilihan Ganda Biasa, 5 PG Kompleks, dan 5 Benar/Salah.
+          </p>
+        </div>
+
+        <!-- Ringkasan Skor & Tombol Reset -->
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4 bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl p-3.5 sm:p-4">
+          <div class="text-center px-2">
+            <div class="text-xs uppercase tracking-wider text-indigo-100 font-medium">Skor</div>
+            <div id="scoreDisplay" class="text-2xl font-extrabold text-white">0 <span class="text-sm font-semibold text-indigo-200">/ 30</span></div>
+          </div>
+          <div class="h-9 w-px bg-white/20 hidden sm:block"></div>
+          <div class="text-center px-2">
+            <div class="text-xs uppercase tracking-wider text-indigo-100 font-medium">Terjawab</div>
+            <div id="answeredDisplay" class="text-2xl font-extrabold text-white">0 <span class="text-sm font-semibold text-indigo-200">/ 30</span></div>
+          </div>
+          <button id="openResetBtn" type="button" class="ml-auto sm:ml-2 px-4 py-2.5 rounded-xl bg-white text-indigo-950 hover:bg-indigo-50 font-semibold text-sm shadow-xs transition flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Reset / Ulangi</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-5">
+        <div class="flex items-center justify-between text-xs text-indigo-100 mb-1.5">
+          <span id="progressLabel">Progres Pengerjaan: 0%</span>
+          <span id="accuracyLabel">Akurasi Jawaban: 0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-950/40 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-amber-300 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Filter Bentuk Soal -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 mb-6">
+      <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Filter Bentuk Soal</div>
+      <div id="typeFilterGroup" class="flex flex-wrap gap-2">
+        <button type="button" data-type="ALL" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-800 text-white shadow-xs transition cursor-pointer">
+          Semua Soal (1–30)
+        </button>
+        <button type="button" data-type="PG" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+          Pilihan Ganda Biasa (1–20)
+        </button>
+        <button type="button" data-type="PGK" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+          PG Kompleks (21–25)
+        </button>
+        <button type="button" data-type="BS" class="type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+          Benar / Salah (26–30)
+        </button>
+      </div>
+    </section>
+
+    <!-- Grid Layout: Navigasi Nomor Soal + Area Soal Aktif -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Panel Navigasi Nomor Soal -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 lg:sticky lg:top-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Navigasi Nomor Soal</h2>
+          <span id="visibleCountLabel" class="text-xs font-semibold text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-full">
+            30 Soal Tampil
+          </span>
+        </div>
+
+        <div id="questionNavGrid" class="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-5 gap-2 max-h-72 lg:max-h-[420px] overflow-y-auto custom-scrollbar p-0.5">
+        </div>
+
+        <!-- Legenda Status -->
+        <div class="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs text-slate-600">
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-emerald-600 inline-block shrink-0"></span>
+            <span>Jawaban Benar</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-rose-500 inline-block shrink-0"></span>
+            <span>Jawaban Kurang Tepat</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-slate-100 border border-slate-300 inline-block shrink-0"></span>
+            <span>Belum Dijawab</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md ring-2 ring-amber-400 bg-amber-50 inline-block shrink-0"></span>
+            <span>Sedang Dibuka</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Area Soal Aktif -->
+      <section class="lg:col-span-8 space-y-5">
+        <div id="questionContainer" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-7">
+        </div>
+
+        <!-- Tombol Sebelumnya / Selanjutnya -->
+        <div class="flex items-center justify-between gap-3">
+          <button id="prevQuestionBtn" type="button" class="px-4 sm:px-5 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm shadow-2xs transition flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>Soal Sebelumnya</span>
+          </button>
+
+          <button id="nextQuestionBtn" type="button" class="px-4 sm:px-5 py-3 rounded-xl bg-indigo-800 hover:bg-indigo-900 text-white font-semibold text-sm shadow-xs transition flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <span>Soal Berikutnya</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Kartu Rekap Akhir -->
+        <div id="finalSummaryCard" class="hidden bg-gradient-to-br from-indigo-50 via-white to-amber-50 border border-indigo-200 rounded-2xl p-6 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <span class="inline-block text-xs font-bold uppercase tracking-wider text-indigo-800 bg-indigo-100 px-3 py-1 rounded-full">
+                Rekap Hasil Latihan Matematika
+              </span>
+              <h3 class="text-xl font-extrabold text-slate-900 mt-2">
+                Seluruh 30 Soal Telah Selesai Dikerjakan!
+              </h3>
+              <p id="finalDesc" class="text-sm text-slate-600 mt-1"></p>
+            </div>
+            <button id="reviewFirstBtn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-800 hover:bg-indigo-900 text-white text-sm font-semibold transition shrink-0 cursor-pointer">
+              Tinjau Ulang dari No. 1
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+      {
+        "id": 1,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Penjumlahan Desimal & Satuan Panjang",
+        "question": "Di sebuah bengkel kayu di Malang, seorang pengrajin membeli potongan papan sepanjang 3,75 m pada pagi hari, lalu membeli lagi potongan papan sepanjang 250 cm pada siang harinya untuk menyambung rangka meja. Berapa total panjang papan yang dimiliki pengrajin tersebut dalam satuan meter?",
+        "options": [
+          { "key": "A", "text": "6,25 m" },
+          { "key": "B", "text": "4,00 m" },
+          { "key": "C", "text": "253,75 m" },
+          { "key": "D", "text": "5,25 m" },
+          { "key": "E", "text": "6,00 m" }
+        ],
+        "correct": ["A"],
+        "explanation": "250 cm = 250 : 100 m = 2,50 m. Total panjang = 3,75 m + 2,50 m = 6,25 m."
+      },
+      {
+        "id": 2,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Perbandingan Berbalik Nilai",
+        "question": "Pekerjaan pengecatan dinding aula sekolah dapat diselesaikan dalam waktu 15 hari oleh 6 tukang dengan kecepatan kerja yang sama. Jika ditambah 4 tukang lagi sehingga jumlah tukang menjadi 10 orang, berapa harikah pekerjaan pengecatan aula tersebut akan selesai?",
+        "options": [
+          { "key": "A", "text": "25 hari" },
+          { "key": "B", "text": "9 hari" },
+          { "key": "C", "text": "10 hari" },
+          { "key": "D", "text": "12 hari" },
+          { "key": "E", "text": "8 hari" }
+        ],
+        "correct": ["B"],
+        "explanation": "Perbandingan berbalik nilai: 6 × 15 = 10 × t -> 90 = 10t -> t = 9 hari."
+      },
+      {
+        "id": 3,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Sifat Bilangan Berpangkat",
+        "question": "Dalam sesi latihan aljabar, Dika menyederhanakan bentuk pecahan eksponen (5^7 × 5^4) / (5^6 × 5^3) menggunakan sifat perkalian dan pembagian bilangan berpangkat dengan basis yang sama. Berapakah nilai akhir dari bentuk eksponen tersebut?",
+        "options": [
+          { "key": "A", "text": "125" },
+          { "key": "B", "text": "5" },
+          { "key": "C", "text": "25" },
+          { "key": "D", "text": "625" },
+          { "key": "E", "text": "1" }
+        ],
+        "correct": ["C"],
+        "explanation": "Pembilang: 5^(7+4) = 5^11. Penyebut: 5^(6+3) = 5^9. Hasil bagi: 5^(11-9) = 5^2 = 25."
+      },
+      {
+        "id": 4,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Skala pada Denah / Maket",
+        "question": "Sebuah lapangan futsal berukuran panjang 80 meter dan lebar 40 meter akan digambar pada denah maket dengan skala 1 : 200. Berapakah ukuran panjang dan lebar lapangan futsal tersebut pada denah?",
+        "options": [
+          { "key": "A", "text": "20 cm × 40 cm" },
+          { "key": "B", "text": "80 cm × 40 cm" },
+          { "key": "C", "text": "16 cm × 8 cm" },
+          { "key": "D", "text": "40 cm × 20 cm" },
+          { "key": "E", "text": "24 cm × 12 cm" }
+        ],
+        "correct": ["D"],
+        "explanation": "Panjang: 8.000 cm : 200 = 40 cm. Lebar: 4.000 cm : 200 = 20 cm. Jadi 40 cm × 20 cm."
+      },
+      {
+        "id": 5,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Merasionalkan Penyebut Bentuk Akar",
+        "question": "Saat mengerjakan tugas matematika, Lala diminta merasionalkan penyebut dari pecahan bentuk akar 12 / √6 agar bentuknya menjadi paling sederhana. Bentuk rasional yang tepat dari 12 / √6 adalah ...",
+        "options": [
+          { "key": "A", "text": "6√6" },
+          { "key": "B", "text": "12√6" },
+          { "key": "C", "text": "√6" },
+          { "key": "D", "text": "4√6" },
+          { "key": "E", "text": "2√6" }
+        ],
+        "correct": ["E"],
+        "explanation": "(12 / √6) × (√6 / √6) = (12√6) / 6 = 2√6."
+      },
+      {
+        "id": 6,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Operasi Hitung Bentuk Akar",
+        "question": "Seorang siswa diminta menyederhanakan operasi bentuk akar 15 + √20 - √45 dengan mengubah bentuk akar yang dapat disederhanakan menjadi akar sejenis terlebih dahulu. Hasil dari 15 + √20 - √45 adalah ...",
+        "options": [
+          { "key": "A", "text": "15 - √5" },
+          { "key": "B", "text": "15 + √5" },
+          { "key": "C", "text": "14√5" },
+          { "key": "D", "text": "15 + 5√5" },
+          { "key": "E", "text": "10 + √5" }
+        ],
+        "correct": ["A"],
+        "explanation": "√20 = √(4×5) = 2√5 dan √45 = √(9×5) = 3√5. Maka 15 + 2√5 - 3√5 = 15 - √5."
+      },
+      {
+        "id": 7,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Bilangan Berpangkat Pecahan",
+        "question": "Dalam kuis matematika, Rudi diminta menentukan nilai dari 64^(2/3) tanpa alat hitung dengan mengubah 64 ke bentuk pangkat tiga terlebih dahulu. Berapakah nilai dari 64^(2/3)?",
+        "options": [
+          { "key": "A", "text": "8" },
+          { "key": "B", "text": "16" },
+          { "key": "C", "text": "32" },
+          { "key": "D", "text": "4" },
+          { "key": "E", "text": "128" }
+        ],
+        "correct": ["B"],
+        "explanation": "64^(2/3) = (4^3)^(2/3) = 4^(3 × 2/3) = 4^2 = 16."
+      },
+      {
+        "id": 8,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Persamaan Eksponen Sederhana",
+        "question": "Diberikan persamaan eksponen 2^(x + 2) = 32 pada latihan evaluasi harian. Dengan menyamakan bilangan pokok pada kedua ruas persamaan, berapakah nilai x yang memenuhi?",
+        "options": [
+          { "key": "A", "text": "5" },
+          { "key": "B", "text": "2" },
+          { "key": "C", "text": "3" },
+          { "key": "D", "text": "1" },
+          { "key": "E", "text": "4" }
+        ],
+        "correct": ["C"],
+        "explanation": "32 = 2^5, sehingga 2^(x + 2) = 2^5 -> x + 2 = 5 -> x = 3."
+      },
+      {
+        "id": 9,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Menyederhanakan Bentuk Akar ke a√b",
+        "question": "Bentuk akar √72 dapat disederhanakan menjadi a√b dengan b merupakan bilangan bulat terkecil yang tidak memiliki faktor kuadrat sempurna selain 1. Jika a dan b sudah ditemukan, berapakah nilai dari a + b?",
+        "options": [
+          { "key": "A", "text": "12" },
+          { "key": "B", "text": "10" },
+          { "key": "C", "text": "8" },
+          { "key": "D", "text": "6" },
+          { "key": "E", "text": "14" }
+        ],
+        "correct": ["C"],
+        "explanation": "√72 = √(36 × 2) = 6√2, sehingga a = 6 dan b = 2. Maka a + b = 6 + 2 = 8."
+      },
+      {
+        "id": 10,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Urutan Operasi Hitung Campuran",
+        "question": "Sebuah permainan logika menetapkan nilai akhir dari perhitungan 10 - 18 : 3 + 2 × 5 sesuai urutan operasi hitung campuran yang benar. Berapakah hasil dari 10 - 18 : 3 + 2 × 5?",
+        "options": [
+          { "key": "A", "text": "16" },
+          { "key": "B", "text": "12" },
+          { "key": "C", "text": "14" },
+          { "key": "D", "text": "18" },
+          { "key": "E", "text": "8" }
+        ],
+        "correct": ["C"],
+        "explanation": "18 : 3 = 6 dan 2 × 5 = 10. Lalu 10 - 6 + 10 = 4 + 10 = 14."
+      },
+      {
+        "id": 11,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Keliling Bangun Segitiga",
+        "question": "Sebuah taman bermain berbentuk segitiga memiliki panjang sisi-sisinya berturut-turut 18 m, 24 m, dan 18 m. Petugas taman ingin mengetahui panjang pagar pembatas yang dibutuhkan untuk mengelilingi taman tersebut satu kali penuh.",
+        "options": [
+          { "key": "A", "text": "54 m" },
+          { "key": "B", "text": "48 m" },
+          { "key": "C", "text": "66 m" },
+          { "key": "D", "text": "60 m" },
+          { "key": "E", "text": "50 m" }
+        ],
+        "correct": ["D"],
+        "explanation": "Keliling segitiga = 18 m + 24 m + 18 m = 60 m."
+      },
+      {
+        "id": 12,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Luas Daerah yang Diarsir",
+        "question": "Sebuah papan dekorasi berbentuk segitiga memiliki alas 16 cm dan tinggi 15 cm. Di bagian tengahnya terdapat potongan persegi berukuran 4 cm × 4 cm yang tidak diarsir, sedangkan sisa luas segitiga diarsir. Berapakah luas daerah yang diarsir?",
+        "options": [
+          { "key": "A", "text": "120 cm²" },
+          { "key": "B", "text": "136 cm²" },
+          { "key": "C", "text": "104 cm²" },
+          { "key": "D", "text": "110 cm²" },
+          { "key": "E", "text": "96 cm²" }
+        ],
+        "correct": ["C"],
+        "explanation": "Luas segitiga = 1/2 × 16 × 15 = 120 cm². Luas persegi = 4 × 4 = 16 cm². Luas arsir = 120 - 16 = 104 cm²."
+      },
+      {
+        "id": 13,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Posisi Persegi Panjang dalam Lingkaran",
+        "question": "Sebuah keping ubin berbentuk persegi panjang berukuran 12 cm × 9 cm akan diletakkan di dalam lingkaran yang berjari-jari 8 cm (diameter 16 cm). Panjang diagonal persegi panjang tersebut adalah √(12² + 9²) = √225 = 15 cm. Apakah ubin persegi panjang tersebut dapat masuk seutuhnya ke dalam lingkaran?",
+        "options": [
+          { "key": "A", "text": "Tidak, karena diagonalnya 15 cm lebih panjang dari jari-jari 8 cm" },
+          { "key": "B", "text": "Tidak, karena luas ubin 108 cm² lebih besar dari luas lingkaran" },
+          { "key": "C", "text": "Ya, karena panjang diagonal persegi panjang (15 cm) lebih kecil dari diameter lingkaran (16 cm)" },
+          { "key": "D", "text": "Tidak, karena persegi panjang tidak dapat ditempatkan di dalam lingkaran" },
+          { "key": "E", "text": "Ya, karena selisih panjang dan lebar hanya 3 cm" }
+        ],
+        "correct": ["C"],
+        "explanation": "Diagonal persegi panjang = √(144 + 81) = √225 = 15 cm. Diameter lingkaran = 2 × 8 = 16 cm. Karena 15 cm < 16 cm, ubin dapat masuk seutuhnya."
+      },
+      {
+        "id": 14,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Volume Limas Segi Empat",
+        "question": "Sebuah hiasan meja berbentuk limas segi empat beraturan memiliki alas persegi dengan panjang sisi 12 cm dan tinggi limas 10 cm. Berapakah volume limas segi empat tersebut?",
+        "options": [
+          { "key": "A", "text": "1.440 cm³" },
+          { "key": "B", "text": "720 cm³" },
+          { "key": "C", "text": "480 cm³" },
+          { "key": "D", "text": "240 cm³" },
+          { "key": "E", "text": "360 cm³" }
+        ],
+        "correct": ["C"],
+        "explanation": "Luas alas = 12 × 12 = 144 cm². Volume limas = 1/3 × 144 × 10 = 480 cm³."
+      },
+      {
+        "id": 15,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Luas Selimut Kerucut",
+        "question": "Sebuah corong kertas berbentuk kerucut memiliki jari-jari alas 14 cm dan panjang garis pelukis (s) 15 cm. Dengan menggunakan π = 22/7, berapakah luas selimut kerucut tersebut?",
+        "options": [
+          { "key": "A", "text": "660 cm²" },
+          { "key": "B", "text": "616 cm²" },
+          { "key": "C", "text": "330 cm²" },
+          { "key": "D", "text": "440 cm²" },
+          { "key": "E", "text": "1.320 cm²" }
+        ],
+        "correct": ["A"],
+        "explanation": "Luas selimut kerucut = π × r × s = (22/7) × 14 × 15 = 44 × 15 = 660 cm²."
+      },
+      {
+        "id": 16,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Kapasitas Boks dalam Box Besar",
+        "question": "Rani memasukkan 20 kotak kecil berukuran 5 cm × 4 cm × 3 cm ke dalam sebuah kotak besar berbentuk balok berukuran 20 cm × 16 cm × 12 cm. Kapasitas maksimal kotak besar untuk susunan ukuran tersebut adalah (20/5) × (16/4) × (12/3) = 4 × 4 × 4 = 64 kotak kecil. Apakah masih ada kotak kecil lagi yang bisa masuk, dan berapa jumlah maksimal tambahannya?",
+        "options": [
+          { "key": "A", "text": "Tidak ada, karena sudah penuh dengan 20 kotak kecil" },
+          { "key": "B", "text": "Ya, masih bisa masuk maksimal 44 kotak kecil lagi (64 - 20 = 44)" },
+          { "key": "C", "text": "Ya, masih bisa masuk maksimal 20 kotak kecil lagi" },
+          { "key": "D", "text": "Ya, masih bisa masuk maksimal 64 kotak kecil lagi" },
+          { "key": "E", "text": "Tidak dapat dihitung karena tidak ada satuan berat" }
+        ],
+        "correct": ["B"],
+        "explanation": "Kapasitas total = 4 × 4 × 4 = 64 kotak kecil. Sudah terisi 20 kotak kecil, sehingga masih bisa masuk maksimal 64 - 20 = 44 kotak kecil lagi."
+      },
+      {
+        "id": 17,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Luas Permukaan Setengah Bola",
+        "question": "Sebuah mangkuk besar berbentuk setengah bola memiliki jari-jari 10 cm. Jika dihitung sebagai setengah bola terbuka (luas permukaan = 2πr²) dan setengah bola padat/tertutup (luas permukaan = 3πr²), berapakah luas permukaannya?",
+        "options": [
+          { "key": "A", "text": "100π cm² (terbuka) atau 150π cm² (padat)" },
+          { "key": "B", "text": "200π cm² (terbuka) atau 300π cm² (padat)" },
+          { "key": "C", "text": "400π cm² (terbuka) atau 600π cm² (padat)" },
+          { "key": "D", "text": "50π cm² (terbuka) atau 75π cm² (padat)" },
+          { "key": "E", "text": "300π cm² (terbuka) atau 200π cm² (padat)" }
+        ],
+        "correct": ["B"],
+        "explanation": "Untuk r = 10 cm: setengah bola terbuka = 2 × π × 10² = 200π cm²; setengah bola padat = 3 × π × 10² = 300π cm²."
+      },
+      {
+        "id": 18,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Persamaan Linear Satu Variabel (PLSV)",
+        "question": "Nadia memiliki sejumlah stiker di buku catatannya. Ia mendapat tambahan 8 stiker dari kakaknya sehingga jumlah stikernya menjadi 23 buah. Berapakah jumlah stiker Nadia mula-mula?",
+        "options": [
+          { "key": "A", "text": "31 buah" },
+          { "key": "B", "text": "13 buah" },
+          { "key": "C", "text": "17 buah" },
+          { "key": "D", "text": "15 buah" },
+          { "key": "E", "text": "16 buah" }
+        ],
+        "correct": ["D"],
+        "explanation": "Misal stiker mula-mula = x. Maka x + 8 = 23 -> x = 23 - 8 = 15 buah."
+      },
+      {
+        "id": 19,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Pertidaksamaan Linear Satu Variabel (PtLSV)",
+        "question": "Diberikan pertidaksamaan 3(x + 2) - 4 > x + 10. Jika disederhanakan: 3x + 6 - 4 > x + 10 -> 3x + 2 > x + 10 -> 2x > 8 -> x > 4. Apakah x = 3 merupakan solusi dari pertidaksamaan tersebut?",
+        "options": [
+          { "key": "A", "text": "Benar, karena 3 lebih besar dari 4" },
+          { "key": "B", "text": "Benar, karena membuat ruas kiri sama dengan ruas kanan" },
+          { "key": "C", "text": "Salah, karena penyelesaiannya adalah x > 4 sehingga x = 3 tidak memenuhi" },
+          { "key": "D", "text": "Salah, karena penyelesaiannya adalah x < 4" },
+          { "key": "E", "text": "Benar, karena semua bilangan bulat merupakan solusi" }
+        ],
+        "correct": ["C"],
+        "explanation": "Penyelesaiannya adalah x > 4. Karena 3 ≤ 4, nilai x = 3 bukan solusi dari pertidaksamaan tersebut."
+      },
+      {
+        "id": 20,
+        "type": "PG",
+        "typeLabel": "Pilihan Ganda Biasa",
+        "topic": "Sistem Persamaan Linear Dua Variabel (SPLDV)",
+        "question": "Di sebuah koperasi sekolah, harga 2 buku tulis dan 3 pulpen adalah Rp21.000, sedangkan harga 3 buku tulis dan 2 pulpen adalah Rp24.000. Berapakah harga untuk membeli 1 buku tulis dan 1 pulpen?",
+        "options": [
+          { "key": "A", "text": "Rp10.000" },
+          { "key": "B", "text": "Rp11.000" },
+          { "key": "C", "text": "Rp8.000" },
+          { "key": "D", "text": "Rp9.000" },
+          { "key": "E", "text": "Rp12.000" }
+        ],
+        "correct": ["D"],
+        "explanation": "2b + 3p = 21.000 dan 3b + 2p = 24.000. Jumlahkan kedua persamaan: 5b + 5p = 45.000 -> bagi 5: b + p = Rp9.000."
+      },
+      {
+        "id": 21,
+        "type": "PGK",
+        "typeLabel": "PG Kompleks (>1 Jawaban)",
+        "topic": "Sistem Pertidaksamaan & Daerah Penyelesaian",
+        "question": "Diberikan sistem pertidaksamaan x + y ≤ 7, 2x + y ≤ 10, x ≥ 0, dan y ≥ 0. Pilihlah SEMUA titik yang berada di dalam / memenuhi seluruh pertidaksamaan pada sistem tersebut! (Dapat memilih lebih dari 1 opsi)",
+        "options": [
+          { "key": "A", "text": "Titik (2, 3) karena 2 + 3 = 5 ≤ 7, 2(2) + 3 = 7 ≤ 10, x ≥ 0, dan y ≥ 0" },
+          { "key": "B", "text": "Titik (1, 4) karena 1 + 4 = 5 ≤ 7, 2(1) + 4 = 6 ≤ 10, x ≥ 0, dan y ≥ 0" },
+          { "key": "C", "text": "Titik (4, 1) karena 4 + 1 = 5 ≤ 7, 2(4) + 1 = 9 ≤ 10, x ≥ 0, dan y ≥ 0" },
+          { "key": "D", "text": "Titik (6, 3) karena 6 + 3 = 9 ≤ 7" }
+        ],
+        "correct": ["A", "B", "C"],
+        "explanation": "Titik (2, 3), (1, 4), dan (4, 1) semuanya memenuhi x+y≤7, 2x+y≤10, x≥0, dan y≥0. Titik (6, 3) salah karena 6 + 3 = 9 > 7."
+      },
+      {
+        "id": 22,
+        "type": "PGK",
+        "typeLabel": "PG Kompleks (>1 Jawaban)",
+        "topic": "Jenis Solusi SPLDV",
+        "question": "Perhatikan beberapa pasangan sistem persamaan linear dua variabel berikut: (1) x + 2y = 6 dan x + 2y = 10; (2) x + y = 4 dan x + y = 4; (3) x + y = 5 dan 2x - y = 4. Pilihlah SEMUA pernyataan yang BENAR mengenai pasangan SPLDV tersebut! (Dapat memilih lebih dari 1 opsi)",
+        "options": [
+          { "key": "A", "text": "Pasangan (1) tidak memiliki penyelesaian karena koefisien sama tetapi konstanta berbeda (garis sejajar)" },
+          { "key": "B", "text": "Pasangan (2) memiliki tak hingga penyelesaian karena kedua persamaannya sama/ekivalen" },
+          { "key": "C", "text": "Pasangan (3) memiliki tepat satu penyelesaian tunggal" },
+          { "key": "D", "text": "Pasangan (2) tidak memiliki penyelesaian sama sekali" }
+        ],
+        "correct": ["A", "B", "C"],
+        "explanation": "Garis sejajar berbeda (x+2y=6 dan x+2y=10) tidak berpotongan (A benar); garis berimpit (x+y=4 dan x+y=4) memiliki tak hingga titik potong (B benar); garis berpotongan di satu titik memiliki 1 solusi (C benar)."
+      },
+      {
+        "id": 23,
+        "type": "PGK",
+        "typeLabel": "PG Kompleks (>1 Jawaban)",
+        "topic": "Model Matematika Program Linear",
+        "question": "Sebuah tempat penitipan sepeda dan motor menampung paling banyak 80 kendaraan. Misalkan banyak sepeda dinyatakan dengan x dan banyak motor dinyatakan dengan y. Pilihlah SEMUA model pertidaksamaan matematika yang sesuai dengan batasan cerita tersebut! (Dapat memilih lebih dari 1 opsi)",
+        "options": [
+          { "key": "A", "text": "x + y ≤ 80" },
+          { "key": "B", "text": "x ≥ 0" },
+          { "key": "C", "text": "y ≥ 0" },
+          { "key": "D", "text": "x + y ≥ 80" }
+        ],
+        "correct": ["A", "B", "C"],
+        "explanation": "Kapasitas paling banyak 80 dinyatakan sebagai x + y ≤ 80, sedangkan jumlah kendaraan tidak mungkin negatif sehingga x ≥ 0 dan y ≥ 0."
+      },
+      {
+        "id": 24,
+        "type": "PGK",
+        "typeLabel": "PG Kompleks (>1 Jawaban)",
+        "topic": "Ciri Khas & Bentuk Umum SPLDV",
+        "question": "Dalam mempelajari Sistem Persamaan Linear Dua Variabel (SPLDV), siswa mengidentifikasi ciri-ciri utama SPLDV. Pilihlah SEMUA pernyataan yang TEPAT tentang ciri khas SPLDV! (Dapat memilih lebih dari 1 opsi)",
+        "options": [
+          { "key": "A", "text": "Terdiri atas dua persamaan linear dua variabel yang saling berkaitan" },
+          { "key": "B", "text": "Memuat dua variabel (misalnya x dan y) yang masing-masing berpangkat satu" },
+          { "key": "C", "text": "Menggunakan tanda sama dengan (=) pada setiap persamaannya" },
+          { "key": "D", "text": "Wajib memuat variabel berpangkat dua (seperti x²) pada salah satu persamaannya" }
+        ],
+        "correct": ["A", "B", "C"],
+        "explanation": "SPLDV terdiri atas dua persamaan linear dengan dua variabel berpangkat satu dan tanda sama dengan (=), bukan persamaan kuadrat."
+      },
+      {
+        "id": 25,
+        "type": "PGK",
+        "typeLabel": "PG Kompleks (>1 Jawaban)",
+        "topic": "Bangun Ruang & Pengukuran",
+        "question": "Sebuah limas segi empat alas persegi bersisi 12 cm dan tinggi 10 cm memiliki volume 480 cm³, sedangkan kerucut berjari-jari 14 cm dan garis pelukis 15 cm memiliki luas selimut 660 cm² (π = 22/7). Pilihlah SEMUA pernyataan yang BENAR! (Dapat memilih lebih dari 1 opsi)",
+        "options": [
+          { "key": "A", "text": "Volume limas segi empat tersebut adalah 480 cm³" },
+          { "key": "B", "text": "Luas selimut kerucut tersebut adalah 660 cm²" },
+          { "key": "C", "text": "Luas alas limas berbentuk persegi tersebut adalah 144 cm²" },
+          { "key": "D", "text": "Volume limas segi empat tersebut adalah 1.440 cm³" }
+        ],
+        "correct": ["A", "B", "C"],
+        "explanation": "Luas alas = 12 × 12 = 144 cm², volume limas = 1/3 × 144 × 10 = 480 cm³, dan luas selimut kerucut = 22/7 × 14 × 15 = 660 cm²."
+      },
+      {
+        "id": 26,
+        "type": "BS",
+        "typeLabel": "Benar / Salah",
+        "topic": "Penjumlahan Desimal & Satuan Panjang",
+        "question": "Pernyataan: Panjang papan 3,75 m ditambah 250 cm sama dengan 6,25 m. Apakah pernyataan ini Benar atau Salah?",
+        "options": [
+          { "key": "Benar", "text": "Benar — 3,75 m + 2,50 m = 6,25 m" },
+          { "key": "Salah", "text": "Salah — Hasil penjumlahannya bukan 6,25 m" }
+        ],
+        "correct": ["Benar"],
+        "explanation": "Benar. Karena 250 cm = 2,50 m, maka 3,75 m + 2,50 m = 6,25 m."
+      },
+      {
+        "id": 27,
+        "type": "BS",
+        "typeLabel": "Benar / Salah",
+        "topic": "Persamaan Eksponen",
+        "question": "Pernyataan: Nilai x yang memenuhi persamaan 2^(x + 2) = 32 adalah 5. Apakah pernyataan ini Benar atau Salah?",
+        "options": [
+          { "key": "Benar", "text": "Benar — Nilai x adalah 5" },
+          { "key": "Salah", "text": "Salah — Nilai x yang tepat adalah 3 (karena x + 2 = 5 -> x = 3)" }
+        ],
+        "correct": ["Salah"],
+        "explanation": "Salah. Karena 32 = 2^5, maka x + 2 = 5 sehingga x = 3, bukan 5."
+      },
+      {
+        "id": 28,
+        "type": "BS",
+        "typeLabel": "Benar / Salah",
+        "topic": "Bilangan Berpangkat Pecahan",
+        "question": "Pernyataan: Nilai dari 64^(2/3) sama dengan 16. Apakah pernyataan ini Benar atau Salah?",
+        "options": [
+          { "key": "Benar", "text": "Benar — (4^3)^(2/3) = 4^2 = 16" },
+          { "key": "Salah", "text": "Salah — Hasil dari 64^(2/3) bukan 16" }
+        ],
+        "correct": ["Benar"],
+        "explanation": "Benar. 64^(2/3) = (4^3)^(2/3) = 4^2 = 16."
+      },
+      {
+        "id": 29,
+        "type": "BS",
+        "typeLabel": "Benar / Salah",
+        "topic": "Pertidaksamaan Linear Satu Variabel",
+        "question": "Pernyataan: Untuk pertidaksamaan 3(x + 2) - 4 > x + 10, himpunan penyelesaiannya adalah x < 4. Apakah pernyataan ini Benar atau Salah?",
+        "options": [
+          { "key": "Benar", "text": "Benar — Penyelesaiannya adalah x < 4" },
+          { "key": "Salah", "text": "Salah — Penyelesaian yang tepat adalah x > 4" }
+        ],
+        "correct": ["Salah"],
+        "explanation": "Salah. Penyederhanaan menghasilkan 2x > 8 sehingga penyelesaiannya adalah x > 4."
+      },
+      {
+        "id": 30,
+        "type": "BS",
+        "typeLabel": "Benar / Salah",
+        "topic": "SPLDV",
+        "question": "Pernyataan: Jika 2 buku dan 3 pulpen berharga Rp21.000 serta 3 buku dan 2 pulpen berharga Rp24.000, maka harga 1 buku dan 1 pulpen adalah Rp9.000. Apakah pernyataan ini Benar atau Salah?",
+        "options": [
+          { "key": "Benar", "text": "Benar — 5(b + p) = 45.000 -> b + p = Rp9.000" },
+          { "key": "Salah", "text": "Salah — Harga 1 buku dan 1 pulpen bukan Rp9.000" }
+        ],
+        "correct": ["Benar"],
+        "explanation": "Benar. Menjumlahkan kedua persamaan memberi 5b + 5p = Rp45.000, lalu dibagi 5 menjadi b + p = Rp9.000."
+      }
+    ];
+
+    const state = {
+      currentIndex: 0,
+      selectedType: "ALL",
+      answers: {},
+      pendingMulti: {}
+    };
+
+    const questionNavGrid = document.getElementById("questionNavGrid");
+    const questionContainer = document.getElementById("questionContainer");
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const answeredDisplay = document.getElementById("answeredDisplay");
+    const progressLabel = document.getElementById("progressLabel");
+    const accuracyLabel = document.getElementById("accuracyLabel");
+    const progressBar = document.getElementById("progressBar");
+    const visibleCountLabel = document.getElementById("visibleCountLabel");
+    const prevQuestionBtn = document.getElementById("prevQuestionBtn");
+    const nextQuestionBtn = document.getElementById("nextQuestionBtn");
+    const finalSummaryCard = document.getElementById("finalSummaryCard");
+    const finalDesc = document.getElementById("finalDesc");
+    const reviewFirstBtn = document.getElementById("reviewFirstBtn");
+    const resetModal = document.getElementById("resetModal");
+    const openResetBtn = document.getElementById("openResetBtn");
+    const cancelResetBtn = document.getElementById("cancelResetBtn");
+    const confirmResetBtn = document.getElementById("confirmResetBtn");
+
+    function getFilteredQuestions() {
+      if (state.selectedType === "ALL") return QUESTIONS;
+      return QUESTIONS.filter((q) => q.type === state.selectedType);
+    }
+
+    function arraysEqualSet(a, b) {
+      if (!Array.isArray(a) || !Array.isArray(b)) return false;
+      if (a.length !== b.length) return false;
+      const setA = new Set(a);
+      return b.every((item) => setA.has(item));
+    }
+
+    function updateStats() {
+      const totalQuestions = QUESTIONS.length;
+      const answeredIds = Object.keys(state.answers);
+      const answeredCount = answeredIds.length;
+      const correctCount = answeredIds.filter((id) => state.answers[id].isCorrect).length;
+
+      scoreDisplay.innerHTML = `${correctCount} <span class="text-sm font-semibold text-indigo-200">/ ${totalQuestions}</span>`;
+      answeredDisplay.innerHTML = `${answeredCount} <span class="text-sm font-semibold text-indigo-200">/ ${totalQuestions}</span>`;
+
+      const progressPct = Math.round((answeredCount / totalQuestions) * 100);
+      const accuracyPct = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+
+      progressLabel.textContent = `Progres Pengerjaan: ${progressPct}%`;
+      accuracyLabel.textContent = `Akurasi Jawaban: ${accuracyPct}%`;
+      progressBar.style.width = `${progressPct}%`;
+
+      if (answeredCount === totalQuestions) {
+        finalSummaryCard.classList.remove("hidden");
+        finalDesc.textContent = `Anda memperoleh skor ${correctCount} dari ${totalQuestions} soal (${accuracyPct}% akurasi). Anda dapat meninjau kembali pembahasan tiap soal atau mereset untuk latihan ulang.`;
+      } else {
+        finalSummaryCard.classList.add("hidden");
+      }
+    }
+
+    function renderNavigation(filtered) {
+      questionNavGrid.innerHTML = "";
+      visibleCountLabel.textContent = `${filtered.length} Soal Tampil`;
+
+      const activeQuestion = filtered[Math.min(state.currentIndex, Math.max(0, filtered.length - 1))];
+
+      filtered.forEach((q, idx) => {
+        const ans = state.answers[q.id];
+        const isCurrent = activeQuestion && activeQuestion.id === q.id;
+
+        let btnClasses = "h-10 rounded-xl text-xs font-bold border transition flex items-center justify-center cursor-pointer ";
+        if (ans) {
+          btnClasses += ans.isCorrect
+            ? "bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700 "
+            : "bg-rose-500 text-white border-rose-600 hover:bg-rose-600 ";
+        } else {
+          btnClasses += "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200 ";
+        }
+
+        if (isCurrent) {
+          btnClasses += "ring-2 ring-amber-400 ring-offset-1";
+        }
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = btnClasses;
+        btn.textContent = q.id;
+        btn.title = `Soal No. ${q.id} (${q.typeLabel})`;
+        btn.addEventListener("click", () => {
+          state.currentIndex = idx;
+          renderAll();
+          questionContainer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+        questionNavGrid.appendChild(btn);
+      });
+    }
+
+    function renderQuestion(filtered) {
+      if (state.currentIndex >= filtered.length) state.currentIndex = 0;
+      if (state.currentIndex < 0) state.currentIndex = 0;
+
+      const q = filtered[state.currentIndex];
+      const existingAnswer = state.answers[q.id];
+      const isSubmitted = Boolean(existingAnswer);
+
+      let badgeColor = "bg-indigo-100 text-indigo-900";
+      if (q.type === "PGK") badgeColor = "bg-violet-100 text-violet-900";
+      if (q.type === "BS") badgeColor = "bg-amber-100 text-amber-900";
+
+      if (q.type === "PGK" && !state.pendingMulti[q.id]) {
+        state.pendingMulti[q.id] = existingAnswer ? [...existingAnswer.selected] : [];
+      }
+
+      let optionsHtml = "";
+
+      if (q.type === "PG" || q.type === "BS") {
+        optionsHtml = `<div class="space-y-2.5 mt-5">`;
+        q.options.forEach((opt) => {
+          const isSelected = existingAnswer && existingAnswer.selected.includes(opt.key);
+          const isCorrectKey = q.correct.includes(opt.key);
+
+          let cardStyle = "border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800";
+          let keyBadgeStyle = "bg-slate-100 text-slate-700 border-slate-300";
+
+          if (isSubmitted) {
+            if (isCorrectKey) {
+              cardStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500";
+              keyBadgeStyle = "bg-emerald-600 text-white border-emerald-600";
+            } else if (isSelected && !isCorrectKey) {
+              cardStyle = "border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500";
+              keyBadgeStyle = "bg-rose-600 text-white border-rose-600";
+            } else {
+              cardStyle = "border-slate-200 bg-slate-50/70 text-slate-500 opacity-80";
+            }
+          }
+
+          optionsHtml += `
+            <button type="button" data-opt="${opt.key}" class="single-opt-btn w-full text-left p-3.5 sm:p-4 rounded-xl border ${cardStyle} transition flex items-start gap-3.5 cursor-pointer">
+              <span class="px-2.5 min-w-7 h-7 rounded-lg border ${keyBadgeStyle} text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                ${opt.key}
+              </span>
+              <span class="text-sm sm:text-[15px] leading-relaxed font-medium">${opt.text}</span>
+            </button>
+          `;
+        });
+        optionsHtml += `</div>`;
+      } else if (q.type === "PGK") {
+        const currentSelected = isSubmitted ? existingAnswer.selected : state.pendingMulti[q.id];
+        optionsHtml = `<div class="space-y-2.5 mt-5">`;
+        q.options.forEach((opt) => {
+          const checked = currentSelected.includes(opt.key);
+          const isCorrectKey = q.correct.includes(opt.key);
+
+          let cardStyle = checked
+            ? "border-violet-500 bg-violet-50/70 text-violet-950 ring-1 ring-violet-500"
+            : "border-slate-200 bg-white hover:border-violet-300 hover:bg-slate-50 text-slate-800";
+          let boxStyle = checked
+            ? "bg-violet-600 border-violet-600 text-white"
+            : "bg-white border-slate-300 text-transparent";
+
+          if (isSubmitted) {
+            if (isCorrectKey) {
+              cardStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500";
+              boxStyle = "bg-emerald-600 border-emerald-600 text-white";
+            } else if (checked && !isCorrectKey) {
+              cardStyle = "border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500";
+              boxStyle = "bg-rose-600 border-rose-600 text-white";
+            } else {
+              cardStyle = "border-slate-200 bg-slate-50/70 text-slate-500 opacity-80";
+            }
+          }
+
+          optionsHtml += `
+            <button type="button" data-opt="${opt.key}" class="multi-opt-btn w-full text-left p-3.5 sm:p-4 rounded-xl border ${cardStyle} transition flex items-start gap-3.5 cursor-pointer">
+              <span class="w-6 h-6 rounded-md border ${boxStyle} flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">
+                ✓
+              </span>
+              <span class="w-6 h-6 rounded-md bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                ${opt.key}
+              </span>
+              <span class="text-sm sm:text-[15px] leading-relaxed font-medium">${opt.text}</span>
+            </button>
+          `;
+        });
+        optionsHtml += `</div>`;
+
+        optionsHtml += `
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs text-slate-500">
+              Terpilih: <strong>${currentSelected.length > 0 ? currentSelected.join(", ") : "Belum ada"}</strong>
+            </span>
+            <button id="checkMultiBtn" type="button" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold shadow-xs transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" ${currentSelected.length === 0 ? "disabled" : ""}>
+              ${isSubmitted ? "Perbarui & Cek Jawaban" : "Cek Jawaban"}
+            </button>
+          </div>
+        `;
+      }
+
+      let explanationHtml = "";
+      if (isSubmitted) {
+        const correctLabels = q.correct.join(", ");
+        const statusBanner = existingAnswer.isCorrect
+          ? `<div class="flex items-center gap-2 text-emerald-800 font-bold text-sm">
+               <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs">✓</span>
+               <span>Jawaban Tepat! (+1 Poin)</span>
+             </div>`
+          : `<div class="flex items-center gap-2 text-rose-800 font-bold text-sm">
+               <span class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs">!</span>
+               <span>Jawaban Belum Tepat • Kunci: ${correctLabels}</span>
+             </div>`;
+
+        explanationHtml = `
+          <div class="mt-6 rounded-2xl border ${existingAnswer.isCorrect ? "border-emerald-200 bg-emerald-50/60" : "border-amber-200 bg-amber-50/70"} p-4 sm:p-5">
+            ${statusBanner}
+            <p class="mt-2.5 text-sm text-slate-700 leading-relaxed">
+              <strong class="text-slate-900">Pembahasan:</strong> ${q.explanation}
+            </p>
+          </div>
+        `;
+      }
+
+      questionContainer.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold">
+              Soal No. ${q.id}
+            </span>
+            <span class="px-3 py-1 rounded-full ${badgeColor} text-xs font-bold">
+              ${q.typeLabel}
+            </span>
+          </div>
+          <span class="text-xs font-semibold text-indigo-900 bg-indigo-50 px-3 py-1 rounded-full">
+            ${q.topic}
+          </span>
+        </div>
+
+        <h3 class="mt-5 text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+          ${q.question}
+        </h3>
+
+        ${optionsHtml}
+
+        ${explanationHtml}
+      `;
+
+      if (q.type === "PG" || q.type === "BS") {
+        document.querySelectorAll(".single-opt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosen = btn.getAttribute("data-opt");
+            const isCorrect = arraysEqualSet([chosen], q.correct);
+            state.answers[q.id] = {
+              selected: [chosen],
+              isCorrect
+            };
+            renderAll();
+          });
+        });
+      } else if (q.type === "PGK") {
+        document.querySelectorAll(".multi-opt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosen = btn.getAttribute("data-opt");
+            const current = state.pendingMulti[q.id] || [];
+            if (current.includes(chosen)) {
+              state.pendingMulti[q.id] = current.filter((item) => item !== chosen);
+            } else {
+              state.pendingMulti[q.id] = [...current, chosen];
+            }
+            renderQuestion(filtered);
+          });
+        });
+
+        const checkBtn = document.getElementById("checkMultiBtn");
+        if (checkBtn) {
+          checkBtn.addEventListener("click", () => {
+            const chosenArr = state.pendingMulti[q.id] || [];
+            if (chosenArr.length === 0) return;
+            const isCorrect = arraysEqualSet(chosenArr, q.correct);
+            state.answers[q.id] = {
+              selected: [...chosenArr],
+              isCorrect
+            };
+            renderAll();
+          });
+        }
+      }
+
+      prevQuestionBtn.disabled = state.currentIndex <= 0;
+      nextQuestionBtn.disabled = state.currentIndex >= filtered.length - 1;
+    }
+
+    function syncFilterButtons() {
+      document.querySelectorAll(".type-filter-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-type") === state.selectedType;
+        btn.className = active
+          ? "type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-800 text-white shadow-xs transition cursor-pointer"
+          : "type-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+      });
+    }
+
+    function renderAll() {
+      const filtered = getFilteredQuestions();
+      updateStats();
+      renderNavigation(filtered);
+      renderQuestion(filtered);
+    }
+
+    document.querySelectorAll(".type-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedType = btn.getAttribute("data-type");
+        state.currentIndex = 0;
+        syncFilterButtons();
+        renderAll();
+      });
+    });
+
+    prevQuestionBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        renderAll();
+      }
+    });
+
+    nextQuestionBtn.addEventListener("click", () => {
+      const filtered = getFilteredQuestions();
+      if (state.currentIndex < filtered.length - 1) {
+        state.currentIndex += 1;
+        renderAll();
+      }
+    });
+
+    reviewFirstBtn.addEventListener("click", () => {
+      state.selectedType = "ALL";
+      state.currentIndex = 0;
+      syncFilterButtons();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    openResetBtn.addEventListener("click", () => {
+      resetModal.classList.remove("hidden");
+      resetModal.classList.add("flex");
+    });
+
+    cancelResetBtn.addEventListener("click", () => {
+      resetModal.classList.add("hidden");
+      resetModal.classList.remove("flex");
+    });
+
+    confirmResetBtn.addEventListener("click", () => {
+      state.answers = {};
+      state.pendingMulti = {};
+      state.currentIndex = 0;
+      state.selectedType = "ALL";
+      syncFilterButtons();
+      resetModal.classList.add("hidden");
+      resetModal.classList.remove("flex");
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
