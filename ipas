@@ -1,0 +1,1533 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Interaktif PSAS Projek IPAS Kelas X</title>
+  <!-- Memuat Tailwind CSS dan font Inter agar tampilan bersih dan responsif di HP maupun laptop -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .option-btn {
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+    .nav-pill {
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-pill:hover {
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Header Utama & Ringkasan Progres -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 mb-1">
+              <span>PSAS Semester Ganjil 2026/2027</span>
+              <span>•</span>
+              <span>Projek IPAS Kelas X</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+              Latihan Interaktif 30 Soal Siap Klik
+            </h1>
+          </div>
+          <div class="flex items-center gap-2 self-start sm:self-auto">
+            <button
+              id="btn-open-summary"
+              type="button"
+              onclick="openSummaryModal()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition cursor-pointer"
+            >
+              Rekap Hasil
+            </button>
+            <button
+              id="btn-open-reset"
+              type="button"
+              onclick="openResetModal()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 transition cursor-pointer"
+            >
+              Reset Kuis
+            </button>
+          </div>
+        </div>
+
+        <!-- Bar Statistik Skor, Terjawab, Akurasi, dan Progress Bar -->
+        <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+          <div class="bg-slate-50 border border-slate-200/90 rounded-xl px-3 py-2">
+            <div class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Skor Saat Ini</div>
+            <div id="stat-score" class="text-base sm:text-lg font-extrabold text-blue-700 mt-0.5">0 / 30</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/90 rounded-xl px-3 py-2">
+            <div class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Soal Terjawab</div>
+            <div id="stat-answered" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">0 / 30</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/90 rounded-xl px-3 py-2">
+            <div class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Akurasi</div>
+            <div id="stat-accuracy" class="text-base sm:text-lg font-extrabold text-emerald-600 mt-0.5">0%</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/90 rounded-xl px-3 py-2">
+            <div class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Posisi Soal</div>
+            <div id="stat-position" class="text-base sm:text-lg font-extrabold text-slate-800 mt-0.5">No. 1</div>
+          </div>
+        </div>
+
+        <div class="mt-3">
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+      <!-- Panel Filter Jenis Soal & Navigasi Nomor 1-30 -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Filter Jenis Soal</h2>
+          </div>
+          <div class="flex flex-wrap gap-2" id="filter-buttons">
+            <button
+              type="button"
+              data-filter="all"
+              onclick="setFilter('all')"
+              class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer"
+            >
+              Semua (1–30)
+            </button>
+            <button
+              type="button"
+              data-filter="single"
+              onclick="setFilter('single')"
+              class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer"
+            >
+              Pilihan Biasa (1–20)
+            </button>
+            <button
+              type="button"
+              data-filter="multi"
+              onclick="setFilter('multi')"
+              class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer"
+            >
+              Lebih dari 1 Jawaban (21–25)
+            </button>
+            <button
+              type="button"
+              data-filter="tf"
+              onclick="setFilter('tf')"
+              class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer"
+            >
+              Benar / Salah (26–30)
+            </button>
+          </div>
+        </div>
+
+        <!-- Navigasi Nomor Soal 1-30 -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Navigasi Nomor Soal</span>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-600">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-blue-600 inline-block"></span> Aktif
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-emerald-100 border border-emerald-500 inline-block"></span> Benar
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-rose-100 border border-rose-500 inline-block"></span> Salah
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-slate-100 border border-slate-300 inline-block"></span> Belum Dijawab
+              </span>
+            </div>
+          </div>
+          <div id="question-nav" class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-15 gap-1.5"></div>
+        </div>
+      </section>
+
+      <!-- Kartu Soal Aktif -->
+      <section id="question-card" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <!-- Diisi secara dinamis oleh JavaScript -->
+      </section>
+
+      <!-- Tombol Navigasi Sebelumnya / Berikutnya -->
+      <div class="flex items-center justify-between gap-3 pt-1">
+        <button
+          id="btn-prev"
+          type="button"
+          onclick="goPrev()"
+          class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+        >
+          ← Sebelumnya
+        </button>
+        <div id="completion-banner-hint" class="hidden sm:block text-xs font-medium text-slate-500 text-center">
+          Klik langsung pada opsi jawaban untuk melihat status dan pembahasan.
+        </div>
+        <button
+          id="btn-next"
+          type="button"
+          onclick="goNext()"
+          class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition cursor-pointer"
+        >
+          Berikutnya →
+        </button>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-8">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <span>Kuis Interaktif Projek IPAS Kelas X • Persiapan PSAS Semester Ganjil 2026/2027</span>
+        <span>30 Soal: 1–20 Pilihan Biasa • 21–25 Lebih dari 1 Jawaban • 26–30 Benar/Salah</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal Rekap Hasil Akhir / Ringkasan Skor -->
+  <div id="summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-[1px] p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="summary-badge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 mb-1">
+            Rekap Hasil Latihan
+          </span>
+          <h3 class="text-xl font-extrabold text-slate-900">Ringkasan Capaian Kuis</h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeSummaryModal()"
+          class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none p-1 cursor-pointer"
+          aria-label="Tutup modal rekap"
+        >
+          &times;
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-3">
+          <div class="text-xs font-medium text-blue-700">Skor Benar</div>
+          <div id="modal-score" class="text-2xl font-extrabold text-blue-900 mt-0.5">0/30</div>
+        </div>
+        <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3">
+          <div class="text-xs font-medium text-emerald-700">Akurasi</div>
+          <div id="modal-accuracy" class="text-2xl font-extrabold text-emerald-900 mt-0.5">0%</div>
+        </div>
+        <div class="bg-slate-100 border border-slate-200 rounded-xl p-3">
+          <div class="text-xs font-medium text-slate-600">Terjawab</div>
+          <div id="modal-answered" class="text-2xl font-extrabold text-slate-900 mt-0.5">0/30</div>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-sm">
+        <div class="font-bold text-slate-800">Rincian per Jenis Soal:</div>
+        <div class="flex justify-between text-slate-700">
+          <span>Pilihan Ganda Biasa (No. 1–20)</span>
+          <span id="breakdown-single" class="font-semibold">0 / 20 benar</span>
+        </div>
+        <div class="flex justify-between text-slate-700">
+          <span>Pilihan Lebih dari 1 Jawaban (No. 21–25)</span>
+          <span id="breakdown-multi" class="font-semibold">0 / 5 benar</span>
+        </div>
+        <div class="flex justify-between text-slate-700">
+          <span>Benar / Salah (No. 26–30)</span>
+          <span id="breakdown-tf" class="font-semibold">0 / 5 benar</span>
+        </div>
+      </div>
+
+      <p id="summary-feedback" class="text-sm text-slate-600 leading-relaxed"></p>
+
+      <div class="flex flex-wrap justify-end gap-2.5 pt-1">
+        <button
+          type="button"
+          onclick="closeSummaryModal()"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer"
+        >
+          Tinjau Soal
+        </button>
+        <button
+          type="button"
+          onclick="closeSummaryModal(); openResetModal();"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition cursor-pointer"
+        >
+          Ulangi dari Awal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Reset Kuis -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-[1px] p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center font-extrabold text-lg shrink-0">
+          !
+        </div>
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Konfirmasi Reset Kuis</h3>
+          <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+            Apakah Anda yakin ingin menghapus semua jawaban dan mengatur ulang skor menjadi 0? Tindakan ini tidak dapat dibatalkan.
+          </p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button
+          type="button"
+          onclick="closeResetModal()"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          type="button"
+          onclick="confirmResetQuiz()"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer"
+        >
+          Ya, Reset Kuis
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Bank 30 Soal Latihan PSAS Projek IPAS Kelas X
+     * - Nomor 1-20: type "single" (Pilihan Ganda Biasa, 1 jawaban benar)
+     * - Nomor 21-25: type "multi" (Pilihan Ganda Lebih dari 1 Jawaban, pilih semua yang benar lalu klik Periksa Jawaban)
+     * - Nomor 26-30: type "tf" (Benar / Salah, klik Benar atau Salah langsung tampil status & pembahasan)
+     */
+    const QUESTIONS = [
+      // ==================== BAGIAN A: PILIHAN GANDA BIASA (1-20) ====================
+      {
+        id: 1,
+        type: "single",
+        topic: "A. Makhluk Hidup dan Lingkungannya • Rantai Makanan & Dampak Trofik",
+        question: "Di ekosistem sawah, padi dimakan belalang, belalang dimakan katak, katak dimakan ular, dan ular dimangsa elang. Akibat penyemprotan insektisida secara berlebihan, populasi belalang menurun drastis. Dampak awal yang paling mungkin terjadi dalam rantai makanan tersebut adalah ....",
+        options: [
+          "populasi katak menurun karena sumber makanannya berkurang",
+          "populasi padi langsung punah karena tidak ada pemakan",
+          "populasi elang meningkat tajam karena ular bertambah banyak",
+          "bakteri pengurai berubah peran menjadi produsen utama",
+          "ular beradaptasi menjadi pemakan tumbuhan padi"
+        ],
+        correct: 0,
+        explanation: "Penurunan populasi belalang secara tajam mengurangi ketersediaan makanan bagi katak (konsumen tingkat II), sehingga populasi katak cenderung menurun sebagai dampak trofik awal."
+      },
+      {
+        id: 2,
+        type: "single",
+        topic: "A. Makhluk Hidup dan Lingkungannya • Kualitas Air (DO, pH & Suhu)",
+        question: "Setelah hujan lebat mengguyur kolam budidaya ikan nila, pengukuran menunjukkan suhu air turun, pH menjadi 5,8, dan kadar oksigen terlarut (DO) hanya 2 mg/L. Ikan-ikan terlihat sering berenang ke permukaan air. Penjelasan yang paling tepat untuk fenomena tersebut adalah ....",
+        options: [
+          "ikan kekurangan oksigen terlarut untuk proses respirasi sel",
+          "ikan melakukan proses fotosintesis di permukaan air",
+          "air hujan mengubah ikan menjadi organisme anaerob",
+          "kadar oksigen tinggi merusak lapisan sisik ikan",
+          "perubahan pH tidak memengaruhi metabolisme ikan"
+        ],
+        correct: 0,
+        explanation: "Kadar oksigen terlarut (DO) yang rendah (2 mg/L) menghambat respirasi seluler ikan di dalam air, sehingga ikan sering muncul ke permukaan untuk memperoleh oksigen."
+      },
+      {
+        id: 3,
+        type: "single",
+        topic: "A. Makhluk Hidup dan Lingkungannya • Simbiosis Rhizobium & Fiksasi Nitrogen",
+        question: "Petani menerapkan sistem tumpangsari dengan menanam kacang tanah di antara tanaman jagung. Pada akar kacang tanah terdapat bintil akar yang dihuni bakteri Rhizobium sp. Interaksi ini menguntungkan bagi kesuburan lahan karena ....",
+        options: [
+          "bakteri mendapat tempat hidup dan tanaman memperoleh senyawa nitrogen hasil fiksasi",
+          "bakteri menyerap seluruh hasil fotosintesis tanpa memberi manfaat bagi tanaman",
+          "akar kacang tanah memangsa bakteri untuk memperoleh energi cahaya",
+          "tanaman jagung mengubah gas nitrogen bebas langsung menjadi karbohidrat",
+          "bakteri membusukkan akar kacang tanah hingga tanaman mati"
+        ],
+        correct: 0,
+        explanation: "Simbiosis mutualisme antara Rhizobium sp. pada bintil akar legum dengan tanaman inang membantu mengikat nitrogen bebas (N2) menjadi senyawa nitrogen yang menyuburkan tanah, sedangkan bakteri mendapat tempat hidup dan nutrisi."
+      },
+      {
+        id: 4,
+        type: "single",
+        topic: "A. Makhluk Hidup dan Lingkungannya • Bioakumulasi & Biomagnifikasi Merkuri",
+        question: "Limbah logam berat merkuri (Hg) mencemari perairan dan masuk ke rantai makanan dengan urutan: fitoplankton → zooplankton → ikan kecil → ikan besar → burung pemakan ikan. Organisme yang berisiko memiliki konsentrasi merkuri tertinggi di dalam tubuhnya adalah ....",
+        options: [
+          "fitoplankton",
+          "zooplankton",
+          "ikan kecil",
+          "ikan besar",
+          "burung pemakan ikan"
+        ],
+        correct: 4,
+        explanation: "Melalui biomagnifikasi, konsentrasi zat pencemar persisten seperti merkuri meningkat pada tingkat trofik yang lebih tinggi, sehingga konsumen puncak (burung pemakan ikan) menerima kadar tertinggi."
+      },
+      {
+        id: 5,
+        type: "single",
+        topic: "A. Makhluk Hidup dan Lingkungannya • Fermentasi & Eco-Enzyme",
+        question: "Kantin sekolah menghasilkan banyak limbah organik berupa kulit buah dan potongan sayuran segar setiap hari. Pengolahan bioteknologi sederhana yang paling tepat dan ramah lingkungan untuk mengelola limbah tersebut adalah ....",
+        options: [
+          "mencampurnya dengan sampah plastik lalu membakarnya di halaman belakang",
+          "memfermentasikannya bersama gula merah/molase dan air secara terkontrol menjadi eco-enzyme",
+          "membuang seluruh limbah langsung ke saluran sungai agar terbawa arus",
+          "menumpuknya di wadah terbuka tanpa perlakuan hingga mengundang lalat",
+          "merendam limbah dalam larutan deterjen pekat sebelum dibuang ke tanah"
+        ],
+        correct: 1,
+        explanation: "Limbah organik kulit buah dan sisa sayuran dapat difermentasi bersama gula merah/molase dan air secara terkontrol untuk menghasilkan eco-enzyme sekaligus mengurangi limbah yang dibuang sembarangan."
+      },
+      {
+        id: 6,
+        type: "single",
+        topic: "B. Zat dan Perubahannya • Unsur, Senyawa & Campuran",
+        question: "Perhatikan empat contoh materi berikut: kawat tembaga, air murni (H2O), udara bersih, dan larutan garam. Pengelompokan materi yang paling tepat berdasarkan komposisi penyusunnya adalah ....",
+        options: [
+          "tembaga termasuk unsur, air murni senyawa, sedangkan udara dan larutan garam campuran",
+          "tembaga termasuk senyawa, air murni unsur, sedangkan udara campuran homogen",
+          "keempat bahan tersebut termasuk kelompok senyawa kimia",
+          "udara termasuk unsur karena wujudnya tidak terlihat oleh mata",
+          "larutan garam termasuk unsur karena bagian penyusunnya tampak seragam"
+        ],
+        correct: 0,
+        explanation: "Kawat tembaga tersusun atas satu jenis atom (unsur), air murni (H2O) tersusun atas unsur-unsur berikatan kimia dengan perbandingan tetap (senyawa), sedangkan udara dan larutan garam merupakan campuran."
+      },
+      {
+        id: 7,
+        type: "single",
+        topic: "B. Zat dan Perubahannya • Model Partikel Padat, Cair & Gas",
+        question: "Hasil pengamatan model partikel tiga zat menunjukkan: zat P memiliki partikel sangat rapat dan teratur yang hanya bergetar di tempat; zat Q memiliki partikel berdekatan namun dapat bergeser satu sama lain; zat R memiliki partikel berjauhan dan bergerak bebas. Urutan wujud zat P, Q, dan R secara berturut-turut adalah ....",
+        options: [
+          "padat, cair, dan gas",
+          "cair, padat, dan gas",
+          "gas, cair, dan padat",
+          "padat, gas, dan cair",
+          "cair, gas, dan padat"
+        ],
+        correct: 0,
+        explanation: "Susunan partikel rapat-teratur dan bergetar di tempat ciri zat padat (P); berdekatan serta dapat bergeser ciri zat cair (Q); berjauhan dan bergerak bebas ciri zat gas (R)."
+      },
+      {
+        id: 8,
+        type: "single",
+        topic: "B. Zat dan Perubahannya • Perubahan Fisika vs Kimia & Kalor",
+        question: "Air yang dipanaskan di dalam panci hingga mendidih akan berubah wujud menjadi uap air. Perubahan tersebut terjadi karena ....",
+        options: [
+          "molekul air terurai menjadi unsur gas hidrogen dan oksigen",
+          "penyerapan kalor meningkatkan energi kinetik partikel sehingga bergerak lebih bebas dan berjauhan",
+          "massa zat cair hilang seluruhnya akibat pemanasan",
+          "air mengalami perubahan kimia menghasilkan zat baru yang berbeda",
+          "gaya tarik-menarik antarpartikel air menjadi semakin kuat dan rapat"
+        ],
+        correct: 1,
+        explanation: "Saat menerima kalor ketika dipanaskan, energi kinetik partikel air meningkat sehingga partikel bergerak lebih bebas dan berubah wujud menjadi uap (perubahan fisika, identitas H2O tetap)."
+      },
+      {
+        id: 9,
+        type: "single",
+        topic: "B. Zat dan Perubahannya • Penurunan Titik Beku & Kalor",
+        question: "Dalam pembuatan es krim tradisional, garam dapur ditaburkan ke dalam bongkahan es batu yang mengelilingi wadah adonan es krim. Fungsi utama penambahan garam tersebut adalah ....",
+        options: [
+          "menurunkan titik beku campuran pendingin hingga di bawah 0°C sehingga adonan melepaskan kalor dan membeku",
+          "menaikkan suhu es batu agar adonan es krim cepat mendidih dan menguap",
+          "bereaksi secara kimia dengan susu untuk membentuk senyawa baru",
+          "mencegah perpindahan kalor dari adonan es krim ke lingkungan",
+          "mengubah es batu menjadi zat padat yang lebih panas daripada adonan"
+        ],
+        correct: 0,
+        explanation: "Penambahan garam menurunkan titik beku campuran es sehingga suhunya dapat turun di bawah 0°C; kalor berpindah dari adonan es krim ke campuran pendingin sehingga adonan membeku."
+      },
+      {
+        id: 10,
+        type: "single",
+        topic: "B. Zat dan Perubahannya • Teknik Pemisahan Campuran",
+        question: "Seorang siswa menyeduh kopi tubruk lalu ingin memisahkan ampas kopi yang tidak larut dari cairan kopinya agar siap diminum. Teknik pemisahan campuran yang paling sesuai diterapkan adalah ....",
+        options: [
+          "distilasi",
+          "filtrasi",
+          "evaporasi",
+          "sublimasi",
+          "kromatografi"
+        ],
+        correct: 1,
+        explanation: "Filtrasi (penyaringan) digunakan untuk memisahkan partikel padatan yang tidak larut (ampas kopi) dari cairan menggunakan media penyaring."
+      },
+      {
+        id: 11,
+        type: "single",
+        topic: "C. Bumi dan Antariksa • Zona Waktu WIB, WITA & WIT",
+        question: "Sebuah konferensi daring antarsekolah dimulai tepat pukul 08.00 WIB. Pada saat yang bersamaan, peserta dari Makassar (WITA) dan Jayapura (WIT) bergabung dalam ruang rapat tersebut. Waktu lokal di Makassar dan Jayapura saat rapat dimulai adalah ....",
+        options: [
+          "08.00 WITA dan 08.00 WIT",
+          "09.00 WITA dan 10.00 WIT",
+          "10.00 WITA dan 09.00 WIT",
+          "07.00 WITA dan 06.00 WIT",
+          "09.00 WITA dan 09.00 WIT"
+        ],
+        correct: 1,
+        explanation: "WITA lebih cepat 1 jam dari WIB (08.00 + 1 jam = 09.00 WITA) dan WIT lebih cepat 2 jam dari WIB (08.00 + 2 jam = 10.00 WIT)."
+      },
+      {
+        id: 12,
+        type: "single",
+        topic: "C. Bumi dan Antariksa • Waktu Kedatangan & Zona Waktu",
+        question: "Pesawat terbang lepas landas dari Bandara Juanda Surabaya pukul 09.20 WIB menuju Denpasar (WITA) dengan lama penerbangan 1 jam 10 menit. Waktu kedatangan pesawat tersebut menurut waktu lokal Denpasar adalah ....",
+        options: [
+          "10.30 WITA",
+          "10.40 WITA",
+          "11.30 WITA",
+          "11.40 WITA",
+          "12.10 WITA"
+        ],
+        correct: 2,
+        explanation: "Waktu tiba dalam WIB = 09.20 + 1 jam 10 menit = 10.30 WIB. Karena Denpasar menggunakan WITA (+1 jam dari WIB), waktu kedatangannya adalah 11.30 WITA."
+      },
+      {
+        id: 13,
+        type: "single",
+        topic: "C. Bumi dan Antariksa • Planet Venus & Efek Rumah Kaca CO2",
+        question: "Planet Venus terletak lebih jauh dari Matahari dibandingkan Planet Merkurius, tetapi suhu permukaan Venus jauh lebih panas dan merata dibandingkan Merkurius. Faktor utama penyebab kondisi tersebut adalah ....",
+        options: [
+          "Venus memiliki atmosfer sangat tebal dan kaya CO2 yang menimbulkan efek rumah kaca ekstrem",
+          "Venus berotasi sangat cepat sehingga gesekan udaranya membakar permukaan planet",
+          "Merkurius memiliki lapisan ozon dan awan tebal yang memantulkan seluruh cahaya Matahari",
+          "inti Planet Venus tersusun atas gas hidrogen yang terus mengalami reaksi fusi",
+          "orbit Venus berbentuk lonjong sehingga selalu menabrak sabuk asteroid"
+        ],
+        correct: 0,
+        explanation: "Atmosfer Venus sangat tebal dan didominasi karbon dioksida (CO2) yang memerangkap radiasi panas secara kuat (efek rumah kaca), membuat suhunya sangat tinggi meski jaraknya lebih jauh dari Matahari dibanding Merkurius."
+      },
+      {
+        id: 14,
+        type: "single",
+        topic: "D. Perilaku Ekonomi • Harga Pokok Produksi (HPP)",
+        question: "Unit produksi Tata Busana membuat satu potong daster dengan kebutuhan kain 1,8 meter seharga Rp28.000 per meter. Biaya benang dan aksesori Rp4.000, upah jahit langsung Rp15.000, serta biaya operasional Rp3.000. Harga Pokok Produksi (HPP) satu daster tersebut adalah ....",
+        options: [
+          "Rp50.400",
+          "Rp65.400",
+          "Rp69.400",
+          "Rp72.400",
+          "Rp75.400"
+        ],
+        correct: 3,
+        explanation: "Biaya kain = 1,8 × Rp28.000 = Rp50.400. Total HPP = Rp50.400 + Rp4.000 + Rp15.000 + Rp3.000 = Rp72.400."
+      },
+      {
+        id: 15,
+        type: "single",
+        topic: "D. Perilaku Ekonomi • Harga Jual & Persentase Laba",
+        question: "Jika Harga Pokok Produksi (HPP) sebuah produk kerajinan adalah Rp80.000 per unit dan produsen menetapkan target laba sebesar 25% dari HPP, maka harga jual produk tersebut adalah ....",
+        options: [
+          "Rp90.000",
+          "Rp95.000",
+          "Rp100.000",
+          "Rp105.000",
+          "Rp110.000"
+        ],
+        correct: 2,
+        explanation: "Laba = 25% × Rp80.000 = Rp20.000. Harga jual = HPP + laba = Rp80.000 + Rp20.000 = Rp100.000."
+      },
+      {
+        id: 16,
+        type: "single",
+        topic: "D. Perilaku Ekonomi • Permintaan, Penawaran & Harga Keseimbangan",
+        question: "Pada musim liburan panjang, jumlah wisatawan yang membeli makanan di kawasan wisata meningkat tajam. Pada waktu bersamaan, banjir memutus jalur distribusi sehingga pasokan bahan pangan ke pasar berkurang. Dampak yang paling mungkin terjadi di pasar adalah ....",
+        options: [
+          "harga keseimbangan makanan cenderung naik",
+          "harga keseimbangan pasti turun karena pembeli ramai",
+          "kurva penawaran bergeser ke kanan akibat banjir",
+          "kurva permintaan bergeser ke kiri karena pasokan kurang",
+          "harga pasar tetap stabil tanpa perubahan apa pun"
+        ],
+        correct: 0,
+        explanation: "Peningkatan permintaan wisatawan dan penurunan pasokan akibat banjir sama-sama memberi tekanan kenaikan pada harga keseimbangan."
+      },
+      {
+        id: 17,
+        type: "single",
+        topic: "D. Perilaku Ekonomi • Biaya Peluang",
+        question: "Setelah lulus SMK, Rani memiliki dua pilihan: bekerja sebagai staf administrasi dengan gaji Rp3.500.000 per bulan atau membuka usaha kuliner mandiri dengan proyeksi laba bersih Rp4.200.000 per bulan. Jika Rani memutuskan membuka usaha kuliner, besarnya biaya peluang (opportunity cost) Rani adalah ....",
+        options: [
+          "Rp700.000",
+          "Rp3.500.000",
+          "Rp4.200.000",
+          "Rp7.700.000",
+          "Rp0"
+        ],
+        correct: 1,
+        explanation: "Biaya peluang adalah nilai alternatif terbaik yang dikorbankan saat memilih suatu keputusan, yaitu gaji sebagai staf administrasi sebesar Rp3.500.000 per bulan."
+      },
+      {
+        id: 18,
+        type: "single",
+        topic: "D. Perilaku Ekonomi • Kelangkaan Tenaga Kerja & Kesejahteraan Sosial",
+        question: "Banyak lulusan baru di suatu daerah belum terserap oleh industri manufaktur karena keterampilan mereka belum sesuai dengan mesin otomasi dan teknologi produksi terbaru yang digunakan pabrik. Jenis pengangguran dan solusi yang paling tepat adalah ....",
+        options: [
+          "pengangguran musiman, diatasi dengan bantuan pangan saat paceklik",
+          "pengangguran struktural, diatasi melalui pelatihan upskilling dan reskilling",
+          "pengangguran friksional, diatasi dengan melarang pekerja pindah tempat kerja",
+          "pengangguran sukarela, diatasi dengan menutup sekolah menengah kejuruan",
+          "pengangguran siklikal, diatasi dengan menghapus program pemagangan industri"
+        ],
+        correct: 1,
+        explanation: "Ketidaksesuaian kompetensi tenaga kerja dengan perubahan struktur dan teknologi industri disebut pengangguran struktural, yang dapat diatasi melalui pelatihan upskilling dan reskilling."
+      },
+      {
+        id: 19,
+        type: "single",
+        topic: "D. Perilaku Ekonomi • Literasi Keuangan, OJK & Pinjaman Ilegal",
+        question: "Seseorang menerima pesan singkat berisi tawaran pinjaman dana cepat cair tanpa jaminan, namun tidak mencantumkan identitas perusahaan secara jelas, rincian bunga/denda tidak transparan, dan meminta akses ke seluruh kontak telepon. Sikap literasi keuangan yang paling tepat adalah ....",
+        options: [
+          "segera menerima tawaran karena proses pencairannya cepat tanpa agunan",
+          "mengirimkan foto KTP dan kata sandi rekening agar limit pinjaman dinaikkan",
+          "menolak tawaran tersebut dan memeriksa legalitas penyelenggara melalui kanal resmi OJK",
+          "meneruskan tautan pinjaman tersebut kepada seluruh anggota keluarga",
+          "mengambil pinjaman maksimal lalu menghapus aplikasi dari ponsel"
+        ],
+        correct: 2,
+        explanation: "Identitas tidak jelas, biaya tidak transparan, serta permintaan akses data pribadi berlebihan merupakan ciri pinjaman ilegal; tolak dan periksa legalitasnya di kanal resmi OJK."
+      },
+      {
+        id: 20,
+        type: "single",
+        topic: "A. Makhluk Hidup dan Lingkungannya • Tingkatan Organisasi Kehidupan",
+        question: "Di kolam taman sekolah terdapat seekor ikan nila, sekumpulan ikan nila yang berenang bersama, ikan nila bersama katak dan teratai, serta seluruh organisme tersebut beserta air, batu, dan sinar matahari. Urutan tingkatan organisasi kehidupan dari yang paling sempit ke paling luas adalah ....",
+        options: [
+          "individu, populasi, komunitas, dan ekosistem",
+          "populasi, individu, ekosistem, dan komunitas",
+          "komunitas, populasi, individu, dan ekosistem",
+          "individu, komunitas, populasi, dan ekosistem",
+          "ekosistem, komunitas, populasi, dan individu"
+        ],
+        correct: 0,
+        explanation: "Seekor ikan nila = individu; sekumpulan ikan nila sejenis = populasi; berbagai populasi (ikan nila, katak, teratai) = komunitas; komunitas dan faktor abiotik = ekosistem."
+      },
+
+      // ==================== BAGIAN B: PILIHAN LEBIH DARI 1 JAWABAN (21-25) ====================
+      {
+        id: 21,
+        type: "multi",
+        topic: "A. Makhluk Hidup dan Lingkungannya • Interaksi Biotik & Abiotik",
+        question: "Pada sebuah kolam budidaya, ikan membutuhkan oksigen terlarut, tumbuhan air memanfaatkan cahaya matahari, dan bakteri menguraikan sisa-sisa organisme mati. Pilih semua pernyataan yang benar mengenai ekosistem kolam tersebut!",
+        options: [
+          "Oksigen terlarut merupakan faktor abiotik yang dibutuhkan ikan untuk respirasi.",
+          "Cahaya matahari merupakan komponen biotik yang dihasilkan oleh tumbuhan air.",
+          "Bakteri pengurai berperan mengembalikan unsur hara ke dalam daur materi.",
+          "Tumbuhan air dapat berperan sebagai produsen karena berfotosintesis.",
+          "Seluruh komponen di dalam kolam termasuk komponen biotik."
+        ],
+        correct: [0, 2, 3],
+        explanation: "Pernyataan A, C, dan D benar. Oksigen terlarut dan cahaya matahari adalah faktor abiotik (bukan biotik), dan ekosistem mencakup faktor biotik maupun abiotik."
+      },
+      {
+        id: 22,
+        type: "multi",
+        topic: "B. Zat dan Perubahannya • Perubahan Fisika vs Perubahan Kimia",
+        question: "Perhatikan berbagai peristiwa perubahan materi berikut. Pilih semua peristiwa yang termasuk perubahan kimia karena menghasilkan zat baru!",
+        options: [
+          "Kayu bakar dibakar hingga berubah menjadi abu dan gas.",
+          "Pagar besi dibiarkan di tempat lembap hingga mengalami perkaratan.",
+          "Es batu mencair menjadi air saat diletakkan di suhu ruang.",
+          "Air mendidih dan menguap ketika dipanaskan di atas kompor.",
+          "Telur mentah dimasak hingga mengalami perubahan warna, tekstur, dan sifat."
+        ],
+        correct: [0, 1, 4],
+        explanation: "Pembakaran kayu, perkaratan besi, dan pemasakan telur menghasilkan zat baru dengan sifat berbeda (perubahan kimia). Mencair dan menguap adalah perubahan fisika."
+      },
+      {
+        id: 23,
+        type: "multi",
+        topic: "B. Zat dan Perubahannya • Teknik Pemisahan Campuran",
+        question: "Pilih semua pasangan teknik pemisahan campuran dan contoh penerapannya yang tepat!",
+        options: [
+          "Filtrasi untuk memisahkan ampas kelapa dari cairan santan.",
+          "Evaporasi (penguapan) untuk memperoleh kristal garam dari air laut.",
+          "Distilasi untuk memisahkan campuran air dan alkohol berdasarkan perbedaan titik didih.",
+          "Magnetisasi untuk memisahkan gula pasir yang larut dalam air.",
+          "Dekantasi untuk menuang cairan jernih setelah padatan mengendap di dasar wadah."
+        ],
+        correct: [0, 1, 2, 4],
+        explanation: "Filtrasi, evaporasi, distilasi, dan dekantasi sesuai prinsip pemisahan campurannya. Gula pasir dalam air tidak bersifat magnetik sehingga tidak dapat dipisahkan dengan magnetisasi."
+      },
+      {
+        id: 24,
+        type: "multi",
+        topic: "C. Bumi dan Antariksa • Garis Bujur & Zona Waktu Indonesia",
+        question: "Pilih semua pernyataan yang benar mengenai pembagian zona waktu di Indonesia!",
+        options: [
+          "WITA lebih cepat satu jam daripada WIB.",
+          "WIT lebih cepat dua jam daripada WIB.",
+          "Pukul 10.00 WIB sama dengan pukul 10.00 WITA.",
+          "Jika pukul 07.00 WIB, maka di wilayah WIT menunjukkan pukul 09.00 WIT.",
+          "Seluruh wilayah Pulau Kalimantan menggunakan zona waktu WIB."
+        ],
+        correct: [0, 1, 3],
+        explanation: "WITA = WIB + 1 jam dan WIT = WIB + 2 jam, sehingga 07.00 WIB setara 09.00 WIT. Kalimantan terbagi atas WIB dan WITA."
+      },
+      {
+        id: 25,
+        type: "multi",
+        topic: "D. Perilaku Ekonomi • Permintaan, Penawaran & Biaya Produksi",
+        question: "Saat bazar sekolah berlangsung, jumlah pembeli minuman meningkat, sementara harga bahan baku juga naik. Pilih semua analisis ekonomi yang tepat!",
+        options: [
+          "Kenaikan jumlah pembeli menunjukkan bahwa permintaan produk meningkat.",
+          "Kenaikan harga bahan baku dapat meningkatkan biaya produksi.",
+          "Kenaikan biaya produksi dapat mendorong penawaran berkurang.",
+          "Seluruh konsumen pasti langsung berhenti membeli produk.",
+          "Harga keseimbangan dapat dipengaruhi oleh perubahan permintaan dan penawaran."
+        ],
+        correct: [0, 1, 2, 4],
+        explanation: "Bertambahnya pembeli menaikkan permintaan; kenaikan bahan baku menaikkan biaya produksi dan menekan penawaran, sehingga memengaruhi harga keseimbangan."
+      },
+
+      // ==================== BAGIAN C: BENAR / SALAH (26-30) ====================
+      {
+        id: 26,
+        type: "tf",
+        topic: "D. Perilaku Ekonomi • Prinsip Ekonomi & Efisiensi Biaya",
+        question: "Seorang siswa membeli mesin sablon bekas hanya karena harga belinya paling murah tanpa memeriksa kondisi teknis. Setelah dipakai, mesin sering rusak dan biaya listriknya tinggi. Tentukan Benar atau Salah setiap pernyataan berikut!",
+        statements: [
+          {
+            text: "Prinsip ekonomi menuntut pertimbangan antara pengorbanan dan hasil yang diperoleh.",
+            correct: true,
+            reason: "Prinsip ekonomi menilai efisiensi berdasarkan perbandingan antara pengorbanan/biaya dan hasil yang dicapai."
+          },
+          {
+            text: "Harga beli mesin paling murah selalu menjamin biaya produksi paling efisien.",
+            correct: false,
+            reason: "Harga awal murah belum tentu efisien jika mesin sering rusak dan biaya listrik/perawatannya tinggi."
+          },
+          {
+            text: "Motif memperoleh keuntungan dapat berjalan bersama pertimbangan kualitas dan efisiensi.",
+            correct: true,
+            reason: "Keuntungan berkelanjutan didukung oleh kualitas hasil dan efisiensi biaya operasional."
+          },
+          {
+            text: "Sebelum membeli mesin, biaya operasional dan perawatan perlu diperhitungkan.",
+            correct: true,
+            reason: "Keputusan ekonomi rasional memperhitungkan seluruh biaya kepemilikan, termasuk perawatan dan energi."
+          }
+        ]
+      },
+      {
+        id: 27,
+        type: "tf",
+        topic: "A. Makhluk Hidup dan Lingkungannya • Tingkatan Organisasi Kehidupan",
+        question: "Di taman sekolah ditemukan satu pohon mangga, beberapa pohon mangga sejenis, berbagai tumbuhan dan hewan, serta tanah dan air. Tentukan Benar atau Salah setiap pernyataan berikut!",
+        statements: [
+          {
+            text: "Satu pohon mangga merupakan individu.",
+            correct: true,
+            reason: "Satu organisme tunggal (satu pohon mangga) disebut individu."
+          },
+          {
+            text: "Sekumpulan pohon mangga sejenis di tempat yang sama merupakan populasi.",
+            correct: true,
+            reason: "Kumpulan individu sejenis di tempat dan waktu tertentu membentuk populasi."
+          },
+          {
+            text: "Berbagai jenis organisme yang hidup bersama membentuk populasi.",
+            correct: false,
+            reason: "Berbagai jenis organisme yang hidup dan berinteraksi bersama membentuk komunitas, bukan populasi."
+          },
+          {
+            text: "Komunitas bersama faktor abiotik membentuk ekosistem.",
+            correct: true,
+            reason: "Ekosistem merupakan kesatuan komunitas makhluk hidup dengan faktor abiotiknya."
+          }
+        ]
+      },
+      {
+        id: 28,
+        type: "tf",
+        topic: "B. Zat dan Perubahannya • Perubahan Fisika & Perubahan Kimia",
+        question: "Perhatikan pernyataan tentang perubahan materi berikut. Tentukan Benar atau Salah!",
+        statements: [
+          {
+            text: "Es mencair merupakan perubahan fisika.",
+            correct: true,
+            reason: "Es mencair hanya mengubah wujud padat menjadi cair tanpa menghasilkan zat baru."
+          },
+          {
+            text: "Pembakaran kayu menghasilkan zat baru.",
+            correct: true,
+            reason: "Pembakaran menghasilkan zat baru seperti abu, arang, dan gas."
+          },
+          {
+            text: "Kertas dipotong menjadi kecil merupakan perubahan kimia.",
+            correct: false,
+            reason: "Memotong kertas hanya memperkecil ukuran tanpa mengubah sifat atau identitas zatnya (perubahan fisika)."
+          },
+          {
+            text: "Besi berkarat merupakan perubahan kimia.",
+            correct: true,
+            reason: "Perkaratan menghasilkan zat baru berupa karat/oksida besi."
+          }
+        ]
+      },
+      {
+        id: 29,
+        type: "tf",
+        topic: "C. Bumi dan Antariksa • Konversi Waktu & Rotasi Bumi",
+        question: "Rapat dimulai pukul 13.00 WIB dan berlangsung selama 2 jam. Tentukan Benar atau Salah setiap pernyataan berikut!",
+        statements: [
+          {
+            text: "Saat rapat dimulai pukul 13.00 WIB, waktu di wilayah WITA adalah pukul 14.00 WITA.",
+            correct: true,
+            reason: "WITA satu jam lebih cepat daripada WIB (13.00 + 1 jam = 14.00 WITA)."
+          },
+          {
+            text: "Saat rapat dimulai pukul 13.00 WIB, waktu di wilayah WIT adalah pukul 15.00 WIT.",
+            correct: true,
+            reason: "WIT dua jam lebih cepat daripada WIB (13.00 + 2 jam = 15.00 WIT)."
+          },
+          {
+            text: "Rapat selesai pukul 15.00 WIB yang setara dengan pukul 14.00 WITA.",
+            correct: false,
+            reason: "Rapat berakhir pukul 15.00 WIB, yang setara dengan pukul 16.00 WITA (+1 jam), bukan 14.00 WITA."
+          },
+          {
+            text: "Perbedaan waktu lokal berkaitan dengan garis bujur dan rotasi Bumi.",
+            correct: true,
+            reason: "Rotasi Bumi dan perbedaan garis bujur menyebabkan perbedaan waktu setempat."
+          }
+        ]
+      },
+      {
+        id: 30,
+        type: "tf",
+        topic: "D. Perilaku Ekonomi • Kelangkaan Bahan Baku & Strategi Substitusi",
+        question: "Pengrajin mengalami kelangkaan kayu jati legal dan mempertimbangkan bahan alternatif. Tentukan Benar atau Salah setiap pernyataan berikut!",
+        statements: [
+          {
+            text: "Bahan pengganti bersertifikat yang sesuai mutu merupakan strategi substitusi yang tepat.",
+            correct: true,
+            reason: "Substitusi bahan baku perlu menjaga mutu, keamanan, dan legalitas produk."
+          },
+          {
+            text: "Membeli kayu hasil pembalakan liar dapat dibenarkan jika harganya murah.",
+            correct: false,
+            reason: "Solusi kelangkaan harus legal, aman, dan berkelanjutan; pembalakan liar melanggar hukum dan merusak lingkungan."
+          },
+          {
+            text: "Jika perubahan bahan memengaruhi spesifikasi produk, produsen perlu mengomunikasikannya ke konsumen.",
+            correct: true,
+            reason: "Komunikasi transparan menjaga kepercayaan dan kepuasan konsumen."
+          },
+          {
+            text: "Diversifikasi bahan baku membantu mengurangi ketergantungan pada satu bahan saja.",
+            correct: true,
+            reason: "Diversifikasi memperluas variasi sumber atau jenis bahan agar produksi lebih tangguh."
+          }
+        ]
+      }
+    ];
+
+    // State aplikasi kuis
+    let currentIndex = 0;
+    let activeFilter = "all";
+    // Menyimpan jawaban pengguna per id soal:
+    // - single: index opsi (0..4)
+    // - multi: { selected: number[], checked: boolean }
+    // - tf: array nilai boolean/null untuk tiap pernyataan [bool|null, bool|null, bool|null, bool|null]
+    let userAnswers = {};
+    let summaryShownAuto = false;
+
+    const LETTERS = ["A", "B", "C", "D", "E"];
+
+    /**
+     * Mengecek apakah suatu soal sudah dianggap terjawab/dinilai.
+     */
+    function isQuestionAnswered(q) {
+      const ans = userAnswers[q.id];
+      if (!ans) return false;
+      if (q.type === "single") {
+        return typeof ans === "number";
+      }
+      if (q.type === "multi") {
+        return Boolean(ans.checked);
+      }
+      if (q.type === "tf") {
+        return Array.isArray(ans) && ans.length === q.statements.length && ans.every((v) => typeof v === "boolean");
+      }
+      return false;
+    }
+
+    /**
+     * Mengecek apakah jawaban soal benar sepenuhnya (1 poin per soal).
+     */
+    function isQuestionCorrect(q) {
+      if (!isQuestionAnswered(q)) return false;
+      const ans = userAnswers[q.id];
+      if (q.type === "single") {
+        return ans === q.correct;
+      }
+      if (q.type === "multi") {
+        const sel = [...(ans.selected || [])].sort((a, b) => a - b);
+        const cor = [...q.correct].sort((a, b) => a - b);
+        return sel.length === cor.length && sel.every((val, idx) => val === cor[idx]);
+      }
+      if (q.type === "tf") {
+        return q.statements.every((st, idx) => ans[idx] === st.correct);
+      }
+      return false;
+    }
+
+    /**
+     * Menghitung ringkasan skor keseluruhan dan per kategori.
+     */
+    function computeStats() {
+      let totalAnswered = 0;
+      let totalCorrect = 0;
+      let singleCorrect = 0;
+      let multiCorrect = 0;
+      let tfCorrect = 0;
+
+      for (const q of QUESTIONS) {
+        if (isQuestionAnswered(q)) {
+          totalAnswered++;
+          if (isQuestionCorrect(q)) {
+            totalCorrect++;
+            if (q.type === "single") singleCorrect++;
+            else if (q.type === "multi") multiCorrect++;
+            else if (q.type === "tf") tfCorrect++;
+          }
+        }
+      }
+
+      const accuracy = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+      return {
+        totalAnswered,
+        totalCorrect,
+        accuracy,
+        singleCorrect,
+        multiCorrect,
+        tfCorrect
+      };
+    }
+
+    /**
+     * Mengembalikan daftar soal sesuai filter aktif.
+     */
+    function getFilteredQuestions() {
+      if (activeFilter === "single") return QUESTIONS.filter((q) => q.type === "single");
+      if (activeFilter === "multi") return QUESTIONS.filter((q) => q.type === "multi");
+      if (activeFilter === "tf") return QUESTIONS.filter((q) => q.type === "tf");
+      return QUESTIONS;
+    }
+
+    /**
+     * Mengatur filter jenis soal dan memindahkan ke soal pertama pada filter tersebut.
+     */
+    function setFilter(filterKey) {
+      activeFilter = filterKey;
+      const filtered = getFilteredQuestions();
+      if (filtered.length > 0) {
+        const currentQ = QUESTIONS[currentIndex];
+        const stillInFilter = filtered.some((q) => q.id === currentQ.id);
+        if (!stillInFilter) {
+          currentIndex = QUESTIONS.findIndex((q) => q.id === filtered[0].id);
+        }
+      }
+      renderAll();
+    }
+
+    /**
+     * Berpindah ke nomor soal tertentu.
+     */
+    function goToQuestion(questionId) {
+      const idx = QUESTIONS.findIndex((q) => q.id === questionId);
+      if (idx !== -1) {
+        currentIndex = idx;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    /**
+     * Navigasi ke soal sebelumnya dalam daftar terfilter.
+     */
+    function goPrev() {
+      const filtered = getFilteredQuestions();
+      if (!filtered.length) return;
+      const pos = filtered.findIndex((q) => q.id === QUESTIONS[currentIndex].id);
+      if (pos > 0) {
+        currentIndex = QUESTIONS.findIndex((q) => q.id === filtered[pos - 1].id);
+        renderAll();
+      }
+    }
+
+    /**
+     * Navigasi ke soal berikutnya dalam daftar terfilter.
+     */
+    function goNext() {
+      const filtered = getFilteredQuestions();
+      if (!filtered.length) return;
+      const pos = filtered.findIndex((q) => q.id === QUESTIONS[currentIndex].id);
+      if (pos < filtered.length - 1) {
+        currentIndex = QUESTIONS.findIndex((q) => q.id === filtered[pos + 1].id);
+        renderAll();
+      }
+    }
+
+    /**
+     * Handler klik langsung pada Pilihan Ganda Biasa (No. 1-20).
+     */
+    function handleSingleSelect(questionId, optionIdx) {
+      userAnswers[questionId] = optionIdx;
+      renderAll();
+      checkAutoComplete();
+    }
+
+    /**
+     * Handler toggle opsi pada Pilihan Ganda Lebih dari 1 Jawaban (No. 21-25).
+     */
+    function toggleMultiOption(questionId, optionIdx) {
+      const prev = userAnswers[questionId] || { selected: [], checked: false };
+      // Jika sudah diperiksa sebelumnya dan pengguna mengubah pilihan, reset status checked agar bisa diperiksa ulang
+      const currentSelected = new Set(prev.selected || []);
+      if (currentSelected.has(optionIdx)) {
+        currentSelected.delete(optionIdx);
+      } else {
+        currentSelected.add(optionIdx);
+      }
+      userAnswers[questionId] = {
+        selected: Array.from(currentSelected).sort((a, b) => a - b),
+        checked: false
+      };
+      renderAll();
+    }
+
+    /**
+     * Handler klik tombol "Periksa Jawaban" untuk soal No. 21-25.
+     */
+    function checkMultiAnswer(questionId) {
+      const prev = userAnswers[questionId] || { selected: [], checked: false };
+      userAnswers[questionId] = {
+        selected: prev.selected || [],
+        checked: true
+      };
+      renderAll();
+      checkAutoComplete();
+    }
+
+    /**
+     * Handler klik langsung Benar atau Salah pada soal No. 26-30.
+     */
+    function handleTfSelect(questionId, stmtIdx, boolVal) {
+      const q = QUESTIONS.find((item) => item.id === questionId);
+      if (!q) return;
+      const current = Array.isArray(userAnswers[questionId])
+        ? [...userAnswers[questionId]]
+        : new Array(q.statements.length).fill(null);
+      current[stmtIdx] = boolVal;
+      userAnswers[questionId] = current;
+      renderAll();
+      checkAutoComplete();
+    }
+
+    /**
+     * Membuka rekap hasil otomatis satu kali saat seluruh 30 soal telah terjawab.
+     */
+    function checkAutoComplete() {
+      const stats = computeStats();
+      if (stats.totalAnswered === QUESTIONS.length && !summaryShownAuto) {
+        summaryShownAuto = true;
+        setTimeout(() => {
+          openSummaryModal();
+        }, 280);
+      }
+    }
+
+    /**
+     * Membuka modal rekap hasil akhir.
+     */
+    function openSummaryModal() {
+      const stats = computeStats();
+      document.getElementById("modal-score").textContent = `${stats.totalCorrect}/30`;
+      document.getElementById("modal-accuracy").textContent = `${stats.accuracy}%`;
+      document.getElementById("modal-answered").textContent = `${stats.totalAnswered}/30`;
+      document.getElementById("breakdown-single").textContent = `${stats.singleCorrect} / 20 benar`;
+      document.getElementById("breakdown-multi").textContent = `${stats.multiCorrect} / 5 benar`;
+      document.getElementById("breakdown-tf").textContent = `${stats.tfCorrect} / 5 benar`;
+
+      const badge = document.getElementById("summary-badge");
+      const feedback = document.getElementById("summary-feedback");
+
+      if (stats.totalAnswered < QUESTIONS.length) {
+        badge.textContent = "Progres Berjalan";
+        feedback.textContent = `Anda baru menjawab ${stats.totalAnswered} dari 30 soal dengan akurasi ${stats.accuracy}%. Selesaikan seluruh soal untuk mendapatkan rekap lengkap persiapan PSAS.`;
+      } else if (stats.accuracy >= 85) {
+        badge.textContent = "Sangat Siap PSAS";
+        feedback.textContent = `Luar biasa! Akurasi Anda mencapai ${stats.accuracy}%. Pemahaman konsep IPAS, analisis kasus, dan perhitungan Anda sudah sangat matang untuk menghadapi PSAS.`;
+      } else if (stats.accuracy >= 65) {
+        badge.textContent = "Cukup Baik";
+        feedback.textContent = `Bagus! Akurasi Anda ${stats.accuracy}%. Pelajari kembali pembahasan pada soal yang masih keliru agar semakin mantap saat ujian.`;
+      } else {
+        badge.textContent = "Perlu Latihan Tambahan";
+        feedback.textContent = `Akurasi saat ini ${stats.accuracy}%. Coba ulangi materi pada bagian yang belum tepat lalu kerjakan kembali latihan ini secara bertahap.`;
+      }
+
+      const modal = document.getElementById("summary-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    /**
+     * Menutup modal rekap hasil.
+     */
+    function closeSummaryModal() {
+      const modal = document.getElementById("summary-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    /**
+     * Membuka modal konfirmasi reset kuis.
+     */
+    function openResetModal() {
+      const modal = document.getElementById("reset-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    /**
+     * Menutup modal konfirmasi reset kuis.
+     */
+    function closeResetModal() {
+      const modal = document.getElementById("reset-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    /**
+     * Mengatur ulang seluruh jawaban, skor, dan posisi soal.
+     */
+    function confirmResetQuiz() {
+      userAnswers = {};
+      currentIndex = 0;
+      activeFilter = "all";
+      summaryShownAuto = false;
+      closeResetModal();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Merender header statistik dan progress bar.
+     */
+    function renderHeaderStats() {
+      const stats = computeStats();
+      const activeQ = QUESTIONS[currentIndex];
+      document.getElementById("stat-score").textContent = `${stats.totalCorrect} / 30`;
+      document.getElementById("stat-answered").textContent = `${stats.totalAnswered} / 30`;
+      document.getElementById("stat-accuracy").textContent = `${stats.accuracy}%`;
+      document.getElementById("stat-position").textContent = `No. ${activeQ.id}`;
+
+      const pct = Math.round((stats.totalAnswered / QUESTIONS.length) * 100);
+      document.getElementById("progress-bar").style.width = `${pct}%`;
+    }
+
+    /**
+     * Merender status tombol filter jenis soal.
+     */
+    function renderFilterButtons() {
+      const buttons = document.querySelectorAll(".filter-btn");
+      buttons.forEach((btn) => {
+        const isSelected = btn.getAttribute("data-filter") === activeFilter;
+        if (isSelected) {
+          btn.className = "filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white border border-blue-600 shadow-sm transition cursor-pointer";
+        } else {
+          btn.className = "filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition cursor-pointer";
+        }
+      });
+    }
+
+    /**
+     * Merender navigasi nomor soal 1-30 dengan indikator warna status.
+     */
+    function renderQuestionNav() {
+      const navContainer = document.getElementById("question-nav");
+      const activeQuestionId = QUESTIONS[currentIndex].id;
+      const filteredIds = new Set(getFilteredQuestions().map((q) => q.id));
+
+      navContainer.innerHTML = QUESTIONS.map((q) => {
+        const isCurrent = q.id === activeQuestionId;
+        const answered = isQuestionAnswered(q);
+        const correct = isQuestionCorrect(q);
+        const dimmed = !filteredIds.has(q.id) ? "opacity-35" : "";
+
+        let colorClass = "bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200";
+        if (answered && correct) {
+          colorClass = "bg-emerald-100 text-emerald-900 border-emerald-500 font-bold";
+        } else if (answered && !correct) {
+          colorClass = "bg-rose-100 text-rose-900 border-rose-500 font-bold";
+        }
+
+        if (isCurrent) {
+          colorClass = "bg-blue-600 text-white border-blue-700 font-extrabold ring-2 ring-blue-300";
+        }
+
+        return `
+          <button
+            type="button"
+            onclick="goToQuestion(${q.id})"
+            class="nav-pill h-9 rounded-lg text-xs border flex items-center justify-center cursor-pointer ${colorClass} ${dimmed}"
+            title="Soal Nomor ${q.id}"
+          >
+            ${q.id}
+          </button>
+        `;
+      }).join("");
+    }
+
+    /**
+     * Merender kartu soal aktif sesuai tipe soal (single, multi, tf).
+     */
+    function renderQuestionCard() {
+      const q = QUESTIONS[currentIndex];
+      const card = document.getElementById("question-card");
+
+      let typeLabel = "";
+      let badgeStyle = "";
+      let instructionText = "";
+
+      if (q.type === "single") {
+        typeLabel = "Pilihan Ganda Biasa";
+        badgeStyle = "bg-blue-50 text-blue-700 border-blue-200";
+        instructionText = "Klik satu pilihan jawaban. Status benar/salah dan pembahasan akan langsung tampil.";
+      } else if (q.type === "multi") {
+        typeLabel = "Pilihan Ganda Lebih dari 1 Jawaban";
+        badgeStyle = "bg-indigo-50 text-indigo-700 border-indigo-200";
+        instructionText = "Pilih semua opsi yang benar, lalu klik tombol \"Periksa Jawaban\" untuk melihat skor dan pembahasan.";
+      } else {
+        typeLabel = "Benar / Salah";
+        badgeStyle = "bg-teal-50 text-teal-700 border-teal-200";
+        instructionText = "Klik tombol Benar atau Salah pada setiap pernyataan untuk melihat status dan alasan.";
+      }
+
+      let bodyHtml = "";
+
+      // --- TIPE 1: PILIHAN GANDA BIASA (1-20) ---
+      if (q.type === "single") {
+        const selectedIdx = userAnswers[q.id];
+        const hasAnswered = typeof selectedIdx === "number";
+        const isRight = hasAnswered && selectedIdx === q.correct;
+
+        const optionsHtml = q.options.map((optText, idx) => {
+          let btnClass = "bg-white hover:bg-slate-50 border-slate-200 text-slate-800";
+          let letterBadgeClass = "bg-slate-100 text-slate-700 border-slate-300";
+          let statusTag = "";
+
+          if (hasAnswered) {
+            if (idx === q.correct) {
+              btnClass = "bg-emerald-50/90 border-emerald-500 text-emerald-950 shadow-xs";
+              letterBadgeClass = "bg-emerald-600 text-white border-emerald-600";
+              statusTag = `<span class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Jawaban Tepat</span>`;
+            } else if (idx === selectedIdx && idx !== q.correct) {
+              btnClass = "bg-rose-50/90 border-rose-500 text-rose-950";
+              letterBadgeClass = "bg-rose-600 text-white border-rose-600";
+              statusTag = `<span class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">Pilihan Anda</span>`;
+            } else {
+              btnClass = "bg-slate-50/60 border-slate-200/80 text-slate-500";
+            }
+          }
+
+          return `
+            <button
+              type="button"
+              onclick="handleSingleSelect(${q.id}, ${idx})"
+              class="option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border-2 flex items-center gap-3.5 cursor-pointer ${btnClass}"
+            >
+              <span class="w-8 h-8 rounded-lg border font-bold text-sm flex items-center justify-center shrink-0 ${letterBadgeClass}">
+                ${LETTERS[idx]}
+              </span>
+              <span class="text-sm sm:text-base font-medium leading-snug">${optText}</span>
+              ${statusTag}
+            </button>
+          `;
+        }).join("");
+
+        let feedbackHtml = "";
+        if (hasAnswered) {
+          const boxClass = isRight
+            ? "bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "bg-rose-50 border-rose-300 text-rose-950";
+          const titleText = isRight
+            ? "✓ Jawaban Benar!"
+            : `✗ Belum Tepat — Jawaban benar: ${LETTERS[q.correct]}`;
+          const titleColor = isRight ? "text-emerald-800" : "text-rose-800";
+
+          feedbackHtml = `
+            <div class="rounded-xl border p-4 space-y-1.5 ${boxClass}">
+              <div class="font-extrabold text-sm sm:text-base ${titleColor}">${titleText}</div>
+              <p class="text-sm leading-relaxed text-slate-700">
+                <strong class="text-slate-900">Pembahasan:</strong> ${q.explanation}
+              </p>
+            </div>
+          `;
+        }
+
+        bodyHtml = `
+          <div class="space-y-2.5">${optionsHtml}</div>
+          ${feedbackHtml}
+        `;
+      }
+
+      // --- TIPE 2: PILIHAN LEBIH DARI 1 JAWABAN (21-25) ---
+      if (q.type === "multi") {
+        const ans = userAnswers[q.id] || { selected: [], checked: false };
+        const selectedSet = new Set(ans.selected || []);
+        const isChecked = Boolean(ans.checked);
+        const correctSet = new Set(q.correct);
+        const allRight = isChecked && isQuestionCorrect(q);
+
+        const optionsHtml = q.options.map((optText, idx) => {
+          const isPicked = selectedSet.has(idx);
+          const shouldBePicked = correctSet.has(idx);
+
+          let rowClass = isPicked
+            ? "bg-blue-50/80 border-blue-400 text-slate-900"
+            : "bg-white hover:bg-slate-50 border-slate-200 text-slate-800";
+          let boxClass = isPicked
+            ? "bg-blue-600 border-blue-600 text-white"
+            : "bg-white border-slate-300 text-transparent";
+          let tag = "";
+
+          if (isChecked) {
+            if (shouldBePicked && isPicked) {
+              rowClass = "bg-emerald-50/90 border-emerald-500 text-emerald-950";
+              boxClass = "bg-emerald-600 border-emerald-600 text-white";
+              tag = `<span class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0">Benar Dipilih</span>`;
+            } else if (shouldBePicked && !isPicked) {
+              rowClass = "bg-amber-50/90 border-amber-500 text-amber-950";
+              boxClass = "bg-white border-amber-600 text-amber-700";
+              tag = `<span class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">Seharusnya Dipilih</span>`;
+            } else if (!shouldBePicked && isPicked) {
+              rowClass = "bg-rose-50/90 border-rose-500 text-rose-950";
+              boxClass = "bg-rose-600 border-rose-600 text-white";
+              tag = `<span class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 shrink-0">Kurang Tepat</span>`;
+            }
+          }
+
+          return `
+            <button
+              type="button"
+              onclick="toggleMultiOption(${q.id}, ${idx})"
+              class="option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border-2 flex items-center gap-3.5 cursor-pointer ${rowClass}"
+            >
+              <span class="w-6 h-6 rounded-md border-2 font-bold text-xs flex items-center justify-center shrink-0 ${boxClass}">
+                ${isPicked || (isChecked && shouldBePicked) ? "✓" : ""}
+              </span>
+              <span class="font-bold text-sm text-slate-600 shrink-0">${LETTERS[idx]}.</span>
+              <span class="text-sm sm:text-base font-medium leading-snug">${optText}</span>
+              ${tag}
+            </button>
+          `;
+        }).join("");
+
+        const correctLetters = q.correct.map((i) => LETTERS[i]).join(", ");
+        let feedbackHtml = "";
+        if (isChecked) {
+          const boxClass = allRight
+            ? "bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "bg-rose-50 border-rose-300 text-rose-950";
+          const titleText = allRight
+            ? `✓ Tepat Sekali! Semua jawaban benar (${correctLetters}).`
+            : `✗ Belum Tepat — Kombinasi jawaban benar: ${correctLetters}`;
+          const titleColor = allRight ? "text-emerald-800" : "text-rose-800";
+
+          feedbackHtml = `
+            <div class="rounded-xl border p-4 space-y-1.5 ${boxClass}">
+              <div class="font-extrabold text-sm sm:text-base ${titleColor}">${titleText}</div>
+              <p class="text-sm leading-relaxed text-slate-700">
+                <strong class="text-slate-900">Pembahasan:</strong> ${q.explanation}
+              </p>
+            </div>
+          `;
+        }
+
+        bodyHtml = `
+          <div class="space-y-2.5">${optionsHtml}</div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <span class="text-xs text-slate-500 font-medium">
+              Terpilih: <strong>${selectedSet.size}</strong> opsi
+            </span>
+            <button
+              type="button"
+              onclick="checkMultiAnswer(${q.id})"
+              ${selectedSet.size === 0 ? "disabled" : ""}
+              class="px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-sm transition cursor-pointer"
+            >
+              Periksa Jawaban
+            </button>
+          </div>
+          ${feedbackHtml}
+        `;
+      }
+
+      // --- TIPE 3: BENAR / SALAH (26-30) ---
+      if (q.type === "tf") {
+        const currentArr = Array.isArray(userAnswers[q.id])
+          ? userAnswers[q.id]
+          : new Array(q.statements.length).fill(null);
+
+        const rowsHtml = q.statements.map((st, idx) => {
+          const chosen = currentArr[idx];
+          const hasChosen = typeof chosen === "boolean";
+          const isStmtRight = hasChosen && chosen === st.correct;
+
+          const trueBtnClass = chosen === true
+            ? (st.correct === true
+                ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                : "bg-rose-600 text-white border-rose-600")
+            : "bg-white hover:bg-slate-50 text-slate-700 border-slate-300";
+
+          const falseBtnClass = chosen === false
+            ? (st.correct === false
+                ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                : "bg-rose-600 text-white border-rose-600")
+            : "bg-white hover:bg-slate-50 text-slate-700 border-slate-300";
+
+          let statusBadge = `<span class="text-xs font-medium text-slate-400">Belum dipilih</span>`;
+          if (hasChosen && isStmtRight) {
+            statusBadge = `<span class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✓ Benar</span>`;
+          } else if (hasChosen && !isStmtRight) {
+            statusBadge = `<span class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">✗ Salah (Kunci: ${st.correct ? "Benar" : "Salah"})</span>`;
+          }
+
+          const reasonHtml = hasChosen
+            ? `<p class="text-xs sm:text-sm text-slate-600 mt-2 bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2">
+                 <strong class="text-slate-800">Alasan:</strong> ${st.reason}
+               </p>`
+            : "";
+
+          return `
+            <div class="border border-slate-200 rounded-xl p-3.5 sm:p-4 bg-white space-y-2">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-start gap-2.5">
+                  <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                    ${idx + 1}
+                  </span>
+                  <p class="text-sm sm:text-base font-medium text-slate-800 leading-snug">${st.text}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                  <button
+                    type="button"
+                    onclick="handleTfSelect(${q.id}, ${idx}, true)"
+                    class="option-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold border cursor-pointer ${trueBtnClass}"
+                  >
+                    Benar
+                  </button>
+                  <button
+                    type="button"
+                    onclick="handleTfSelect(${q.id}, ${idx}, false)"
+                    class="option-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold border cursor-pointer ${falseBtnClass}"
+                  >
+                    Salah
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-0.5">
+                ${statusBadge}
+              </div>
+              ${reasonHtml}
+            </div>
+          `;
+        }).join("");
+
+        const allDone = currentArr.every((v) => typeof v === "boolean");
+        const allCorrect = allDone && isQuestionCorrect(q);
+        let summaryTfHtml = "";
+        if (allDone) {
+          summaryTfHtml = `
+            <div class="rounded-xl border p-4 ${allCorrect ? "bg-emerald-50 border-emerald-300 text-emerald-950" : "bg-amber-50 border-amber-300 text-amber-950"}">
+              <div class="font-extrabold text-sm sm:text-base ${allCorrect ? "text-emerald-800" : "text-amber-800"}">
+                ${allCorrect ? "✓ Seluruh pernyataan pada soal ini terjawab benar!" : "ℹ Semua pernyataan telah dijawab. Periksa kembali alasan pada baris yang bertanda Salah."}
+              </div>
+            </div>
+          `;
+        }
+
+        bodyHtml = `
+          <div class="space-y-3">${rowsHtml}</div>
+          ${summaryTfHtml}
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-slate-900 text-white">
+              Soal No. ${q.id} / 30
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-bold border ${badgeStyle}">
+              ${typeLabel}
+            </span>
+          </div>
+          <span class="text-xs font-semibold text-slate-500">${q.topic}</span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-500 font-medium">${instructionText}</p>
+
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+          ${q.question}
+        </h2>
+
+        ${bodyHtml}
+      `;
+    }
+
+    /**
+     * Memperbarui status tombol Sebelumnya dan Berikutnya.
+     */
+    function renderStepButtons() {
+      const filtered = getFilteredQuestions();
+      const btnPrev = document.getElementById("btn-prev");
+      const btnNext = document.getElementById("btn-next");
+
+      if (!filtered.length) {
+        btnPrev.disabled = true;
+        btnNext.disabled = true;
+        return;
+      }
+
+      const pos = filtered.findIndex((q) => q.id === QUESTIONS[currentIndex].id);
+      btnPrev.disabled = pos <= 0;
+      btnNext.disabled = pos >= filtered.length - 1;
+    }
+
+    /**
+     * Merender seluruh komponen antarmuka.
+     */
+    function renderAll() {
+      renderHeaderStats();
+      renderFilterButtons();
+      renderQuestionNav();
+      renderQuestionCard();
+      renderStepButtons();
+    }
+
+    // Menutup modal ketika mengklik area latar gelap di luar kotak dialog
+    document.getElementById("summary-modal").addEventListener("click", (e) => {
+      if (e.target.id === "summary-modal") closeSummaryModal();
+    });
+    document.getElementById("reset-modal").addEventListener("click", (e) => {
+      if (e.target.id === "reset-modal") closeResetModal();
+    });
+
+    // Inisialisasi kuis saat halaman dimuat
+    renderAll();
+  </script>
+</body>
+</html>
+```
