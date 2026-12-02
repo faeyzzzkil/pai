@@ -1,0 +1,1454 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Interaktif UAS Sejarah Kelas X TA 2026/2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .option-btn {
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+    .nav-pill {
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-pill:hover {
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-800 antialiased selection:bg-amber-100 selection:text-amber-900">
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Header Utama & Ringkasan Progres -->
+    <header class="bg-white border-b border-stone-200 sticky top-0 z-30 shadow-sm">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 mb-1">
+              <span>UAS Sejarah TA 2026/2027</span>
+              <span>•</span>
+              <span>Kelas X</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-stone-900 tracking-tight">
+              Kuis Interaktif Sejarah — 30 Soal Siap Klik
+            </h1>
+          </div>
+          <div class="flex items-center gap-2 self-start sm:self-auto">
+            <button
+              id="btn-open-summary"
+              type="button"
+              onclick="openSummaryModal()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-700 hover:bg-amber-800 text-white shadow-sm transition cursor-pointer"
+            >
+              Rekap Hasil
+            </button>
+            <button
+              id="btn-open-reset"
+              type="button"
+              onclick="openResetModal()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 transition cursor-pointer"
+            >
+              Reset Kuis
+            </button>
+          </div>
+        </div>
+
+        <!-- Bar Statistik Skor, Terjawab, Akurasi, dan Progress Bar -->
+        <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+          <div class="bg-stone-50 border border-stone-200/90 rounded-xl px-3 py-2">
+            <div class="text-[11px] font-medium text-stone-500 uppercase tracking-wide">Skor Saat Ini</div>
+            <div id="stat-score" class="text-base sm:text-lg font-extrabold text-amber-800 mt-0.5">0 / 30</div>
+          </div>
+          <div class="bg-stone-50 border border-stone-200/90 rounded-xl px-3 py-2">
+            <div class="text-[11px] font-medium text-stone-500 uppercase tracking-wide">Soal Terjawab</div>
+            <div id="stat-answered" class="text-base sm:text-lg font-extrabold text-stone-900 mt-0.5">0 / 30</div>
+          </div>
+          <div class="bg-stone-50 border border-stone-200/90 rounded-xl px-3 py-2">
+            <div class="text-[11px] font-medium text-stone-500 uppercase tracking-wide">Akurasi</div>
+            <div id="stat-accuracy" class="text-base sm:text-lg font-extrabold text-emerald-600 mt-0.5">0%</div>
+          </div>
+          <div class="bg-stone-50 border border-stone-200/90 rounded-xl px-3 py-2">
+            <div class="text-[11px] font-medium text-stone-500 uppercase tracking-wide">Posisi Soal</div>
+            <div id="stat-position" class="text-base sm:text-lg font-extrabold text-stone-800 mt-0.5">No. 1</div>
+          </div>
+        </div>
+
+        <div class="mt-3">
+          <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden border border-stone-200/70">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-600 to-emerald-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+      <!-- Panel Filter Jenis Soal & Navigasi Nomor 1-30 -->
+      <section class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-stone-500">Filter Jenis Soal</h2>
+          </div>
+          <div class="flex flex-wrap gap-2" id="filter-buttons">
+            <button
+              type="button"
+              data-filter="all"
+              onclick="setFilter('all')"
+              class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer"
+            >
+              Semua (1–30)
+            </button>
+            <button
+              type="button"
+              data-filter="single"
+              onclick="setFilter('single')"
+              class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer"
+            >
+              Pilihan Biasa (1–20)
+            </button>
+            <button
+              type="button"
+              data-filter="multi"
+              onclick="setFilter('multi')"
+              class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer"
+            >
+              Lebih dari 1 Jawaban (21–25)
+            </button>
+            <button
+              type="button"
+              data-filter="tf"
+              onclick="setFilter('tf')"
+              class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer"
+            >
+              Benar / Salah (26–30)
+            </button>
+          </div>
+        </div>
+
+        <!-- Navigasi Nomor Soal 1-30 -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Navigasi Nomor Soal</span>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-stone-600">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-amber-700 inline-block"></span> Aktif
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-emerald-100 border border-emerald-500 inline-block"></span> Benar
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-rose-100 border border-rose-500 inline-block"></span> Salah
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-stone-100 border border-stone-300 inline-block"></span> Belum Dijawab
+              </span>
+            </div>
+          </div>
+          <div id="question-nav" class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-15 gap-1.5"></div>
+        </div>
+      </section>
+
+      <!-- Kartu Soal Aktif -->
+      <section id="question-card" class="bg-white border border-stone-200 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <!-- Diisi secara dinamis oleh JavaScript -->
+      </section>
+
+      <!-- Tombol Navigasi Sebelumnya / Berikutnya -->
+      <div class="flex items-center justify-between gap-3 pt-1">
+        <button
+          id="btn-prev"
+          type="button"
+          onclick="goPrev()"
+          class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white hover:bg-stone-100 text-stone-700 border border-stone-300 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+        >
+          ← Sebelumnya
+        </button>
+        <div class="hidden sm:block text-xs font-medium text-stone-500 text-center">
+          Klik langsung pada opsi jawaban untuk melihat status dan pembahasan.
+        </div>
+        <button
+          id="btn-next"
+          type="button"
+          onclick="goNext()"
+          class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-amber-700 hover:bg-amber-800 text-white disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition cursor-pointer"
+        >
+          Berikutnya →
+        </button>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-stone-200 mt-8">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
+        <span>Kuis Interaktif Sejarah Kelas X • Persiapan UAS TA 2026/2027</span>
+        <span>30 Soal: 1–20 Pilihan Biasa • 21–25 Lebih dari 1 Jawaban • 26–30 Benar/Salah</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal Rekap Hasil Akhir / Ringkasan Skor -->
+  <div id="summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/60 backdrop-blur-[1px] p-4">
+    <div class="bg-white border border-stone-200 rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="summary-badge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 mb-1">
+            Rekap Hasil Latihan
+          </span>
+          <h3 class="text-xl font-extrabold text-stone-900">Ringkasan Capaian Kuis Sejarah</h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeSummaryModal()"
+          class="text-stone-400 hover:text-stone-700 text-xl font-bold leading-none p-1 cursor-pointer"
+          aria-label="Tutup modal rekap"
+        >
+          &times;
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3">
+          <div class="text-xs font-medium text-amber-800">Skor Benar</div>
+          <div id="modal-score" class="text-2xl font-extrabold text-amber-950 mt-0.5">0/30</div>
+        </div>
+        <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3">
+          <div class="text-xs font-medium text-emerald-700">Akurasi</div>
+          <div id="modal-accuracy" class="text-2xl font-extrabold text-emerald-900 mt-0.5">0%</div>
+        </div>
+        <div class="bg-stone-100 border border-stone-200 rounded-xl p-3">
+          <div class="text-xs font-medium text-stone-600">Terjawab</div>
+          <div id="modal-answered" class="text-2xl font-extrabold text-stone-900 mt-0.5">0/30</div>
+        </div>
+      </div>
+
+      <div class="bg-stone-50 border border-stone-200 rounded-xl p-4 space-y-2 text-sm">
+        <div class="font-bold text-stone-800">Rincian per Jenis Soal:</div>
+        <div class="flex justify-between text-stone-700">
+          <span>Pilihan Ganda Biasa (No. 1–20)</span>
+          <span id="breakdown-single" class="font-semibold">0 / 20 benar</span>
+        </div>
+        <div class="flex justify-between text-stone-700">
+          <span>Pilihan Lebih dari 1 Jawaban (No. 21–25)</span>
+          <span id="breakdown-multi" class="font-semibold">0 / 5 benar</span>
+        </div>
+        <div class="flex justify-between text-stone-700">
+          <span>Benar / Salah (No. 26–30)</span>
+          <span id="breakdown-tf" class="font-semibold">0 / 5 benar</span>
+        </div>
+      </div>
+
+      <p id="summary-feedback" class="text-sm text-stone-600 leading-relaxed"></p>
+
+      <div class="flex flex-wrap justify-end gap-2.5 pt-1">
+        <button
+          type="button"
+          onclick="closeSummaryModal()"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-stone-100 hover:bg-stone-200 text-stone-800 transition cursor-pointer"
+        >
+          Tinjau Soal
+        </button>
+        <button
+          type="button"
+          onclick="closeSummaryModal(); openResetModal();"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-700 hover:bg-amber-800 text-white transition cursor-pointer"
+        >
+          Ulangi dari Awal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Reset Kuis -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/60 backdrop-blur-[1px] p-4">
+    <div class="bg-white border border-stone-200 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center font-extrabold text-lg shrink-0">
+          !
+        </div>
+        <div>
+          <h3 class="text-lg font-extrabold text-stone-900">Konfirmasi Reset Kuis</h3>
+          <p class="text-sm text-stone-600 mt-1 leading-relaxed">
+            Apakah Anda yakin ingin menghapus semua jawaban dan mengatur ulang skor menjadi 0? Tindakan ini tidak dapat dibatalkan.
+          </p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button
+          type="button"
+          onclick="closeResetModal()"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          type="button"
+          onclick="confirmResetQuiz()"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer"
+        >
+          Ya, Reset Kuis
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Bank 30 Soal Latihan UAS Sejarah Kelas X TA 2026/2027
+     * - Nomor 1-20: type "single" (Pilihan Ganda Biasa, 1 jawaban benar)
+     * - Nomor 21-25: type "multi" (Pilihan Ganda Lebih dari 1 Jawaban)
+     * - Nomor 26-30: type "tf" (Benar / Salah)
+     */
+    const QUESTIONS = [
+      // ==================== BAGIAN A: PILIHAN GANDA BIASA (1-20) ====================
+      {
+        id: 1,
+        type: "single",
+        topic: "A. Kehidupan Masyarakat Praaksara • Manusia Purba (Homo sapiens & Meganthropus)",
+        question: "Fosil manusia purba bertubuh besar dan tegap dengan tulang pipi tebal, kening menonjol tanpa dagu, serta rahang bawah yang sangat kuat ditemukan oleh G.H.R. von Koenigswald di Sangiran pada lapisan Pleistosen Bawah. Jenis manusia purba yang sesuai dengan ciri tersebut adalah ....",
+        options: [
+          "Meganthropus paleojavanicus",
+          "Homo sapiens wajakensis",
+          "Pithecanthropus soloensis",
+          "Homo floresiensis",
+          "Sinanthropus pekinensis"
+        ],
+        correct: 0,
+        explanation: "Meganthropus paleojavanicus ditemukan G.H.R. von Koenigswald di Sangiran dan memiliki ciri fisik berbadan besar tegap, rahang kuat, tulang pipi tebal, kening menonjol, dan tidak berdagu."
+      },
+      {
+        id: 2,
+        type: "single",
+        topic: "A. Kehidupan Masyarakat Praaksara • Ciri Fisik Homo sapiens",
+        question: "Dibandingkan jenis manusia purba sebelumnya, Homo sapiens dikenal sebagai manusia cerdas karena mengalami perkembangan fisik dan kecerdasan yang menonjol, yaitu ....",
+        options: [
+          "volume otak lebih besar (1.000–1.500 cc), dahi lebih tegak, serta bentuk wajah mendekati manusia modern",
+          "ukuran rahang sangat besar tanpa dagu dengan tonjolan kening yang tebal",
+          "berjalan membungkuk sempurna dan belum mampu membuat peralatan batu",
+          "hanya mengandalkan kekuatan fisik tanpa mengenal kehidupan berkelompok",
+          "memiliki volume otak di bawah 500 cc dan hidup secara soliter di atas pohon"
+        ],
+        correct: 0,
+        explanation: "Homo sapiens memiliki ciri fisik mendekati manusia modern dengan kapasitas otak besar (1.000–1.500 cc), dahi lebih tegak, rahang mengecil, dan kemampuan berpikir abstrak."
+      },
+      {
+        id: 3,
+        type: "single",
+        topic: "A. Kehidupan Masyarakat Praaksara • Alat-Alat Masa Mesolitikum",
+        question: "Pada masa Mesolitikum, masyarakat meninggalkan alat batu yang berfungsi untuk menggiling biji-bijian atau makanan serta menghaluskan cat merah dari tanah oker sebagai bagian dari tradisi penguburan. Alat yang dimaksud adalah ....",
+        options: [
+          "batu pipisan",
+          "kapak persegi",
+          "kapak lonjong",
+          "nekara perunggu",
+          "kapak corong"
+        ],
+        correct: 0,
+        explanation: "Batu pipisan pada masa Mesolitikum digunakan untuk menggiling makanan sekaligus menghaluskan bahan pewarna merah (oker)."
+      },
+      {
+        id: 4,
+        type: "single",
+        topic: "A. Kehidupan Masyarakat Praaksara • Masa Neolitikum & Kapak Persegi",
+        question: "Perubahan paling mendasar dalam pola kehidupan masyarakat praaksara ketika memasuki masa Neolitikum (Batu Muda) yang ditandai dengan penggunaan kapak persegi yang sudah diasah halus adalah ....",
+        options: [
+          "beralihnya pola hidup dari berburu-meramu nomaden menjadi bercocok tanam dan tinggal menetap",
+          "mulai ditemukannya teknik peleburan logam perunggu dan besi dengan cetakan setangkup",
+          "kembali ke gua-gua karang dan menggantungkan hidup sepenuhnya pada kerang laut",
+          "munculnya sistem pemerintahan kerajaan bercorak Hindu-Buddha di pedalaman",
+          "hilangnya tradisi gotong royong dan kepercayaan terhadap roh nenek moyang"
+        ],
+        correct: 0,
+        explanation: "Masa Neolitikum merupakan revolusi kebudayaan dari food gathering (nomaden) menuju food producing (bercocok tanam dan menetap) dengan alat batu yang sudah diasah halus seperti kapak persegi."
+      },
+      {
+        id: 5,
+        type: "single",
+        topic: "A. Kehidupan Masyarakat Praaksara • Kepercayaan Animisme & Dinamisme",
+        question: "Masyarakat praaksara pada masa Neolitikum dan Megalitikum meyakini bahwa batu besar, pohon tua, atau benda pusaka tertentu menyimpan kekuatan gaib yang dapat memengaruhi keselamatan manusia. Kepercayaan tersebut dinamakan ....",
+        options: [
+          "dinamisme",
+          "animisme",
+          "totemisme",
+          "monoteisme",
+          "politeisme"
+        ],
+        correct: 0,
+        explanation: "Dinamisme adalah kepercayaan bahwa benda-benda tertentu memiliki kekuatan gaib/magis, sedangkan animisme adalah kepercayaan terhadap roh nenek moyang."
+      },
+      {
+        id: 6,
+        type: "single",
+        topic: "B. Kerajaan Hindu-Buddha • Trimurti & Ajaran Buddha",
+        question: "Dalam ajaran agama Hindu dikenal konsep Trimurti sebagai tiga manifestasi dewa utama, yaitu Brahma sebagai pencipta, Wisnu sebagai pemelihara, dan Siwa sebagai pelebur. Sementara itu, tokoh yang mengajarkan Empat Kebenaran Mulia sebagai pendiri agama Buddha adalah ....",
+        options: [
+          "Siddhartha Gautama",
+          "Raja Asoka",
+          "Empu Tantular",
+          "Raja Purnawarman",
+          "Mahapatih Gajah Mada"
+        ],
+        correct: 0,
+        explanation: "Siddhartha Gautama (Sang Buddha) adalah tokoh pendiri dan penyebar awal ajaran agama Buddha."
+      },
+      {
+        id: 7,
+        type: "single",
+        topic: "B. Kerajaan Hindu-Buddha • Teori Masuknya Hindu-Buddha",
+        question: "Prasasti-prasasti tertua di Nusantara seperti Prasasti Yupa di Kutai ditulis menggunakan huruf Pallawa dan bahasa Sanskerta yang pada masa itu hanya dikuasai oleh golongan pendeta. Fakta sejarah ini menjadi bukti kuat bagi teori ....",
+        options: [
+          "Teori Brahmana yang dikemukakan oleh J.C. van Leur",
+          "Teori Ksatria yang dikemukakan oleh C.C. Berg",
+          "Teori Waisya yang dikemukakan oleh N.J. Krom",
+          "Teori Sudra yang dikemukakan oleh van Faber",
+          "Teori Gujarat yang dikemukakan oleh Snouck Hurgronje"
+        ],
+        correct: 0,
+        explanation: "Teori Brahmana (J.C. van Leur) menekankan peran kaum pendeta yang diundang penguasa lokal, dibuktikan oleh penguasaan bahasa Sanskerta dan aksara Pallawa yang bersifat sakral."
+      },
+      {
+        id: 8,
+        type: "single",
+        topic: "B. Kerajaan Hindu-Buddha • Teori Waisya & Arus Balik",
+        question: "Menurut N.J. Krom melalui Teori Waisya, agama dan kebudayaan Hindu-Buddha masuk ke Nusantara terutama melalui aktivitas ....",
+        options: [
+          "perdagangan oleh para saudagar India yang menetap sementara dan menikah dengan penduduk lokal",
+          "penaklukan militer oleh para prajurit India yang mendirikan koloni di pedalaman Jawa",
+          "pengiriman pelajar Nusantara ke Universitas Nalanda di India atas biaya kerajaan",
+          "migrasi besar-besaran kasta pekerja kasar yang mencari penghidupan baru",
+          "ekspedisi pelayaran armada Tiongkok yang singgah di Selat Malaka"
+        ],
+        correct: 0,
+        explanation: "Teori Waisya menjelaskan bahwa para pedagang India yang menunggu perubahan angin musim berinteraksi dan menikah dengan penduduk Nusantara sehingga menyebarkan budaya Hindu-Buddha."
+      },
+      {
+        id: 9,
+        type: "single",
+        topic: "B. Kerajaan Hindu-Buddha • Kerajaan Kutai & Prasasti Yupa",
+        question: "Prasasti Yupa yang ditemukan di tepi Sungai Mahakam merupakan sumber sejarah utama Kerajaan Kutai. Salah satu isi penting Prasasti Yupa menyebutkan bahwa Raja Mulawarman mengadakan upacara kurban dengan menyedekahkan ....",
+        options: [
+          "20.000 ekor sapi kepada para kaum Brahmana di tempat suci Waprakeswara",
+          "1.000 ekor gajah perang kepada Kerajaan Sriwijaya di Sumatera",
+          "tanah perdikan untuk pembangunan Candi Borobudur di Jawa Tengah",
+          "kapal dagang untuk membuka jalur pelayaran menuju Selat Sunda",
+          "hasil panen padi setelah selesai menggali Sungai Gomati"
+        ],
+        correct: 0,
+        explanation: "Prasasti Yupa mencatat kemakmuran Kutai pada masa Raja Mulawarman (putra Aswawarman, cucu Kudungga) yang menyedekahkan 20.000 ekor sapi kepada kaum Brahmana."
+      },
+      {
+        id: 10,
+        type: "single",
+        topic: "B. Kerajaan Hindu-Buddha • Kerajaan Tarumanegara & Prasasti Tugu",
+        question: "Dalam Prasasti Tugu diceritakan bahwa Raja Purnawarman dari Kerajaan Tarumanegara memerintahkan penggalian Sungai Candrabaga dan Sungai Gomati sepanjang 6.122 tombak. Tujuan utama kebijakan Raja Purnawarman tersebut adalah ....",
+        options: [
+          "menyediakan sarana irigasi lahan pertanian sekaligus mengendalikan banjir di wilayah kerajaan",
+          "membangun benteng pertahanan laut untuk menghalau serangan armada Chola",
+          "memisahkan wilayah kekuasaan antara Dinasti Sanjaya dan Dinasti Syailendra",
+          "memindahkan ibu kota kerajaan dari Jawa Barat menuju lembah Sungai Brantas",
+          "membuka jalur pelayaran kapal perang menuju Semenanjung Malaya"
+        ],
+        correct: 0,
+        explanation: "Penggalian Sungai Gomati dan Candrabaga dalam Prasasti Tugu bertujuan mengairi sawah pertanian dan mencegah bahaya banjir bagi rakyat Tarumanegara."
+      },
+      {
+        id: 11,
+        type: "single",
+        topic: "B. Kerajaan Hindu-Buddha • Kejayaan & Kemunduran Sriwijaya",
+        question: "Kerajaan Sriwijaya berhasil berkembang menjadi kerajaan maritim terbesar di Asia Tenggara pada abad ke-7 hingga ke-10 M karena didukung oleh berbagai faktor berikut, KECUALI ....",
+        options: [
+          "berhasil menaklukkan seluruh wilayah pedalaman Pulau Jawa hingga ke Bali",
+          "letak geografis yang sangat strategis di jalur perdagangan internasional Selat Malaka",
+          "memiliki armada angkatan laut yang kuat untuk mengamankan jalur pelayaran",
+          "runtuhnya Kerajaan Funan di Indocina yang membuka peluang perdagangan bagi Sriwijaya",
+          "menjadi pusat pendidikan dan pengajaran agama Buddha di kawasan Asia Tenggara"
+        ],
+        correct: 0,
+        explanation: "Kejayaan Sriwijaya bertumpu pada letak strategis di Selat Malaka, kekuatan armada laut, runtuhnya Funan, dan pusat agama Buddha, bukan karena menaklukkan seluruh pedalaman Jawa hingga Bali."
+      },
+      {
+        id: 12,
+        type: "single",
+        topic: "B. Kerajaan Hindu-Buddha • Mataram Kuno, Borobudur & Dinasti Isyana",
+        question: "Candi Borobudur yang bercorak agama Buddha Mahayana didirikan pada masa Kerajaan Mataram Kuno di bawah pemerintahan wangsa Syailendra. Kemudian pada abad ke-10 M, Mpu Sindok memindahkan pusat Mataram Kuno dari Jawa Tengah ke Jawa Timur dan mendirikan Dinasti Isyana karena ....",
+        options: [
+          "letusan dahsyat Gunung Merapi serta ancaman serangan dari Kerajaan Sriwijaya",
+          "terjadinya Perang Paregreg yang menghancurkan seluruh istana di Jawa Tengah",
+          "desakan blokade perdagangan dari armada VOC di pelabuhan utara Jawa",
+          "perintah dari Kaisar Kubilai Khan agar pusat pemerintahan dipindah ke Sungai Brantas",
+          "habisnya sumber mata air di sekitar Candi Prambanan dan Borobudur"
+        ],
+        correct: 0,
+        explanation: "Bencana letusan Gunung Merapi dan ancaman serangan Sriwijaya mendorong Mpu Sindok memindahkan pusat kerajaan ke Jawa Timur dan mendirikan Dinasti Isyana."
+      },
+      {
+        id: 13,
+        type: "single",
+        topic: "B. Kerajaan Hindu-Buddha • Pembagian Kahuripan & Kerajaan Kediri",
+        question: "Menjelang akhir masa pemerintahannya, Raja Airlangga membagi Kerajaan Kahuripan menjadi Jenggala dan Panjalu (Kediri) untuk mencegah perang saudara. Pada masa berikutnya, Kerajaan Kediri mencapai puncak kejayaan sastra di bawah Raja Jayabaya dengan lahirnya kitab Bharatayuddha yang digubah oleh ....",
+        options: [
+          "Empu Sedah dan Empu Panuluh",
+          "Empu Prapanca dan Empu Tantular",
+          "Empu Kanwa dan Empu Dharmaja",
+          "Empu Gandring dan Mpu Bharada",
+          "Empu Triguna dan Empu Monaguna"
+        ],
+        correct: 0,
+        explanation: "Kitab Bharatayuddha pada masa Raja Jayabaya (Kediri) digubah oleh Empu Sedah dan dilanjutkan hingga selesai oleh Empu Panuluh."
+      },
+      {
+        id: 14,
+        type: "single",
+        topic: "B. Kerajaan Hindu-Buddha • Singasari, Majapahit & Sumpah Palapa",
+        question: "Setelah Kerajaan Singasari runtuh akibat serangan Jayakatwang, Raden Wijaya atas saran Arya Wiraraja berhasil mendirikan Kerajaan Majapahit. Pada masa keemasan Majapahit, Mahapatih Gajah Mada mengucapkan Sumpah Amukti Palapa yang bertujuan ....",
+        options: [
+          "menyatukan seluruh wilayah Nusantara di bawah kekuasaan Kerajaan Majapahit",
+          "membagi wilayah Majapahit menjadi dua bagian agar tidak terjadi perebutan takhta",
+          "menghentikan seluruh hubungan perdagangan dengan pedagang dari Tiongkok dan India",
+          "memindahkan ibu kota Majapahit dari Trowulan ke wilayah Kerajaan Melayu",
+          "menghapuskan upacara keagamaan Hindu-Buddha di lingkungan keraton"
+        ],
+        correct: 0,
+        explanation: "Sumpah Amukti Palapa yang diucapkan Mahapatih Gajah Mada bertujuan mempersatukan wilayah-wilayah di Nusantara di bawah naungan Kerajaan Majapahit."
+      },
+      {
+        id: 15,
+        type: "single",
+        topic: "C. Kerajaan Islam • Teori Gujarat & Teori Persia",
+        question: "Tradisi upacara Tabot di Bengkulu dan Tabuik di Pariaman yang diselenggarakan setiap tanggal 10 Muharam (Asyura) merupakan salah satu bukti pendukung masuknya pengaruh Islam ke Nusantara menurut ....",
+        options: [
+          "Teori Persia yang dikemukakan oleh Hoesein Djajadiningrat",
+          "Teori Gujarat yang dikemukakan oleh Snouck Hurgronje",
+          "Teori Makkah yang dikemukakan oleh Buya Hamka",
+          "Teori Tiongkok yang dikemukakan oleh Slamet Muljana",
+          "Teori Arus Balik yang dikemukakan oleh F.D.K. Bosch"
+        ],
+        correct: 0,
+        explanation: "Hoesein Djajadiningrat mengajukan Teori Persia dengan bukti kesamaan tradisi budaya Islam Persia di Nusantara, seperti peringatan 10 Muharam (Tabot/Tabuik) dan ajaran tasawuf."
+      },
+      {
+        id: 16,
+        type: "single",
+        topic: "C. Kerajaan Islam • Samudra Pasai & Sultan Malik As-Saleh",
+        question: "Kerajaan Samudra Pasai dikenal sebagai kerajaan Islam pertama di Indonesia yang berdiri pada abad ke-13 M di pesisir utara Aceh. Pendiri sekaligus raja pertama Samudra Pasai yang semula bernama Marah Silu bergelar ....",
+        options: [
+          "Sultan Malik As-Saleh",
+          "Sultan Iskandar Muda",
+          "Sultan Ali Mughayat Syah",
+          "Sultan Baabullah",
+          "Sultan Ageng Tirtayasa"
+        ],
+        correct: 0,
+        explanation: "Marah Silu adalah pendiri dan raja pertama Kerajaan Samudra Pasai yang setelah memeluk Islam bergelar Sultan Malik As-Saleh."
+      },
+      {
+        id: 17,
+        type: "single",
+        topic: "C. Kerajaan Islam • Kejayaan & Kemunduran Kesultanan Aceh",
+        question: "Kesultanan Aceh Darussalam mencapai puncak kejayaan pada masa Sultan Iskandar Muda berkat penguasaan jalur perdagangan lada dan armada laut yang kuat. Namun setelah wafatnya Sultan Iskandar Thani, Aceh mengalami kemunduran yang disebabkan oleh ....",
+        options: [
+          "tidak adanya pengganti secakap Iskandar Muda, konflik internal bangsawan-ulama, dan ekspansi VOC",
+          "serangan besar-besaran dari Kerajaan Kutai dan Kerajaan Tarumanegara",
+          "perpindahan seluruh pusat perdagangan lada ke wilayah pedalaman Kalimantan",
+          "penandatanganan Perjanjian Giyanti yang membagi Aceh menjadi dua kesultanan",
+          "hilangnya seluruh jalur pelayaran di Selat Sunda akibat letusan Gunung Krakatau"
+        ],
+        correct: 0,
+        explanation: "Kemunduran Kesultanan Aceh dipicu oleh krisis kepemimpinan sepeninggal Iskandar Muda dan Iskandar Thani, konflik internal antara golongan uleebalang dan ulama, serta ekspansi VOC."
+      },
+      {
+        id: 18,
+        type: "single",
+        topic: "C. Kerajaan Islam • Kesultanan Demak & Peralihan ke Pajang",
+        question: "Kesultanan Demak sebagai kerajaan Islam pertama di Pulau Jawa didirikan oleh Raden Patah dengan dukungan para Wali Songo. Setelah Sultan Trenggana wafat pada tahun 1546, terjadi konflik perebutan takhta di Demak yang berakhir dengan ....",
+        options: [
+          "pemindahan pusat kekuasaan ke pedalaman oleh Jaka Tingkir dan berdirinya Kesultanan Pajang",
+          "penyerahan seluruh wilayah pesisir utara Jawa kepada Portugis di Malaka",
+          "kembalinya kekuasaan Majapahit di bawah pemerintahan Raja Kertajaya",
+          "pembagian wilayah Demak menjadi Kasunanan Surakarta dan Kasultanan Yogyakarta",
+          "penyatuan Demak dan Banten di bawah pimpinan Sultan Ageng Tirtayasa"
+        ],
+        correct: 0,
+        explanation: "Perebutan takhta sepeninggal Sultan Trenggana dimenangkan oleh Jaka Tingkir (Hadiwijaya) yang memindahkan pusat kerajaan ke pedalaman dan mendirikan Kesultanan Pajang."
+      },
+      {
+        id: 19,
+        type: "single",
+        topic: "C. Kerajaan Islam • Kesultanan Mataram Islam & Perjanjian Giyanti",
+        question: "Sultan Agung membawa Kesultanan Mataram Islam mencapai kejayaan dan dua kali melancarkan serangan terhadap VOC di Batavia (1628 dan 1629). Pada masa pemerintahan penerusnya, campur tangan VOC dalam konflik internal keraton berujung pada Perjanjian Giyanti (1755) yang isinya ....",
+        options: [
+          "membagi wilayah Mataram Islam menjadi Kasunanan Surakarta dan Kasultanan Yogyakarta",
+          "menyerahkan seluruh monopoli perdagangan lada di Banten kepada pihak VOC",
+          "mengakhiri perang antara Kerajaan Kediri dan pasukan Singasari di Ganter",
+          "menyatukan seluruh kerajaan Islam di Sumatera di bawah Kesultanan Aceh",
+          "memindahkan ibu kota Mataram Islam dari Kotagede ke wilayah Cirebon"
+        ],
+        correct: 0,
+        explanation: "Perjanjian Giyanti (13 Februari 1755) memecah Mataram Islam menjadi dua wilayah kekuasaan, yaitu Kasunanan Surakarta (Pakubuwono III) dan Kasultanan Yogyakarta (Pangeran Mangkubumi)."
+      },
+      {
+        id: 20,
+        type: "single",
+        topic: "C. Kerajaan Islam • Kesultanan Banten & Kesultanan Cirebon",
+        question: "Kesultanan Banten mencapai puncak kejayaan perdagangan maritim dan gigih menentang monopoli VOC di bawah kepemimpinan Sultan Ageng Tirtayasa, sedangkan Kesultanan Cirebon tumbuh sebagai pusat syiar Islam di Jawa Barat di bawah kepemimpinan Syarif Hidayatullah yang bergelar ....",
+        options: [
+          "Sunan Gunung Jati",
+          "Sunan Kalijaga",
+          "Sunan Ampel",
+          "Sunan Kudus",
+          "Sunan Bonang"
+        ],
+        correct: 0,
+        explanation: "Syarif Hidayatullah adalah nama asli dari Sunan Gunung Jati yang berperan besar memimpin Kesultanan Cirebon dan menyebarkan Islam di Jawa Barat."
+      },
+
+      // ==================== BAGIAN B: PILIHAN LEBIH DARI 1 JAWABAN (21-25) ====================
+      {
+        id: 21,
+        type: "multi",
+        topic: "A. Kehidupan Masyarakat Praaksara • Alat Mesolitikum & Neolitikum",
+        question: "Perhatikan perkembangan peralatan batu pada masa Mesolitikum dan Neolitikum berikut. Pilih semua pernyataan yang tepat mengenai fungsi dan ciri alat-alat tersebut!",
+        options: [
+          "Pebble (kapak genggam Sumatera) merupakan alat khas masa Mesolitikum yang dibuat dari batu kali yang dipecah satu sisinya.",
+          "Flake-blade merupakan alat serpih dan bilah berukuran kecil yang digunakan untuk menguliti hewan buruan dan mengiris makanan.",
+          "Kapak persegi merupakan alat masa Neolitikum yang permukaannya sudah diasah halus dan berfungsi sebagai alat pertanian maupun upacara.",
+          "Batu pipisan digunakan pada masa Mesolitikum untuk menggiling biji-bijian serta menghaluskan zat pewarna merah.",
+          "Kapak persegi dibuat dari logam perunggu dengan teknik cetak tuang (a cire perdue)."
+        ],
+        correct: [0, 1, 2, 3],
+        explanation: "Pernyataan A, B, C, dan D benar sesuai ciri alat Mesolitikum (pebble, flake-blade, batu pipisan) dan Neolitikum (kapak persegi dari batu yang diasah halus, bukan logam perunggu)."
+      },
+      {
+        id: 22,
+        type: "multi",
+        topic: "B. Kerajaan Hindu-Buddha • Teori Masuknya Hindu-Buddha",
+        question: "Terdapat empat teori utama mengenai proses masuknya kebudayaan Hindu-Buddha ke Indonesia. Pilih semua pernyataan yang benar mengenai teori-teori tersebut!",
+        options: [
+          "Teori Waisya menekankan peran pedagang India yang berinteraksi dan menikah dengan penduduk lokal Nusantara.",
+          "Teori Brahmana didukung oleh bukti penggunaan bahasa Sanskerta dan aksara Pallawa pada prasasti-prasasti awal.",
+          "Teori Arus Balik menyatakan bahwa masyarakat Nusantara berperan aktif belajar agama ke India lalu menyebarkannya di tanah air.",
+          "Kelemahan Teori Ksatria adalah tidak ditemukannya bukti prasasti penaklukan wilayah Indonesia oleh raja-raja India.",
+          "Teori Ksatria menyatakan bahwa bahasa Sanskerta merupakan bahasa sehari-hari seluruh rakyat jelata di India."
+        ],
+        correct: [0, 1, 2, 3],
+        explanation: "Pernyataan A, B, C, dan D benar. Bahasa Sanskerta merupakan bahasa kitab suci yang hanya dikuasai kaum Brahmana, bukan bahasa sehari-hari rakyat jelata."
+      },
+      {
+        id: 23,
+        type: "multi",
+        topic: "B. Kerajaan Hindu-Buddha • Sriwijaya & Singasari-Majapahit",
+        question: "Pilih semua pernyataan yang tepat mengenai perkembangan Kerajaan Sriwijaya, Singasari, dan Majapahit!",
+        options: [
+          "Kemunduran Sriwijaya dipengaruhi oleh serangan Kerajaan Chola dari India Selatan serta lepasnya wilayah-wilayah bawahan.",
+          "Ekspedisi Pamalayu dikirim oleh Raja Kertanegara dari Singasari untuk menjalin persekutuan dan membendung pengaruh Mongol.",
+          "Raden Wijaya mendirikan Kerajaan Majapahit setelah mendapat bantuan nasihat dan dukungan dari Arya Wiraraja.",
+          "Kerajaan Kediri mengalami kemunduran setelah Raja Kertajaya berselisih dengan kaum Brahmana dan kalah dalam Perang Ganter.",
+          "Gajah Mada mengucapkan Sumpah Amukti Palapa untuk menyerahkan wilayah Nusantara kepada kekaisaran Mongol."
+        ],
+        correct: [0, 1, 2, 3],
+        explanation: "Pernyataan A, B, C, dan D benar. Sumpah Amukti Palapa bertujuan menyatukan seluruh Nusantara di bawah Kerajaan Majapahit, bukan menyerahkannya kepada Mongol."
+      },
+      {
+        id: 24,
+        type: "multi",
+        topic: "C. Kerajaan Islam • Saluran Penyebaran Islam di Nusantara",
+        question: "Proses penyebaran agama Islam di Nusantara berlangsung secara damai melalui berbagai saluran budaya dan sosial. Pilih semua saluran penyebaran Islam yang tepat beserta contohnya!",
+        options: [
+          "Saluran perdagangan melalui interaksi saudagar muslim di kota-kota pelabuhan pesisir.",
+          "Saluran perkawinan antara pedagang muslim dengan putri bangsawan maupun penduduk lokal.",
+          "Saluran pendidikan melalui lembaga pesantren, surau, dan dayah yang membina para santri.",
+          "Saluran kesenian seperti pertunjukan wayang kulit, gamelan, sekaten, dan karya sastra suluk.",
+          "Saluran penaklukan paksa dengan menghancurkan seluruh tradisi seni lokal yang sudah ada."
+        ],
+        correct: [0, 1, 2, 3],
+        explanation: "Islam menyebar secara damai melalui perdagangan, perkawinan, pendidikan (pesantren), kesenian (wayang, gamelan, suluk), tasawuf, dan politik tanpa pemaksaan."
+      },
+      {
+        id: 25,
+        type: "multi",
+        topic: "C. Kerajaan Islam • Kejayaan & Kemunduran Kerajaan Islam",
+        question: "Pilih semua pernyataan yang benar mengenai dinamika kerajaan-kerajaan Islam di Indonesia!",
+        options: [
+          "Kesultanan Banten mengalami kemunduran akibat konflik internal antara Sultan Ageng Tirtayasa dan Sultan Haji yang dimanfaatkan VOC.",
+          "Sultan Agung dari Mataram Islam menciptakan sistem Kalender Jawa yang memadukan tahun Hijriah dan tahun Saka.",
+          "Samudra Pasai mengalami kemunduran setelah munculnya bandar Malaka dan akhirnya ditaklukkan oleh Kesultanan Aceh.",
+          "Salah satu bukti Teori Gujarat adalah kemiripan corak batu nisan Sultan Malik Al-Saleh dengan batu nisan di Cambay, India.",
+          "Perjanjian Giyanti (1755) menyatukan kembali Kasunanan Surakarta dan Kasultanan Yogyakarta di bawah satu raja."
+        ],
+        correct: [0, 1, 2, 3],
+        explanation: "Pernyataan A, B, C, dan D benar. Perjanjian Giyanti (1755) justru membagi Mataram Islam menjadi Kasunanan Surakarta dan Kasultanan Yogyakarta."
+      },
+
+      // ==================== BAGIAN C: BENAR / SALAH (26-30) ====================
+      {
+        id: 26,
+        type: "tf",
+        topic: "A. Kehidupan Masyarakat Praaksara • Periodisasi & Kepercayaan",
+        question: "Perhatikan pernyataan-pernyataan mengenai kehidupan masyarakat praaksara di Indonesia berikut. Tentukan Benar atau Salah setiap pernyataan!",
+        statements: [
+          {
+            text: "Pada masa Neolitikum, manusia praaksara mulai hidup menetap dan menghasilkan makanan melalui kegiatan bercocok tanam.",
+            correct: true,
+            reason: "Masa Neolitikum ditandai dengan revolusi dari food gathering (nomaden) menjadi food producing (menetap dan bercocok tanam)."
+          },
+          {
+            text: "Animisme adalah kepercayaan terhadap benda-benda tertentu yang dianggap memiliki kekuatan gaib.",
+            correct: false,
+            reason: "Kepercayaan terhadap benda yang memiliki kekuatan gaib disebut dinamisme, sedangkan animisme adalah pemujaan terhadap roh nenek moyang."
+          },
+          {
+            text: "Kapak persegi merupakan alat batu yang sudah diasah halus dan berkembang pada masa Neolitikum.",
+            correct: true,
+            reason: "Ciri khas peralatan Neolitikum seperti kapak persegi dan kapak lonjong adalah permukaannya sudah diupam/diasah halus."
+          },
+          {
+            text: "Meganthropus paleojavanicus memiliki ciri fisik berbadan besar tegap dan fosilnya ditemukan di Sangiran.",
+            correct: true,
+            reason: "Fosil Meganthropus ditemukan oleh von Koenigswald di Sangiran dengan postur besar tegap dan rahang kuat."
+          }
+        ]
+      },
+      {
+        id: 27,
+        type: "tf",
+        topic: "B. Kerajaan Hindu-Buddha • Kutai, Tarumanegara & Sriwijaya",
+        question: "Tentukan Benar atau Salah setiap pernyataan mengenai Kerajaan Kutai, Tarumanegara, dan Sriwijaya berikut!",
+        statements: [
+          {
+            text: "Urutan silsilah raja awal Kerajaan Kutai adalah Kudungga, Aswawarman, dan Mulawarman.",
+            correct: true,
+            reason: "Kudungga merupakan pendiri keluarga kerajaan, Aswawarman sebagai pembentuk dinasti (Wamsakarta), dan Mulawarman membawa Kutai ke puncak kejayaan."
+          },
+          {
+            text: "Prasasti Yupa merupakan peninggalan Kerajaan Tarumanegara yang menceritakan penggalian Sungai Gomati.",
+            correct: false,
+            reason: "Prasasti Yupa adalah peninggalan Kerajaan Kutai; penggalian Sungai Gomati dan Candrabaga tercatat dalam Prasasti Tugu milik Kerajaan Tarumanegara."
+          },
+          {
+            text: "Letak strategis di Selat Malaka dan kekuatan armada laut mendukung kejayaan Sriwijaya sebagai kerajaan maritim.",
+            correct: true,
+            reason: "Sriwijaya menguasai jalur pelayaran internasional Selat Malaka berkat armada maritimnya yang kuat."
+          },
+          {
+            text: "Dalam agama Hindu, Dewa Trimurti terdiri atas Brahma, Wisnu, dan Siwa.",
+            correct: true,
+            reason: "Trimurti adalah tiga dewa utama Hindu: Brahma (pencipta), Wisnu (pemelihara), dan Siwa (pelebur)."
+          }
+        ]
+      },
+      {
+        id: 28,
+        type: "tf",
+        topic: "B. Kerajaan Hindu-Buddha • Mataram Kuno, Kediri, Singasari & Majapahit",
+        question: "Tentukan Benar atau Salah setiap pernyataan mengenai kerajaan-kerajaan Hindu-Buddha di Pulau Jawa berikut!",
+        statements: [
+          {
+            text: "Candi Borobudur dibangun pada masa Kerajaan Mataram Kuno oleh Dinasti Syailendra yang bercorak agama Buddha.",
+            correct: true,
+            reason: "Dinasti Syailendra membangun Candi Borobudur sebagai monumen suci agama Buddha Mahayana."
+          },
+          {
+            text: "Mpu Sindok memindahkan pusat Kerajaan Mataram Kuno ke Jawa Timur dan mendirikan Dinasti Isyana.",
+            correct: true,
+            reason: "Mpu Sindok memindahkan pusat pemerintahan ke Jawa Timur dan mendirikan wangsa baru bernama Dinasti Isyana."
+          },
+          {
+            text: "Raja Airlangga membagi Kerajaan Kahuripan menjadi Kerajaan Kutai dan Kerajaan Tarumanegara.",
+            correct: false,
+            reason: "Raja Airlangga membagi Kerajaan Kahuripan menjadi Jenggala dan Panjalu (Kediri), bukan Kutai dan Tarumanegara."
+          },
+          {
+            text: "Raden Wijaya adalah pendiri Kerajaan Majapahit setelah berhasil mengalahkan Jayakatwang dan pasukan Mongol.",
+            correct: true,
+            reason: "Raden Wijaya mendirikan Majapahit pada tahun 1293 M setelah menyingkirkan Jayakatwang dan memukul mundur pasukan Mongol."
+          }
+        ]
+      },
+      {
+        id: 29,
+        type: "tf",
+        topic: "C. Kerajaan Islam • Teori Masuknya Islam & Kerajaan Islam Sumatera",
+        question: "Tentukan Benar atau Salah setiap pernyataan mengenai proses islamisasi dan kerajaan Islam di Sumatera berikut!",
+        statements: [
+          {
+            text: "Teori Gujarat didukung oleh bukti kemiripan bentuk batu nisan Sultan Malik Al-Saleh dengan batu nisan di Cambay, India.",
+            correct: true,
+            reason: "Batu nisan Sultan Malik Al-Saleh di Samudra Pasai memiliki gaya ukiran yang serupa dengan nisan dari Cambay, Gujarat."
+          },
+          {
+            text: "Tradisi Tabot dan Tabuik pada tanggal 10 Muharam menjadi bukti pendukung Teori Persia.",
+            correct: true,
+            reason: "Tradisi peringatan 10 Muharam (Asyura) menunjukkan pengaruh kebudayaan Islam Persia di Nusantara."
+          },
+          {
+            text: "Nama asli Sultan Malik As-Saleh sebelum memeluk agama Islam adalah Syarif Hidayatullah.",
+            correct: false,
+            reason: "Nama asli Sultan Malik As-Saleh adalah Marah Silu, sedangkan Syarif Hidayatullah adalah nama asli Sunan Gunung Jati (Cirebon)."
+          },
+          {
+            text: "Kesultanan Aceh mencapai puncak kejayaan pada masa pemerintahan Sultan Iskandar Muda.",
+            correct: true,
+            reason: "Di bawah Sultan Iskandar Muda (1607–1636), Aceh menguasai perdagangan lada dan memiliki armada laut yang disegani."
+          }
+        ]
+      },
+      {
+        id: 30,
+        type: "tf",
+        topic: "C. Kerajaan Islam • Kerajaan Islam di Pulau Jawa",
+        question: "Tentukan Benar atau Salah setiap pernyataan mengenai kerajaan-kerajaan Islam di Pulau Jawa berikut!",
+        statements: [
+          {
+            text: "Kesultanan Demak didirikan oleh Raden Patah dengan dukungan penuh dari para Wali Songo.",
+            correct: true,
+            reason: "Raden Patah mendirikan Demak sebagai kerajaan Islam pertama di Jawa atas dukungan para Wali Songo."
+          },
+          {
+            text: "Sultan Agung dari Mataram Islam menjalin kerja sama monopoli dagang yang harmonis dengan VOC di Batavia.",
+            correct: false,
+            reason: "Sultan Agung justru menentang keras monopoli VOC dan melancarkan dua kali serangan besar ke Batavia pada tahun 1628 dan 1629."
+          },
+          {
+            text: "Sultan Ageng Tirtayasa membawa Kesultanan Banten mencapai kejayaan perdagangan dan gigih melawan monopoli VOC.",
+            correct: true,
+            reason: "Sultan Ageng Tirtayasa menjadikan Banten pelabuhan bebas internasional dan menentang monopoli VOC."
+          },
+          {
+            text: "Perjanjian Giyanti pada tahun 1755 membagi wilayah Mataram Islam menjadi Surakarta dan Yogyakarta.",
+            correct: true,
+            reason: "Perjanjian Giyanti membagi wilayah Mataram menjadi Kasunanan Surakarta dan Kasultanan Yogyakarta."
+          }
+        ]
+      }
+    ];
+
+    let currentIndex = 0;
+    let activeFilter = "all";
+    let userAnswers = {};
+    let summaryShownAuto = false;
+
+    const LETTERS = ["A", "B", "C", "D", "E"];
+
+    function isQuestionAnswered(q) {
+      const ans = userAnswers[q.id];
+      if (!ans) return false;
+      if (q.type === "single") {
+        return typeof ans === "number";
+      }
+      if (q.type === "multi") {
+        return Boolean(ans.checked);
+      }
+      if (q.type === "tf") {
+        return Array.isArray(ans) && ans.length === q.statements.length && ans.every((v) => typeof v === "boolean");
+      }
+      return false;
+    }
+
+    function isQuestionCorrect(q) {
+      if (!isQuestionAnswered(q)) return false;
+      const ans = userAnswers[q.id];
+      if (q.type === "single") {
+        return ans === q.correct;
+      }
+      if (q.type === "multi") {
+        const sel = [...(ans.selected || [])].sort((a, b) => a - b);
+        const cor = [...q.correct].sort((a, b) => a - b);
+        return sel.length === cor.length && sel.every((val, idx) => val === cor[idx]);
+      }
+      if (q.type === "tf") {
+        return q.statements.every((st, idx) => ans[idx] === st.correct);
+      }
+      return false;
+    }
+
+    function computeStats() {
+      let totalAnswered = 0;
+      let totalCorrect = 0;
+      let singleCorrect = 0;
+      let multiCorrect = 0;
+      let tfCorrect = 0;
+
+      for (const q of QUESTIONS) {
+        if (isQuestionAnswered(q)) {
+          totalAnswered++;
+          if (isQuestionCorrect(q)) {
+            totalCorrect++;
+            if (q.type === "single") singleCorrect++;
+            else if (q.type === "multi") multiCorrect++;
+            else if (q.type === "tf") tfCorrect++;
+          }
+        }
+      }
+
+      const accuracy = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+      return {
+        totalAnswered,
+        totalCorrect,
+        accuracy,
+        singleCorrect,
+        multiCorrect,
+        tfCorrect
+      };
+    }
+
+    function getFilteredQuestions() {
+      if (activeFilter === "single") return QUESTIONS.filter((q) => q.type === "single");
+      if (activeFilter === "multi") return QUESTIONS.filter((q) => q.type === "multi");
+      if (activeFilter === "tf") return QUESTIONS.filter((q) => q.type === "tf");
+      return QUESTIONS;
+    }
+
+    function setFilter(filterKey) {
+      activeFilter = filterKey;
+      const filtered = getFilteredQuestions();
+      if (filtered.length > 0) {
+        const currentQ = QUESTIONS[currentIndex];
+        const stillInFilter = filtered.some((q) => q.id === currentQ.id);
+        if (!stillInFilter) {
+          currentIndex = QUESTIONS.findIndex((q) => q.id === filtered[0].id);
+        }
+      }
+      renderAll();
+    }
+
+    function goToQuestion(questionId) {
+      const idx = QUESTIONS.findIndex((q) => q.id === questionId);
+      if (idx !== -1) {
+        currentIndex = idx;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function goPrev() {
+      const filtered = getFilteredQuestions();
+      if (!filtered.length) return;
+      const pos = filtered.findIndex((q) => q.id === QUESTIONS[currentIndex].id);
+      if (pos > 0) {
+        currentIndex = QUESTIONS.findIndex((q) => q.id === filtered[pos - 1].id);
+        renderAll();
+      }
+    }
+
+    function goNext() {
+      const filtered = getFilteredQuestions();
+      if (!filtered.length) return;
+      const pos = filtered.findIndex((q) => q.id === QUESTIONS[currentIndex].id);
+      if (pos < filtered.length - 1) {
+        currentIndex = QUESTIONS.findIndex((q) => q.id === filtered[pos + 1].id);
+        renderAll();
+      }
+    }
+
+    function handleSingleSelect(questionId, optionIdx) {
+      userAnswers[questionId] = optionIdx;
+      renderAll();
+      checkAutoComplete();
+    }
+
+    function toggleMultiOption(questionId, optionIdx) {
+      const prev = userAnswers[questionId] || { selected: [], checked: false };
+      const currentSelected = new Set(prev.selected || []);
+      if (currentSelected.has(optionIdx)) {
+        currentSelected.delete(optionIdx);
+      } else {
+        currentSelected.add(optionIdx);
+      }
+      userAnswers[questionId] = {
+        selected: Array.from(currentSelected).sort((a, b) => a - b),
+        checked: false
+      };
+      renderAll();
+    }
+
+    function checkMultiAnswer(questionId) {
+      const prev = userAnswers[questionId] || { selected: [], checked: false };
+      userAnswers[questionId] = {
+        selected: prev.selected || [],
+        checked: true
+      };
+      renderAll();
+      checkAutoComplete();
+    }
+
+    function handleTfSelect(questionId, stmtIdx, boolVal) {
+      const q = QUESTIONS.find((item) => item.id === questionId);
+      if (!q) return;
+      const current = Array.isArray(userAnswers[questionId])
+        ? [...userAnswers[questionId]]
+        : new Array(q.statements.length).fill(null);
+      current[stmtIdx] = boolVal;
+      userAnswers[questionId] = current;
+      renderAll();
+      checkAutoComplete();
+    }
+
+    function checkAutoComplete() {
+      const stats = computeStats();
+      if (stats.totalAnswered === QUESTIONS.length && !summaryShownAuto) {
+        summaryShownAuto = true;
+        setTimeout(() => {
+          openSummaryModal();
+        }, 280);
+      }
+    }
+
+    function openSummaryModal() {
+      const stats = computeStats();
+      document.getElementById("modal-score").textContent = `${stats.totalCorrect}/30`;
+      document.getElementById("modal-accuracy").textContent = `${stats.accuracy}%`;
+      document.getElementById("modal-answered").textContent = `${stats.totalAnswered}/30`;
+      document.getElementById("breakdown-single").textContent = `${stats.singleCorrect} / 20 benar`;
+      document.getElementById("breakdown-multi").textContent = `${stats.multiCorrect} / 5 benar`;
+      document.getElementById("breakdown-tf").textContent = `${stats.tfCorrect} / 5 benar`;
+
+      const badge = document.getElementById("summary-badge");
+      const feedback = document.getElementById("summary-feedback");
+
+      if (stats.totalAnswered < QUESTIONS.length) {
+        badge.textContent = "Progres Berjalan";
+        feedback.textContent = `Anda baru menjawab ${stats.totalAnswered} dari 30 soal dengan akurasi ${stats.accuracy}%. Selesaikan seluruh soal untuk melihat rekap lengkap persiapan UAS Sejarah.`;
+      } else if (stats.accuracy >= 85) {
+        badge.textContent = "Sangat Siap UAS";
+        feedback.textContent = `Luar biasa! Akurasi Anda mencapai ${stats.accuracy}%. Penguasaan materi zaman praaksara, kerajaan Hindu-Buddha, hingga kerajaan Islam di Nusantara sudah sangat matang.`;
+      } else if (stats.accuracy >= 65) {
+        badge.textContent = "Cukup Baik";
+        feedback.textContent = `Bagus! Akurasi Anda ${stats.accuracy}%. Pelajari kembali pembahasan pada bagian yang masih keliru agar semakin mantap menghadapi UAS.`;
+      } else {
+        badge.textContent = "Perlu Latihan Tambahan";
+        feedback.textContent = `Akurasi saat ini ${stats.accuracy}%. Baca kembali ringkasan materi lalu ulangi soal-soal yang belum tepat secara bertahap.`;
+      }
+
+      const modal = document.getElementById("summary-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSummaryModal() {
+      const modal = document.getElementById("summary-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById("reset-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById("reset-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function confirmResetQuiz() {
+      userAnswers = {};
+      currentIndex = 0;
+      activeFilter = "all";
+      summaryShownAuto = false;
+      closeResetModal();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderHeaderStats() {
+      const stats = computeStats();
+      const activeQ = QUESTIONS[currentIndex];
+      document.getElementById("stat-score").textContent = `${stats.totalCorrect} / 30`;
+      document.getElementById("stat-answered").textContent = `${stats.totalAnswered} / 30`;
+      document.getElementById("stat-accuracy").textContent = `${stats.accuracy}%`;
+      document.getElementById("stat-position").textContent = `No. ${activeQ.id}`;
+
+      const pct = Math.round((stats.totalAnswered / QUESTIONS.length) * 100);
+      document.getElementById("progress-bar").style.width = `${pct}%`;
+    }
+
+    function renderFilterButtons() {
+      const buttons = document.querySelectorAll(".filter-btn");
+      buttons.forEach((btn) => {
+        const isSelected = btn.getAttribute("data-filter") === activeFilter;
+        if (isSelected) {
+          btn.className = "filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-700 text-white border border-amber-700 shadow-sm transition cursor-pointer";
+        } else {
+          btn.className = "filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-stone-50 hover:bg-stone-100 text-stone-700 border border-stone-200 transition cursor-pointer";
+        }
+      });
+    }
+
+    function renderQuestionNav() {
+      const navContainer = document.getElementById("question-nav");
+      const activeQuestionId = QUESTIONS[currentIndex].id;
+      const filteredIds = new Set(getFilteredQuestions().map((q) => q.id));
+
+      navContainer.innerHTML = QUESTIONS.map((q) => {
+        const isCurrent = q.id === activeQuestionId;
+        const answered = isQuestionAnswered(q);
+        const correct = isQuestionCorrect(q);
+        const dimmed = !filteredIds.has(q.id) ? "opacity-35" : "";
+
+        let colorClass = "bg-stone-100 text-stone-700 border-stone-300 hover:bg-stone-200";
+        if (answered && correct) {
+          colorClass = "bg-emerald-100 text-emerald-900 border-emerald-500 font-bold";
+        } else if (answered && !correct) {
+          colorClass = "bg-rose-100 text-rose-900 border-rose-500 font-bold";
+        }
+
+        if (isCurrent) {
+          colorClass = "bg-amber-700 text-white border-amber-800 font-extrabold ring-2 ring-amber-300";
+        }
+
+        return `
+          <button
+            type="button"
+            onclick="goToQuestion(${q.id})"
+            class="nav-pill h-9 rounded-lg text-xs border flex items-center justify-center cursor-pointer ${colorClass} ${dimmed}"
+            title="Soal Nomor ${q.id}"
+          >
+            ${q.id}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderQuestionCard() {
+      const q = QUESTIONS[currentIndex];
+      const card = document.getElementById("question-card");
+
+      let typeLabel = "";
+      let badgeStyle = "";
+      let instructionText = "";
+
+      if (q.type === "single") {
+        typeLabel = "Pilihan Ganda Biasa";
+        badgeStyle = "bg-amber-50 text-amber-800 border-amber-200";
+        instructionText = "Klik satu pilihan jawaban. Status benar/salah dan pembahasan akan langsung tampil.";
+      } else if (q.type === "multi") {
+        typeLabel = "Pilihan Ganda Lebih dari 1 Jawaban";
+        badgeStyle = "bg-indigo-50 text-indigo-700 border-indigo-200";
+        instructionText = "Pilih semua opsi yang benar, lalu klik tombol \"Periksa Jawaban\" untuk melihat skor dan pembahasan.";
+      } else {
+        typeLabel = "Benar / Salah";
+        badgeStyle = "bg-teal-50 text-teal-700 border-teal-200";
+        instructionText = "Klik tombol Benar atau Salah pada setiap pernyataan untuk melihat status dan alasan.";
+      }
+
+      let bodyHtml = "";
+
+      if (q.type === "single") {
+        const selectedIdx = userAnswers[q.id];
+        const hasAnswered = typeof selectedIdx === "number";
+        const isRight = hasAnswered && selectedIdx === q.correct;
+
+        const optionsHtml = q.options.map((optText, idx) => {
+          let btnClass = "bg-white hover:bg-stone-50 border-stone-200 text-stone-800";
+          let letterBadgeClass = "bg-stone-100 text-stone-700 border-stone-300";
+          let statusTag = "";
+
+          if (hasAnswered) {
+            if (idx === q.correct) {
+              btnClass = "bg-emerald-50/90 border-emerald-500 text-emerald-950 shadow-xs";
+              letterBadgeClass = "bg-emerald-600 text-white border-emerald-600";
+              statusTag = `<span class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0">Jawaban Tepat</span>`;
+            } else if (idx === selectedIdx && idx !== q.correct) {
+              btnClass = "bg-rose-50/90 border-rose-500 text-rose-950";
+              letterBadgeClass = "bg-rose-600 text-white border-rose-600";
+              statusTag = `<span class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 shrink-0">Pilihan Anda</span>`;
+            } else {
+              btnClass = "bg-stone-50/60 border-stone-200/80 text-stone-500";
+            }
+          }
+
+          return `
+            <button
+              type="button"
+              onclick="handleSingleSelect(${q.id}, ${idx})"
+              class="option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border-2 flex items-center gap-3.5 cursor-pointer ${btnClass}"
+            >
+              <span class="w-8 h-8 rounded-lg border font-bold text-sm flex items-center justify-center shrink-0 ${letterBadgeClass}">
+                ${LETTERS[idx]}
+              </span>
+              <span class="text-sm sm:text-base font-medium leading-snug">${optText}</span>
+              ${statusTag}
+            </button>
+          `;
+        }).join("");
+
+        let feedbackHtml = "";
+        if (hasAnswered) {
+          const boxClass = isRight
+            ? "bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "bg-rose-50 border-rose-300 text-rose-950";
+          const titleText = isRight
+            ? "✓ Jawaban Benar!"
+            : `✗ Belum Tepat — Jawaban benar: ${LETTERS[q.correct]}`;
+          const titleColor = isRight ? "text-emerald-800" : "text-rose-800";
+
+          feedbackHtml = `
+            <div class="rounded-xl border p-4 space-y-1.5 ${boxClass}">
+              <div class="font-extrabold text-sm sm:text-base ${titleColor}">${titleText}</div>
+              <p class="text-sm leading-relaxed text-stone-700">
+                <strong class="text-stone-900">Pembahasan:</strong> ${q.explanation}
+              </p>
+            </div>
+          `;
+        }
+
+        bodyHtml = `
+          <div class="space-y-2.5">${optionsHtml}</div>
+          ${feedbackHtml}
+        `;
+      }
+
+      if (q.type === "multi") {
+        const ans = userAnswers[q.id] || { selected: [], checked: false };
+        const selectedSet = new Set(ans.selected || []);
+        const isChecked = Boolean(ans.checked);
+        const correctSet = new Set(q.correct);
+        const allRight = isChecked && isQuestionCorrect(q);
+
+        const optionsHtml = q.options.map((optText, idx) => {
+          const isPicked = selectedSet.has(idx);
+          const shouldBePicked = correctSet.has(idx);
+
+          let rowClass = isPicked
+            ? "bg-amber-50/80 border-amber-500 text-stone-900"
+            : "bg-white hover:bg-stone-50 border-stone-200 text-stone-800";
+          let boxClass = isPicked
+            ? "bg-amber-700 border-amber-700 text-white"
+            : "bg-white border-stone-300 text-transparent";
+          let tag = "";
+
+          if (isChecked) {
+            if (shouldBePicked && isPicked) {
+              rowClass = "bg-emerald-50/90 border-emerald-500 text-emerald-950";
+              boxClass = "bg-emerald-600 border-emerald-600 text-white";
+              tag = `<span class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0">Benar Dipilih</span>`;
+            } else if (shouldBePicked && !isPicked) {
+              rowClass = "bg-amber-50/90 border-amber-500 text-amber-950";
+              boxClass = "bg-white border-amber-600 text-amber-700";
+              tag = `<span class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">Seharusnya Dipilih</span>`;
+            } else if (!shouldBePicked && isPicked) {
+              rowClass = "bg-rose-50/90 border-rose-500 text-rose-950";
+              boxClass = "bg-rose-600 border-rose-600 text-white";
+              tag = `<span class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 shrink-0">Kurang Tepat</span>`;
+            }
+          }
+
+          return `
+            <button
+              type="button"
+              onclick="toggleMultiOption(${q.id}, ${idx})"
+              class="option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border-2 flex items-center gap-3.5 cursor-pointer ${rowClass}"
+            >
+              <span class="w-6 h-6 rounded-md border-2 font-bold text-xs flex items-center justify-center shrink-0 ${boxClass}">
+                ${isPicked || (isChecked && shouldBePicked) ? "✓" : ""}
+              </span>
+              <span class="font-bold text-sm text-stone-600 shrink-0">${LETTERS[idx]}.</span>
+              <span class="text-sm sm:text-base font-medium leading-snug">${optText}</span>
+              ${tag}
+            </button>
+          `;
+        }).join("");
+
+        const correctLetters = q.correct.map((i) => LETTERS[i]).join(", ");
+        let feedbackHtml = "";
+        if (isChecked) {
+          const boxClass = allRight
+            ? "bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "bg-rose-50 border-rose-300 text-rose-950";
+          const titleText = allRight
+            ? `✓ Tepat Sekali! Semua jawaban benar (${correctLetters}).`
+            : `✗ Belum Tepat — Kombinasi jawaban benar: ${correctLetters}`;
+          const titleColor = allRight ? "text-emerald-800" : "text-rose-800";
+
+          feedbackHtml = `
+            <div class="rounded-xl border p-4 space-y-1.5 ${boxClass}">
+              <div class="font-extrabold text-sm sm:text-base ${titleColor}">${titleText}</div>
+              <p class="text-sm leading-relaxed text-stone-700">
+                <strong class="text-stone-900">Pembahasan:</strong> ${q.explanation}
+              </p>
+            </div>
+          `;
+        }
+
+        bodyHtml = `
+          <div class="space-y-2.5">${optionsHtml}</div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <span class="text-xs text-stone-500 font-medium">
+              Terpilih: <strong>${selectedSet.size}</strong> opsi
+            </span>
+            <button
+              type="button"
+              onclick="checkMultiAnswer(${q.id})"
+              ${selectedSet.size === 0 ? "disabled" : ""}
+              class="px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-sm transition cursor-pointer"
+            >
+              Periksa Jawaban
+            </button>
+          </div>
+          ${feedbackHtml}
+        `;
+      }
+
+      if (q.type === "tf") {
+        const currentArr = Array.isArray(userAnswers[q.id])
+          ? userAnswers[q.id]
+          : new Array(q.statements.length).fill(null);
+
+        const rowsHtml = q.statements.map((st, idx) => {
+          const chosen = currentArr[idx];
+          const hasChosen = typeof chosen === "boolean";
+          const isStmtRight = hasChosen && chosen === st.correct;
+
+          const trueBtnClass = chosen === true
+            ? (st.correct === true
+                ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                : "bg-rose-600 text-white border-rose-600")
+            : "bg-white hover:bg-stone-50 text-stone-700 border-stone-300";
+
+          const falseBtnClass = chosen === false
+            ? (st.correct === false
+                ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                : "bg-rose-600 text-white border-rose-600")
+            : "bg-white hover:bg-stone-50 text-stone-700 border-stone-300";
+
+          let statusBadge = `<span class="text-xs font-medium text-stone-400">Belum dipilih</span>`;
+          if (hasChosen && isStmtRight) {
+            statusBadge = `<span class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✓ Benar</span>`;
+          } else if (hasChosen && !isStmtRight) {
+            statusBadge = `<span class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">✗ Salah (Kunci: ${st.correct ? "Benar" : "Salah"})</span>`;
+          }
+
+          const reasonHtml = hasChosen
+            ? `<p class="text-xs sm:text-sm text-stone-600 mt-2 bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-2">
+                 <strong class="text-stone-800">Alasan:</strong> ${st.reason}
+               </p>`
+            : "";
+
+          return `
+            <div class="border border-stone-200 rounded-xl p-3.5 sm:p-4 bg-white space-y-2">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-start gap-2.5">
+                  <span class="w-6 h-6 rounded-full bg-stone-100 text-stone-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                    ${idx + 1}
+                  </span>
+                  <p class="text-sm sm:text-base font-medium text-stone-800 leading-snug">${st.text}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                  <button
+                    type="button"
+                    onclick="handleTfSelect(${q.id}, ${idx}, true)"
+                    class="option-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold border cursor-pointer ${trueBtnClass}"
+                  >
+                    Benar
+                  </button>
+                  <button
+                    type="button"
+                    onclick="handleTfSelect(${q.id}, ${idx}, false)"
+                    class="option-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold border cursor-pointer ${falseBtnClass}"
+                  >
+                    Salah
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-0.5">
+                ${statusBadge}
+              </div>
+              ${reasonHtml}
+            </div>
+          `;
+        }).join("");
+
+        const allDone = currentArr.every((v) => typeof v === "boolean");
+        const allCorrect = allDone && isQuestionCorrect(q);
+        let summaryTfHtml = "";
+        if (allDone) {
+          summaryTfHtml = `
+            <div class="rounded-xl border p-4 ${allCorrect ? "bg-emerald-50 border-emerald-300 text-emerald-950" : "bg-amber-50 border-amber-300 text-amber-950"}">
+              <div class="font-extrabold text-sm sm:text-base ${allCorrect ? "text-emerald-800" : "text-amber-800"}">
+                ${allCorrect ? "✓ Seluruh pernyataan pada soal ini terjawab benar!" : "ℹ Semua pernyataan telah dijawab. Periksa kembali alasan pada baris yang bertanda Salah."}
+              </div>
+            </div>
+          `;
+        }
+
+        bodyHtml = `
+          <div class="space-y-3">${rowsHtml}</div>
+          ${summaryTfHtml}
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-stone-900 text-white">
+              Soal No. ${q.id} / 30
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-bold border ${badgeStyle}">
+              ${typeLabel}
+            </span>
+          </div>
+          <span class="text-xs font-semibold text-stone-500">${q.topic}</span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-stone-500 font-medium">${instructionText}</p>
+
+        <h2 class="text-base sm:text-lg font-bold text-stone-900 leading-relaxed">
+          ${q.question}
+        </h2>
+
+        ${bodyHtml}
+      `;
+    }
+
+    function renderStepButtons() {
+      const filtered = getFilteredQuestions();
+      const btnPrev = document.getElementById("btn-prev");
+      const btnNext = document.getElementById("btn-next");
+
+      if (!filtered.length) {
+        btnPrev.disabled = true;
+        btnNext.disabled = true;
+        return;
+      }
+
+      const pos = filtered.findIndex((q) => q.id === QUESTIONS[currentIndex].id);
+      btnPrev.disabled = pos <= 0;
+      btnNext.disabled = pos >= filtered.length - 1;
+    }
+
+    function renderAll() {
+      renderHeaderStats();
+      renderFilterButtons();
+      renderQuestionNav();
+      renderQuestionCard();
+      renderStepButtons();
+    }
+
+    document.getElementById("summary-modal").addEventListener("click", (e) => {
+      if (e.target.id === "summary-modal") closeSummaryModal();
+    });
+    document.getElementById("reset-modal").addEventListener("click", (e) => {
+      if (e.target.id === "reset-modal") closeResetModal();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
+```
+
+Kedua file telah disiapkan secara terpisah sesuai permintaan:
+1. **Ringkasan Materi UAS Sejarah Kelas X TA 2026/2027**: Merangkum lengkap seluruh 40 indikator kisi-kisi (Praaksara, Kerajaan Hindu-Buddha, dan Kerajaan Islam) beserta tabel perbandingan kerajaan Nusantara.
+2. **Kuis Interaktif Sejarah — 30 Soal Siap Klik**: Berisi 20 soal pilihan ganda biasa, 5 soal pilihan ganda lebih dari satu jawaban, dan 5 soal benar/salah lengkap dengan pembahasan instan dan rekap hasil.
+```
