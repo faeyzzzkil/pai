@@ -323,7 +323,7 @@ void program(Bahasa bahasa) {
 }
 
 int main() {
-    system("color B0");
+    system("color F0");
     #ifdef _WIN32
         system("chcp 65001 > nul");
     #endif
