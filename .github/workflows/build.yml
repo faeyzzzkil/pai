@@ -26,4 +26,3 @@ jobs:
         with:
           name: program-exe
           path: program.exe
-          
